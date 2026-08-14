@@ -1,5 +1,5 @@
 metadata:
-  last_updated: '2026-07-22'
+  last_updated: '2026-08-14'
 papers:
   CgGMO7MAAAAJ:2osOgNQ5qMEC:
     citations: 0
@@ -10,7 +10,7 @@ papers:
     title: Metabolic modeling of a multicellular nitrogen fixing cyanobacterium
     year: '2017'
   CgGMO7MAAAAJ:IjCSPb-OGe4C:
-    citations: 2
+    citations: 1
     title: Multiscale, Multiparadigm Metabolic Modeling of the Keystone Diazotrophic Cyanobacterium, Trichodesmium erythraeum
     year: '2019'
   CgGMO7MAAAAJ:UeHWp8X0CEIC:
@@ -34,7 +34,7 @@ papers:
     title: "The use of genome-scale metabolic network reconstruction to predict fluxes and equilibrium composition of N-fixing versus C-fixing cells in a diazotrophic cyanobacterium \u2026"
     year: '2017'
   CgGMO7MAAAAJ:u5HHmVD_uO8C:
-    citations: 22
+    citations: 21
     title: Omics in Chlamydomonas for Biofuel Production
     year: '2016'
   CgGMO7MAAAAJ:zYLM7Y9cAGgC:
