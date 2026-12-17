@@ -11,7 +11,8 @@ description: > # the ">" symbol means to ignore newlines until "footer_text:"
 footer_text: >
   <a href="https://scholar.google.com/citations?user=CgGMO7MAAAAJ" target="_blank" rel="noopener">Google Scholar</a> ·
   <a href="https://www.linkedin.com/in/microbesinsilico/" target="_blank" rel="noopener">LinkedIn</a> ·
-  <a href="https://github.com/insilijo" target="_blank" rel="noopener">GitHub</a>.
+  <a href="https://github.com/insilijo" target="_blank" rel="noopener">GitHub</a> ·
+  <a href="https://www.insilijo.science" target="_blank" rel="noopener">Forge</a>.
   Built with <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> and <a href="https://github.com/alshedivat/al-folio">al-folio</a>.
 keywords: Joey Gardner, Joseph J. Gardner, Joseph Gardner PhD, computational biology, metabolomics, microbiome, multiomics, translational science, bioinformatics, MiMoSA, Trichodesmium, Colorado School of Mines
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
