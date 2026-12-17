@@ -2,48 +2,16 @@
 layout: page
 title: "Fresh Start Food Network"
 date: 2026-01-10
-repo: "../food-justice"
 repo_url: "https://github.com/insilijo/food-justice"
 site: "https://fresh-start-food-network.pages.dev"
 status: "planning"
 tags: ["food justice","community","boston"]
-thumbnail: "/assets/images/projects/fresh-start-food-network.png"
-description: "Connect policy makers, distributors, and volunteers to improve equitable food distribution in Boston."
-category: "work"
-importance: 1
+description: "A Boston food recovery nonprofit I co-founded: moving food that would otherwise be wasted to neighborhoods that need it."
+category: "community"
+importance: 3
 github: "https://github.com/insilijo/food-justice"
 ---
 
-## Overview
+The Fresh Start Food Network is a Boston nonprofit I co-founded and where I serve on the board as technical lead. Its focus is the logistics of food recovery: sourcing food that would otherwise go to waste and getting it to neighborhoods without good access to fresh food, which also saves on disposal costs.
 
-**Mission:** _(placeholder -- you'll fill this in later)_
-
-Fresh Start Food Network is a community-focused project aimed at improving equitable food distribution in Boston by connecting policy makers, distributors, and volunteers.
-
-## Audience & Goals
-
-**Audience:** Policy makers, food distributors (Boston), volunteers
-
-**Initial goals:**
-
-- Build an open site with resources and coordination tools for local distribution efforts
-- Provide clear ways for volunteers and distributors to participate
-- Create an evidence-driven set of policy recommendations for city stakeholders
-
-## How to help
-
-- Visit the repo: `../food-justice` (replace `repo_url` with the actual GitHub URL)
-- Open issues for ideas, bugs, or feature requests
-- Contribute via PRs; see `README.md` in the `food-justice` repo for setup and contribution guidelines
-
-## Roadmap (initial)
-
-1. Draft site + README and license
-2. Seed content: how-to guides, distribution maps, volunteer signups
-3. Launch MVP at `https://fresh-start-food-network.pages.dev`
-
-## Links & Notes
-
-- **Repo (placeholder):** `https://github.com/insilijo/food-justice` (please confirm)
-- **Live site (Pages):** `https://fresh-start-food-network.pages.dev`
-- **License:** MIT -- see the project repo `LICENSE`
+The project's code is on [GitHub](https://github.com/insilijo/food-justice).

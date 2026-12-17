@@ -2,10 +2,10 @@
 layout: page
 title: projects
 permalink: /projects/
-description: Fun things I'm doing.
+description: Platforms, research software and other work.
 nav: true
 nav_order: 3
-display_categories: [work, fun]
+display_categories: [science, community]
 horizontal: false
 ---
 

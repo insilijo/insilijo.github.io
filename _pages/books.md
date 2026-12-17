@@ -3,7 +3,7 @@ layout: book-shelf
 title: bookshelf
 permalink: /books/
 nav: true
-nav</i>order: 6
+nav_order: 8
 collection: books
 ---
 
