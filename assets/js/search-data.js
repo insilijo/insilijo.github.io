@@ -9,12 +9,12 @@ ninja.data = [{
     handler: () => {
       window.location.href = "/";
     },
-  },{id: "nav-bookshelf",
-          title: "bookshelf",
-          description: "",
+  },{id: "nav-publications",
+          title: "publications",
+          description: "Peer-reviewed papers, book chapters and thesis, in reverse chronological order. Citation counts are from Google Scholar.",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/books/";
+            window.location.href = "/publications/";
           },
         },{id: "nav-blog",
           title: "blog",
@@ -23,16 +23,9 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/blog/";
           },
-        },{id: "nav-publications",
-          title: "publications",
-          description: "Publications in reverse chronological order.",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/publications/";
-          },
         },{id: "nav-projects",
           title: "projects",
-          description: "Fun things I&#39;m doing.",
+          description: "Platforms, research software and other work.",
           section: "Navigation",
           handler: () => {
             window.location.href = "/projects/";
@@ -64,6 +57,13 @@ ninja.data = [{
           section: "Navigation",
           handler: () => {
             window.location.href = "/repositories/";
+          },
+        },{id: "nav-bookshelf",
+          title: "bookshelf",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/books/";
           },
         },{id: "post-mendeleev-omics",
         
@@ -521,17 +521,36 @@ ninja.data = [{
           description: "",
           section: "Books",handler: () => {
               window.location.href = "/books/you_dreamed_of_empires/";
+            },},{id: "news-published-in-msystems-investigating-the-unique-ability-of-trichodesmium-to-fix-carbon-and-nitrogen-simultaneously-using-mimosa-with-bri-mathias-hodge-and-nanette-boyle",
+          title: 'Published in mSystems: Investigating the unique ability of Trichodesmium to fix carbon and...',
+          description: "",
+          section: "News",},{id: "news-launched-forge-an-analysis-platform-for-metabolomics-and-multiomics-data-introductory-post",
+          title: 'Launched Forge, an analysis platform for metabolomics and multiomics data. Introductory post.',
+          description: "",
+          section: "News",},{id: "news-forge-now-runs-multiomics-integration-across-assays-what-changed",
+          title: 'Forge now runs multiomics integration across assays. What changed.',
+          description: "",
+          section: "News",},{id: "projects-forge",
+          title: 'Forge',
+          description: "An analysis platform for metabolomics and multiomics data, from public or uploaded data through QC, preprocessing, statistics, integration and pathway context.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/forge/";
             },},{id: "projects-fresh-start-food-network",
           title: 'Fresh Start Food Network',
-          description: "Connect policy makers, distributors, and volunteers to improve equitable food distribution in Boston.",
+          description: "A Boston food recovery nonprofit I co-founded: moving food that would otherwise be wasted to neighborhoods that need it.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/fresh-start-food-network/";
+            },},{id: "projects-mimosa",
+          title: 'MiMoSA',
+          description: "Multiscale Multiobjective Systems Analysis, a metabolic modeling framework that tracks individual cells in space and time. Developed for my PhD.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/mimosa/";
             },},{
         id: 'social-cv',
         title: 'CV',
         section: 'Socials',
         handler: () => {
-          window.open("/assets/pdf/example_pdf.pdf", "_blank");
+          window.open("/assets/pdf/Resume_JosephJGardner.pdf", "_blank");
         },
       },{
         id: 'social-email',
