@@ -8,6 +8,7 @@ description: Joey (Joseph J.) Gardner, PhD. Computational biologist in Boston wo
 profile:
   align: right
   image: prof_pic.jpg
+  image_alt: Joey hugging his black dog Ducky on a mountain summit, autumn trees and distant peaks behind
   image_circular: false # crops the image to make it circular
   more_info: >
     <p>Somerville, MA</p>
@@ -53,5 +54,6 @@ I co-founded the Fresh Start Food Network, a Boston nonprofit working on food re
 <p>
 I'm in a book club, spend as much time outdoors as I can, and have a dog named Ducky.
 </p>
+{% include figure.liquid loading="lazy" path="assets/img/personal/outdoors_summit.jpg" class="img-fluid rounded z-depth-1" sizes="(min-width: 930px) 900px, 95vw" alt="Joey standing on a rocky summit in hiking gear, with jagged mountain ranges stretching to the horizon under a blue sky" zoomable=true %}
 </details>
 <br>
