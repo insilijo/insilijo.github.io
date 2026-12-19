@@ -40,7 +40,7 @@ My career has run across lab, engineering, commercial and product teams, and my 
 - **Rheos Medicines**: computational biology for metabolism-centric drug target discovery in autoimmune and inflammatory disease.
 - **General Metabolics**: built and automated metabolomics pipelines across client studies.
 - **Metabolon**: principal bioinformatics scientist and platform manager. Built the microbiome and pathways analysis modules, managed a team of scientists, designed the career ladders and onboarding for a new bioinformatics function, and led its ISO compliance.
-- **Outpost Bio**: principal computational biologist and platform architect at an early-stage microbiome AI company; owned translational strategy and the metabolomics function.
+- **Outpost Bio**: principal computational scientist and platform architect at an early-stage microbiome AI company; owned translational strategy and the metabolomics function.
 
 **Now.** I build [Forge](/projects/forge/), an analysis platform for metabolomics and multiomics data, and through [Insilijo Science](/contact/) I take on a small amount of advisory work on multiomics data strategy. I [write](/blog/) about measurement, scientific platforms and how research organizations make decisions.
 
