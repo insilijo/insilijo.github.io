@@ -6,9 +6,26 @@ importance: 1
 category: science
 ---
 
-[Forge](https://www.insilijo.science) is a web platform for metabolomics and multiomics analysis that I build under Insilijo Science. It starts from the premise that the analysis pipeline is itself a scientific object: preprocessing and statistical choices should be configured, recorded, inspectable by a collaborator and reusable on the next dataset, rather than buried in a one-off script.
+**The problem.** A typical untargeted metabolomics experiment produces tens of thousands of features, many uncharacterized, with missing values, batch effects and normalization choices to make before any biology appears. Those choices interact, and they change the answer. In most labs they are made once, in an R or Python session, with no record a collaborator can inspect and no way to rerun them on the next dataset without rebuilding them by hand.
 
-**What it does**
+**The idea.** [Forge](https://www.insilijo.science), which I build under Insilijo Science, treats the analysis pipeline as a scientific object in its own right: configured, recorded, inspectable and reusable, the same way the data is.
+
+**Before and after.** Before, a preprocessing decision such as half-minimum imputation followed by median normalization and Pareto scaling lives in someone's script, and a reviewer sees only the final plot. In Forge, the same sequence is set in a control panel, saved as a named profile next to the QC plots it produced, and applied unchanged to the next study, so a collaborator can open it, see every step, and change one.
+
+{% include figure.liquid loading="lazy" path="assets/img/blogs/2026-03-23/forge_qc_qq.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Forge preprocessing control panel with QC plots" caption="The preprocessing pipeline as a saved, named profile, shown next to the QC plots it produces." %}
+
+**From data to biology.** Downstream, the same project carries the statistics, the integration across assays and the pathway context, so the path from a raw table to a biological claim stays in one place.
+
+<div class="row">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/blogs/2026-03-23/forge_volcano.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Forge volcano plot with effect size and multiple-testing correction" caption="Differential abundance, with globally corrected q-values." %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/blogs/2026-04-07/network.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Forge combined multiomics correlation network, nodes colored by assay" caption="A correlation network across assays, BH-corrected before any threshold." %}
+  </div>
+</div>
+
+**What it covers**
 
 - **Data in:** tabular uploads, plus direct pulls from MetaboLights, Metabolomics Workbench, PRIDE and GEO.
 - **QC and preprocessing:** imputation, normalization, scaling and drift correction as explicit, saved configuration.
@@ -16,4 +33,4 @@ category: science
 - **Multiomics integration:** cross-assay sample alignment with unsupervised and supervised integration methods and a combined network view.
 - **Pathway context:** a knowledge-graph layer that maps features to pathways for enrichment-level interpretation.
 
-The [case studies](/case-studies/) page walks through published public datasets loaded into Forge. Two posts describe the design in more detail: [the launch post](/blog/2026/forge/) and [the multiomics integration update](/blog/2026/forge-multiomics/).
+The [case studies](/case-studies/) page lists published public datasets loaded into Forge. Two posts describe the design in more detail: [the launch post](/blog/2026/forge/) and [the multiomics integration update](/blog/2026/forge-multiomics/).

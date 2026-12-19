@@ -13,7 +13,45 @@ Each case study is a real published dataset loaded into <a href="http://www.insi
 
 ---
 
-## Gut Microbiome & Metabolomics
+## Featured Case Studies
+
+Start here. These two have full annotated walkthroughs inside Forge: the preprocessing configuration, notes on each analysis choice, and guided interpretation.
+
+<div class="row row-cols-1 row-cols-md-2 g-3 mt-2 mb-4">
+  <div class="col">
+    <div class="card h-100 border">
+      <div class="card-body">
+        <span class="badge bg-primary mb-2">Case Study</span>
+        <h5 class="card-title">Franzosa IBD 2019 <small class="text-muted">(GeMMA-curated)</small></h5>
+        <p class="card-text small text-muted">Gut microbiome and metabolome in inflammatory bowel disease. Multi-omics integration of 220 samples across CD, UC, and healthy controls.</p>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <a href="https://doi.org/10.1038/s41564-019-0487-5" target="_blank" class="btn btn-sm btn-outline-secondary">Read the paper ↗</a>
+          <a href="http://www.insilijo.science" target="_blank" class="btn btn-sm btn-primary">Explore in Forge →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card h-100 border">
+      <div class="card-body">
+        <span class="badge bg-primary mb-2">Case Study</span>
+        <h5 class="card-title">PRACHITi HIV Cohort <small class="text-muted">(ST004581)</small></h5>
+        <p class="card-text small text-muted">Untargeted LC-MS metabolomics of maternal heparin plasma from HIV+ and HIV- mothers in Pune, India. Metabolon platform, 100 samples.</p>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <a href="https://doi.org/10.1038/s41467-026-69912-0" target="_blank" class="btn btn-sm btn-outline-secondary">Read the paper ↗</a>
+          <a href="http://www.insilijo.science" target="_blank" class="btn btn-sm btn-primary">Explore in Forge →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+---
+
+## All case studies
+
+### Gut Microbiome & Metabolomics
 
 These studies pair fecal metabolomics with shotgun metagenomics from the <a href="https://github.com/borenstein-lab/microbiome-metabolome-curated-data" target="_blank">Borenstein Lab curated resource</a>. Each is loaded as a multi-omics project in Forge with both assays aligned by sample ID.
 
@@ -108,7 +146,7 @@ These studies pair fecal metabolomics with shotgun metagenomics from the <a href
 
 ---
 
-## Pediatric & Developmental
+### Pediatric & Developmental
 
 <div class="table-responsive">
 <table class="table table-sm table-hover pretty-table">
@@ -161,7 +199,7 @@ These studies pair fecal metabolomics with shotgun metagenomics from the <a href
 
 ---
 
-## Cancer Cell Lines & Multi-Omics
+### Cancer Cell Lines & Multi-Omics
 
 <div class="table-responsive">
 <table class="table table-sm table-hover pretty-table">
@@ -186,41 +224,6 @@ These studies pair fecal metabolomics with shotgun metagenomics from the <a href
   </tr>
 </tbody>
 </table>
-</div>
-
----
-
-## Featured Case Studies
-
-These datasets have full annotated walkthroughs inside Forge — preprocessing configuration, analysis notes, and guided interpretation.
-
-<div class="row row-cols-1 row-cols-md-2 g-3 mt-2 mb-4">
-  <div class="col">
-    <div class="card h-100 border">
-      <div class="card-body">
-        <span class="badge bg-primary mb-2">Case Study</span>
-        <h5 class="card-title">Franzosa IBD 2019 <small class="text-muted">(GeMMA-curated)</small></h5>
-        <p class="card-text small text-muted">Gut microbiome and metabolome in inflammatory bowel disease. Multi-omics integration of 220 samples across CD, UC, and healthy controls.</p>
-        <div class="d-flex gap-2 flex-wrap mt-3">
-          <a href="https://doi.org/10.1038/s41564-019-0487-5" target="_blank" class="btn btn-sm btn-outline-secondary">Download PDF ↓</a>
-          <a href="http://www.insilijo.science" target="_blank" class="btn btn-sm btn-primary">Explore in Forge →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col">
-    <div class="card h-100 border">
-      <div class="card-body">
-        <span class="badge bg-primary mb-2">Case Study</span>
-        <h5 class="card-title">PRACHITi HIV Cohort <small class="text-muted">(ST004581)</small></h5>
-        <p class="card-text small text-muted">Untargeted LC-MS metabolomics of maternal heparin plasma from HIV+ and HIV- mothers in Pune, India. Metabolon platform, 100 samples.</p>
-        <div class="d-flex gap-2 flex-wrap mt-3">
-          <a href="https://doi.org/10.1038/s41467-026-69912-0" target="_blank" class="btn btn-sm btn-outline-secondary">Download PDF ↓</a>
-          <a href="http://www.insilijo.science" target="_blank" class="btn btn-sm btn-primary">Explore in Forge →</a>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 ---
