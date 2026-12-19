@@ -1,7 +1,7 @@
 {
   "basics": {
     "name": "Joseph J. Gardner",
-    "label": "Principal Scientist, Bioinformatics Platform Manager",
+    "label": "Principal Computational Scientist",
     "image": "",
     "email": "joseph.j.gardner@gmail.com",
     "url": "https://insilijo.github.io/",
@@ -20,12 +20,20 @@
   },
   "work": [
     {
+      "name": "Outpost Bio",
+      "position": "Principal Computational Scientist and Platform Architect",
+      "location": "Cambridge, Massachusetts",
+      "startDate": "2026",
+      "endDate": "2026",
+      "summary": "Platform architect at an early-stage, pre-seed microbiome AI company. Owned translational strategy and the metabolomics function."
+    },
+    {
       "name": "Metabolon",
       "position": "Principal Scientist and Bioinformatics Platform Manager",
       "url": "https://bioinformatics.metabolon.com",
       "startDate": "2023",
-      "endDate": "Present",
-      "summary": "I lead a small team to cross-functionally translate commercial and scientific needs into stable, interpretable, and secure software applications for the largest, highest-quality provider of metabolomics data in the world. I perform functions spanning design, product, marketing, sales, and competitive intelligence in addition to direct technical implementation. Major initiatives include leading a microbiome launch, supporting tabular multiomics integration, pathways visualizations, spectral delivery support, and cheminformatics workflows.",
+      "endDate": "2026",
+      "summary": "Led a small team to cross-functionally translate commercial and scientific needs into stable, interpretable, and secure software applications for the largest, highest-quality provider of metabolomics data in the world. Worked across design, product, marketing, sales, and competitive intelligence in addition to direct technical implementation. Major initiatives included leading a microbiome launch, supporting tabular multiomics integration, pathways visualizations, spectral delivery support, and cheminformatics workflows.",
       "highlights": [
         "90% reduction in client-facing errors in the first month after being given ownership of the platform",
         "Ideation, development, and deployment of pathway visualization, enrichment, and microbiome analysis tools",
@@ -50,14 +58,14 @@
       "position": "Computational Biologist 1-2 + Consultant",
       "startDate": "2022",
       "endDate": "2022",
-      "summary": "Used network modeling approaches and multi-omics to analyze autoimmune inflammatory diseases to predict individual patient response to treatement."
+      "summary": "Used network modeling approaches and multi-omics to analyze autoimmune inflammatory diseases to predict individual patient response to treatment."
     },
     {
       "name": "Joyn Bio",
       "position": "Computational Biologist",
       "startDate": "2019",
       "endDate": "2022",
-      "summary": "Worked with a small team to create high-throughput synthetic biology pipelines to engineer microbes for agricultural applicaitons."
+      "summary": "Data lead on the nitrogen-fixation program, working across four departments. Worked with a small team to build high-throughput synthetic biology pipelines that engineer microbes for agricultural applications."
     }
   ],
   "volunteer": [
