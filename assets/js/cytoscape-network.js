@@ -54,14 +54,19 @@
             { selector: ".faded", style: { opacity: 0.1, "text-opacity": 0 } },
           ],
         });
-        var narrow = false;
+        // labels: "all" in a wide box, "hubs" in a mid-sized one, "none" in a
+        // small one (they appear on hover or tap). Marks shrink with the box.
+        var labels = "all";
         function size() {
           cy.resize();
           cy.fit(undefined, 28);
           var s = 1 / cy.zoom();
-          narrow = el.clientWidth < 560;
+          var w = el.clientWidth;
+          var k = Math.min(1, Math.max(0.55, w / 760));
+          labels = w < 400 ? "none" : w < 560 ? "hubs" : "all";
+          var narrow = labels !== "all";
           cy.nodes().forEach(function (n) {
-            var d = 9 + 1.3 * n.data("degree");
+            var d = (9 + 1.3 * n.data("degree")) * k;
             n.style({
               width: d * s,
               height: d * s,
@@ -72,15 +77,15 @@
             });
           });
           cy.edges().forEach(function (e) {
-            e.style({ width: (e.data("cross") ? 2.4 : 1.2) * s, "line-dash-pattern": [5 * s, 4 * s] });
+            e.style({ width: (e.data("cross") ? 2.4 : 1.2) * k * s, "line-dash-pattern": [5 * s, 4 * s] });
           });
           reset();
         }
-        // On a narrow screen only the hubs are labelled until a node is tapped.
         function reset() {
           cy.elements().removeClass("faded hi");
           cy.nodes().forEach(function (n) {
-            n.toggleClass("nolabel", narrow && n.data("degree") < 8);
+            var hide = labels === "none" || (labels === "hubs" && n.data("degree") < 8);
+            n.toggleClass("nolabel", hide);
           });
         }
         function focus(n) {
