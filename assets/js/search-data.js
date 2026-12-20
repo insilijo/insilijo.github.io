@@ -539,11 +539,11 @@ ninja.data = [{
           window.open("mailto:%6A%6F%73%65%70%68.%6A.%67%61%72%64%6E%65%72@%67%6D%61%69%6C.%63%6F%6D", "_blank");
         },
       },{
-        id: 'social-instagram',
-        title: 'Instagram',
+        id: 'social-github',
+        title: 'GitHub',
         section: 'Socials',
         handler: () => {
-          window.open("https://instagram.com/gizmojo_ey", "_blank");
+          window.open("https://github.com/insilijo", "_blank");
         },
       },{
         id: 'social-linkedin',
@@ -565,27 +565,6 @@ ninja.data = [{
         section: 'Socials',
         handler: () => {
           window.open("https://scholar.google.com/citations?user=CgGMO7MAAAAJ", "_blank");
-        },
-      },{
-        id: 'social-strava',
-        title: 'Strava',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://www.strava.com/athletes/74100558", "_blank");
-        },
-      },{
-        id: 'social-wordpress',
-        title: 'Wordpress',
-        section: 'Socials',
-        handler: () => {
-          window.open("http://www.implicitjo.wordpress.com", "_blank");
-        },
-      },{
-        id: 'social-goodreads',
-        title: 'Goodreads',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://www.goodreads.com/user/show/49746364", "_blank");
         },
       },{
       id: 'light-theme',
