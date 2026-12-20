@@ -63,7 +63,16 @@
   "s5": {
     "pct_values_missing": 24.72085561497326,
     "pct_features_any_missing": 73.96363636363637,
-    "median_fc_interval_from_imputation": 0.626015860239858
+    "median_fc_interval_from_imputation": 0.626015860239858,
+    "pct_missing_by_qc_detection": {
+      "4": 10.316742081447963,
+      "3": 31.937547746371276,
+      "2": 56.123180979708955
+    },
+    "pct_missing_4of4_lowest_highest_bin": [
+      19.56259426847662,
+      6.319758672699849
+    ]
   },
   "s6": {
     "n_features": 921,
@@ -144,6 +153,10 @@
     "log2fc": 0.00026840565585217746,
     "p": 0.9987726873938546,
     "example_sample": "Method3_Set181307_36_COLU-00993.mzML",
-    "pqn_factor": 1.032174414899912
+    "pqn_factor": 1.032174414899912,
+    "n_sample_gaps": 0,
+    "median_abs_processing_shift_log2": 0.09584812294816913,
+    "max_abs_processing_shift_log2": 0.26621249633885924,
+    "between_sample_iqr_log2": 0.4903389940265619
   }
 }

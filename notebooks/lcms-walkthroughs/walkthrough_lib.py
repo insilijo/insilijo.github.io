@@ -527,13 +527,23 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
     inten = np.log10(S.X[S.qc].median(axis=1))
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6))
     a = ax[0]
-    a.scatter(inten, miss * 100, s=6, color=BLUE, alpha=.35, edgecolor="none")
-    bins = pd.qcut(inten, 10, duplicates="drop")
-    m = (miss * 100).groupby(bins, observed=True).mean()
-    a.plot([b.mid for b in m.index], m.values, color=INK, lw=2, label="decile mean")
+    # Two causes of gaps, drawn apart: low abundance, and features the pooled QC itself only
+    # catches some of the time (detection misses). Each line is the mean per intensity bin,
+    # plotted at the bin's median intensity.
+    nq = S.X[S.qc].notna().sum(axis=1)
+    by_det = {}
+    for k, col in zip(sorted(nq.unique(), reverse=True), (BLUE, ORANGE, VIOLET, AQUA)):
+        sel = nq == k
+        a.scatter(inten[sel], miss[sel] * 100, s=5, color=col, alpha=.25, edgecolor="none")
+        nb = 8 if sel.sum() >= 400 else 5
+        b = pd.qcut(inten[sel], nb, duplicates="drop")
+        g = pd.DataFrame({"x": inten[sel], "y": miss[sel] * 100}).groupby(b, observed=True)
+        a.plot(g.x.median(), g.y.mean(), "o-", color=col, lw=2, ms=4,
+               label=f"in {k} of {len(S.qc)} QCs (n={int(sel.sum())})")
+        by_det[int(k)] = float(miss[sel].mean() * 100)
     a.set(xlabel="log10 median QC intensity", ylabel="% of study samples missing",
-          title="A  Low-abundance features go missing")
-    a.legend(loc="upper right")
+          title="A  Gaps follow abundance, and QC detection")
+    a.legend(loc="upper right", fontsize=8)
     a = ax[1]
     res = {}
     if len(S.groups) == 2:
@@ -562,7 +572,8 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
     fig.tight_layout()
     return save(fig, out, "u5_missing"), dict(pct_values_missing=float(X.isna().mean().mean() * 100),
                                               pct_features_any_missing=float((miss > 0).mean() * 100),
-                                              median_fc_interval_from_imputation=float(spread))
+                                              median_fc_interval_from_imputation=float(spread),
+                                              pct_missing_by_qc_detection=by_det)
 
 
 def monte_carlo(S: Study, n: int = 200, seed: int = 3):
@@ -856,13 +867,27 @@ def feature5_value(S: Study, out: Path):
     pick = smp.index[np.argsort(smp.area.values)[len(smp) // 2]]
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1, 1.2]))
     a = ax[0]
-    vals = np.log2(steps.loc[pick, ["area", "normalised", "drift-corrected", "imputed"]].values.astype(float))
-    labels = ["peak area", "÷ PQN factor", "− QC drift trend", "gaps filled"]
-    a.plot(range(4), vals, "o-", color=BLUE, ms=7)
-    for i, v in enumerate(vals):
-        a.text(i, v, f"  {v:.2f}", va="center", color=INK, fontsize=9)
-    a.set_xticks(range(4), labels)
-    a.set(ylabel="log2 value", title=f"A  One sample's value, step by step")
+    # Raw peak area against the value that enters the test, one dot per study sample. Dots on
+    # the diagonal mean processing changed nothing; the spread along it is the between-sample range.
+    cols_ = ["area", "normalised", "drift-corrected"]
+    n_gaps = int(steps.loc[S.samples, "area"].isna().sum())
+    if n_gaps:
+        cols_.append("imputed")
+    L = np.log2(steps.loc[S.samples, cols_].astype(float))
+    gcol = {}
+    if len(S.groups) == 2:
+        for i, g in enumerate(S.groups):
+            for s in S.group_files(g):
+                gcol[s] = [BLUE, ORANGE][i]
+    a.scatter(L["area"], L[cols_[-1]], s=22, color=[gcol.get(s, INK2) for s in L.index], alpha=.8,
+              edgecolor="none", zorder=3)
+    lo, hi = float(L.min().min()) - .15, float(L.max().max()) + .15
+    a.plot([lo, hi], [lo, hi], color=INK2, lw=1, ls="--", zorder=1)
+    a.set(xlim=(lo, hi), ylim=(lo, hi), aspect="equal",
+          xlabel=f"log2 peak area (raw)", ylabel=f"log2 {S.target['name']} entering the test",
+          title="A  Processing barely moves each sample")
+    step_move = (L[cols_[-1]] - L["area"]).abs()
+    spread = L[cols_[-1]].quantile([.25, .75]).diff().iloc[-1]
     a = ax[1]
     if len(S.groups) == 2:
         for i, g in enumerate(S.groups):
@@ -878,5 +903,8 @@ def feature5_value(S: Study, out: Path):
     else:
         res = {}
     fig.tight_layout()
-    res.update(example_sample=pick, pqn_factor=float(factors[pick]))
+    res.update(example_sample=pick, pqn_factor=float(factors[pick]), n_sample_gaps=n_gaps,
+               median_abs_processing_shift_log2=float(step_move.median()),
+               max_abs_processing_shift_log2=float(step_move.max()),
+               between_sample_iqr_log2=float(spread))
     return save(fig, out, "f5_value"), res
