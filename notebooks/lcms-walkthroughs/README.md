@@ -6,7 +6,7 @@ from here, on public data only.
 
 ## Data
 
-Metabolomics Workbench study **ST004581** (Metabolon platform, public). Raw mzML are not
+Metabolomics Workbench study **ST004581** (public). Raw mzML are not
 committed. Two steps:
 
 1. **Extract** (where the raw files are; needs `pyopenms`, `numpy`, `pandas`):
@@ -46,7 +46,7 @@ picked among m/z-compatible compounds) and keeps results that hold in at least 9
 
 `data/` was written by one run of the extraction on a local copy of ST004581, method 3
 (negative mode): 41 injections, 34 study samples (GROUP_ID Term 25, Pre 9), 4 pooled QCs
-(CMTRX) and 3 process blanks, pyOpenMS 3.5.0. The compound list is the study's own deposited
+and 3 process blanks, pyOpenMS 3.5.0. The compound list is the study's own deposited
 list (names and m/z, no pathway labels), matched by m/z within 10 ppm and polarity.
 
 Two findings shape the posts and are worth knowing before reusing the code: the landmark RT
