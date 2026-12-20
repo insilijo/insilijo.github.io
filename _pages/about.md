@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Computational biologist working on the measurement layer of metabolomics, microbiome and multiomics science.
+subtitle: Metabolomics, microbiome, models, and the systems that decide what to do with them.
 description: Joey (Joseph J.) Gardner, PhD. Computational biologist in Boston working on metabolomics, microbiome and multiomics measurement, from assay design and method qualification to the computational infrastructure built on top.
 
 profile:
@@ -28,28 +28,60 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-A metabolomics result reaches a decision only after a long chain: a sample, an instrument, a peak, an annotation, a normalization, a statistical test, a pathway. Every link adds error, and by the time someone reads the conclusion most of that error is invisible. I'm a computational biologist who works on that chain: how an assay is designed, how a method is qualified, and what computational infrastructure has to sit on top of it so that a result can be trusted, reproduced and acted on.
+I'm a computational biologist in Boston, and I'm drawn to the places where a measurement turns into a decision: what small molecules say between cells, how a cell makes a trade-off, how a city works out who gets fed, and how research organizations decide anything at all. These are the threads I keep pulling on.
 
-My career has run across lab, engineering, commercial and product teams, and my role in each has been to connect them.
-
-**Modeling.** My PhD in Chemical and Biological Engineering at Colorado School of Mines, with [Nanette Boyle](https://chemeng.mines.edu/project/boyle-nanette/), asked how the cyanobacterium _Trichodesmium erythraeum_ fixes carbon and nitrogen at the same time, when the oxygen from one should shut down the other. Answering it meant following individual cells instead of averaging them, so I built [MiMoSA](/projects/mimosa/), a multiscale, multiobjective metabolic modeling framework that tracks each cell in space and time. That work is published in [BMC Systems Biology](https://doi.org/10.1186/s12918-016-0383-z), [Scientific Reports](https://doi.org/10.1038/s41598-019-53188-0) and [mSystems](https://doi.org/10.1128/msystems.00601-20); the full list is on the [publications](/publications/) page and on [Google Scholar](https://scholar.google.com/citations?user=CgGMO7MAAAAJ).
-
-**Measurement.** In industry the work moved upstream, to the data that models and decisions depend on. At **Joyn Bio**, the Bayer and Ginkgo Bioworks joint venture, I was data lead on the nitrogen-fixation program, working across four departments, and owned analytical method development and computational execution. At **Rheos Medicines** I ran multiomic screens for metabolism-centric drug target discovery in autoimmune and inflammatory disease. At **General Metabolics** I built and automated metabolomics pipelines and client-facing tools across client studies.
-
-**Scale and teams.** At **Metabolon** I was principal bioinformatics scientist and platform manager. I built the microbiome and pathways analysis modules, managed a team of scientists, designed the career ladders and onboarding for a new bioinformatics function, and led its QC, release and ISO compliance for results delivered to external clients. In my first month owning the platform, client-facing errors fell by 90%.
-
-**Building from zero.** At **Outpost Bio**, an early-stage microbiome AI company, I was principal computational scientist and platform architect. I built the company's metabolomics capability, led its analytical method development, and owned translational strategy.
-
-<div class="row mt-3 figure-row">
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/mimosa/pareto_thumb.png" class="img-fluid rounded z-depth-1" alt="Grid of Pareto fronts trading growth against storage for two Trichodesmium cell types under six conditions" caption="<a href='/projects/mimosa/'>MiMoSA</a>: each cell trades growth against storage, and the trade-off moves through the day." %}
+<div class="tile-grid">
+  <div class="tile">
+    <a class="tile-img" href="/projects/mimosa/"><img src="/assets/img/projects/mimosa/pareto_thumb.png" alt="Pareto fronts trading growth against storage for Trichodesmium cells" loading="lazy"></a>
+    <div class="tile-body">
+      <h4><a href="/projects/mimosa/">How a single cell decides</a></h4>
+      <p>Cyanobacteria trading growth against storage as the day turns. I built MiMoSA to follow each cell instead of the average.</p>
+      <a class="tile-more" href="/projects/mimosa/">Read more →</a>
+    </div>
   </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include cytoscape_network.liquid id="net-about" src="/assets/json/networks/franzosa_ibd_2019.json" fallback="/assets/img/projects/forge/network_thumb.png" alt="Interactive correlation network of gut microbes and metabolites in the Franzosa 2019 IBD cohort" caption="A live correlation network of gut microbes (green) and metabolites (purple) from a public IBD cohort: hover or tap a node. Details on the <a href='/projects/forge/'>Forge</a> page." %}
+  <div class="tile">
+    <div class="tile-img">{% include cytoscape_network.liquid id="net-about" src="/assets/json/networks/franzosa_ibd_2019.json" fallback="/assets/img/projects/forge/network_thumb.png" alt="Interactive correlation network of gut microbes and metabolites in the Franzosa 2019 IBD cohort" %}</div>
+    <div class="tile-body">
+      <h4><a href="/projects/forge/">What lives in the gut, and what it makes</a></h4>
+      <p>Microbes and metabolites that rise and fall together in a public IBD cohort. Hover or tap a node; it's built with Forge, my analysis platform.</p>
+      <a class="tile-more" href="/projects/forge/">Read more →</a>
+    </div>
+  </div>
+  <div class="tile">
+    <a class="tile-img" href="/blog/2026/fragmented-language/"><img src="/assets/img/home/language.jpg" alt="Bronze age ivory comb from Lachish carrying the earliest known alphabetic sentence" loading="lazy"></a>
+    <div class="tile-body">
+      <h4><a href="/blog/2026/fragmented-language/">The language of small molecules</a></h4>
+      <p>Small molecule chemistry is a language we can't seem to figure out. An essay on metabolites as the space between cells, from a bronze age comb to Esperanto.</p>
+      <a class="tile-more" href="/blog/2026/fragmented-language/">Read more →</a>
+    </div>
+  </div>
+  <div class="tile">
+    <a class="tile-img" href="/projects/fresh-start-food-network/"><img src="/assets/img/home/food_access.png" alt="Map of Boston: green where a grocery store is a short walk away, red where none is" loading="lazy"></a>
+    <div class="tile-body">
+      <h4><a href="/projects/fresh-start-food-network/">Who gets fed, and who gets missed</a></h4>
+      <p>A map of where in Boston a grocery store is a ten-minute walk away, and the food recovery network I co-founded.</p>
+      <a class="tile-more" href="/projects/fresh-start-food-network/">Read more →</a>
+    </div>
+  </div>
+  <div class="tile">
+    <a class="tile-img" href="/blog/2026/scientific-babylon/"><img src="/assets/img/home/organizations.jpg" alt="The Tower of Babel by Pieter Bruegel the Elder" loading="lazy"></a>
+    <div class="tile-body">
+      <h4><a href="/blog/2026/scientific-babylon/">How science organizations decide</a></h4>
+      <p>Essays on meaning, incentives and governance in research, from Scientific Babylon to Agency, Delegation and Accountability.</p>
+      <a class="tile-more" href="/blog/2026/scientific-babylon/">Read more →</a>
+    </div>
+  </div>
+  <div class="tile">
+    <a class="tile-img" href="/books/"><img src="/assets/img/home/outside.jpg" alt="Joey on a rocky mountain summit" loading="lazy"></a>
+    <div class="tile-body">
+      <h4><a href="/books/">Outside the lab</a></h4>
+      <p>Books from my book club, time in the mountains, and a dog named Ducky.</p>
+      <a class="tile-more" href="/books/">See the bookshelf →</a>
+    </div>
   </div>
 </div>
 
-**Now.** I build [Forge](/projects/forge/), an analysis platform for metabolomics and multiomics data, and through [Insilijo Science](/contact/) I take on a small amount of advisory work on multiomics data strategy. I [write](/blog/) about measurement, scientific platforms and how research organizations make decisions.
+The formal version is on the [CV](/cv/) and [publications](/publications/) pages. Right now I'm building [Forge](/projects/forge/) and writing on the [blog](/blog/).
 
 <details>
   <summary class="large-details">
