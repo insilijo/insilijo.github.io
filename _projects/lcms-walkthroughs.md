@@ -7,13 +7,13 @@ img: assets/img/blogs/2026-12-20-uncertainty/u6_biology.png
 category: science
 ---
 
-Two walkthroughs on one public dataset, Metabolomics Workbench study **ST004581** (Metabolon platform). [Part 1](#instrument-to-biology) follows the whole dataset through six processing stages and keeps the error each one adds. [Part 2](#one-feature-end-to-end) follows a single feature, tryptophan, from raw centroids to the value that enters the statistics.
+Two walkthroughs on one public dataset, Metabolomics Workbench study **ST004581**. [Part 1](#instrument-to-biology) follows the whole dataset through six processing stages and keeps the error each one adds. [Part 2](#one-feature-end-to-end) follows a single feature, tryptophan, from raw centroids to the value that enters the statistics.
 
 ## Part 1. From instrument to biology: where the error goes {#instrument-to-biology}
 
 Every untargeted metabolomics result is the last step of a chain: an ion hits a detector, a peak gets drawn around it, the peak becomes a number, the number gets normalised, corrected, filled in and tested. Each link adds a bit of error, and most pipelines report the end of the chain as if the earlier links were exact. This walkthrough follows one real dataset through six stages and keeps the error at each stage instead of throwing it away.
 
-The data are public: Metabolomics Workbench study **ST004581**, run on the Metabolon platform. I used one of its four LC-MS methods (negative mode): 41 injections, made up of 34 study samples (25 from term and 9 from preterm births), 4 injections of a pooled QC sample spread through the run, and 3 process blanks. The feature I follow by name is tryptophan; the rest of the 2,750 features ride along. Every figure and number here is rebuilt from a notebook in the [site repo](https://github.com/insilijo/insilijo.github.io/tree/main/notebooks/lcms-walkthroughs), and [Part 2](#one-feature-end-to-end) follows tryptophan alone from raw centroids to the statistics table.
+The data are public: Metabolomics Workbench study **ST004581**. I used one of its four LC-MS methods (negative mode): 41 injections, made up of 34 study samples (25 from term and 9 from preterm births), 4 injections of a pooled QC sample spread through the run, and 3 process blanks. The feature I follow by name is tryptophan; the rest of the 2,750 features ride along. Every figure and number here is rebuilt from a notebook in the [site repo](https://github.com/insilijo/insilijo.github.io/tree/main/notebooks/lcms-walkthroughs), and [Part 2](#one-feature-end-to-end) follows tryptophan alone from raw centroids to the statistics table.
 
 ### 1. The raw peak and its noise
 
@@ -55,20 +55,20 @@ One processing run fixes a normalisation, a drift fit, a set of fills and a name
 
 - **At FDR 5%:** nothing, in the single run or any other. The lowest q-value is 0.25.
 - **At nominal p < 0.01:** 7 features in the single run. One of them stays under 0.01 in at least 95% of re-drawn runs.
-- **That one:** m/z 149.0607 at 186 s, which matches 3-phenylpropionate (hydrocinnamate) by mass in the study's own compound list, about 2.7-fold higher in the preterm group (log2 1.17 to 1.49 across runs).
+- **That one:** m/z 149.0607 at 186 s, 3-phenylpropionate (hydrocinnamate) in the study's own compound list, about 2.7-fold higher in the preterm group (log2 1.17 to 1.49 across runs).
 - **Tryptophan:** no difference (log2 fold change 0.00, p = 1.0).
 
 The pregnanediol disulfate match, the one with the most obvious biological story here, holds in under half the runs.
 
 ### What survives
 
-Not much, and that's the point. With 9 preterm and 25 term samples, HIV and LTBI status left unadjusted, and four QCs to correct drift, this dataset supports one lead: a mass-only (MSI level 3) match to a gut-microbial metabolite that holds up under every processing choice I could re-draw. Everything else on the shortlist depends on choices a methods section would describe in one line. I'd also stop short of a pathway claim: the compound list I had carries no pathway labels, and putting pathway names on level-3 matches would add a layer of confidence the data haven't earned.
+Not much, and that's the point. With 9 preterm and 25 term samples, HIV and LTBI status left unadjusted, and four QCs to correct drift, this dataset supports one lead: 3-phenylpropionate, a gut-microbial metabolite that holds up under every processing choice I could re-draw. Everything else on the shortlist depends on choices a methods section would describe in one line. The compound list carries no pathway labels, so there's no pathway layer here.
 
 The habit I'd take from this is simple: report the stage at which a result stops being stable, not just the p-value at the end.
 
 ## Part 2. One feature, end to end {#one-feature-end-to-end}
 
-A "feature" in untargeted metabolomics is a row in a table: an m/z, a retention time, and an intensity per sample. It's easy to forget how many decisions sit behind that row. This post follows one of them, tryptophan in negative mode, from the raw signal to the value a t-test sees.
+A "feature" in untargeted metabolomics is a row in a table: an m/z, a retention time, and an intensity per sample. It's easy to forget how many decisions sit behind that row. This part follows one of them, tryptophan in negative mode, from the raw signal to the value a t-test sees.
 
 The data are the same public study as [Part 1](#instrument-to-biology): Metabolomics Workbench **ST004581**, one negative-mode LC-MS method, 41 injections (34 study samples, 4 pooled QCs, 3 process blanks). The notebook that draws every figure is in the [site repo](https://github.com/insilijo/insilijo.github.io/tree/main/notebooks/lcms-walkthroughs).
 

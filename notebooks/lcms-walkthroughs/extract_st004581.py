@@ -75,7 +75,7 @@ def method_of(name: str) -> str:
 
 
 def seq_key(name: str):
-    """Fallback injection order from Metabolon-style names: Method3_Set181307_03_COLU-00966."""
+    """Fallback injection order from the run and position numbers in the file name."""
     nums = [int(x) for x in re.findall(r"\d+", name)]
     return tuple(nums[1:3]) if len(nums) >= 3 else tuple(nums)
 
@@ -278,8 +278,8 @@ def pick(cols, *names):
 def deposited_annotations(path: Path, sheet, table: pd.DataFrame, ppm: float, polarity: str = "") -> pd.DataFrame:
     """Map consensus features to the study's own deposited compound list by ion m/z only.
 
-    m/z-only matching is MSI level 3 at best; ambiguous matches are kept as several rows so the
-    notebook can carry the ambiguity forward instead of picking one.
+    Several compounds within tolerance are kept as several rows so the notebook can carry the
+    choice forward instead of picking one.
     """
     if path.suffix.lower() in (".xlsx", ".xls"):
         d = pd.read_excel(path, sheet_name=sheet or 0)
