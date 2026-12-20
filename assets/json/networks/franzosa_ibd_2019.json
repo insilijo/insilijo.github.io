@@ -5,177 +5,273 @@
 "microbes": 15,
 "metabolites": 15,
 "threshold": 0.4,
-"edges": 59,
+"edges": 58,
 "cross_edges": 22,
-"nodes": 24
+"nodes": 22
 },
 "elements": [
 {
 "data": {
 "id": "n0",
 "label": "Blautia_A",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 10
+},
+"position": {
+"x": 817.9,
+"y": 490.7
 }
 },
 {
 "data": {
 "id": "n1",
 "label": "Bacteroides",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 5
+},
+"position": {
+"x": 404.5,
+"y": 766.4
 }
 },
 {
 "data": {
 "id": "n2",
 "label": "Phocaeicola",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 3
+},
+"position": {
+"x": 165.6,
+"y": 879.7
 }
 },
 {
 "data": {
 "id": "n3",
 "label": "Agathobacter",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 6
+},
+"position": {
+"x": 1061.1,
+"y": 470.6
 }
 },
 {
 "data": {
 "id": "n4",
 "label": "Faecalibacterium",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 9
+},
+"position": {
+"x": 989.2,
+"y": 316.2
 }
 },
 {
 "data": {
 "id": "n5",
 "label": "Bifidobacterium",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 1
+},
+"position": {
+"x": 1503.1,
+"y": 731.3
 }
 },
 {
 "data": {
 "id": "n6",
 "label": "Escherichia",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 1
+},
+"position": {
+"x": 968.4,
+"y": 30.5
 }
 },
 {
 "data": {
 "id": "n7",
 "label": "Collinsella",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 4
+},
+"position": {
+"x": 1175.0,
+"y": 572.2
 }
 },
 {
 "data": {
 "id": "n8",
 "label": "Alistipes",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 8
+},
+"position": {
+"x": 375.7,
+"y": 611.0
 }
 },
 {
 "data": {
 "id": "n10",
 "label": "Anaerostipes",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 4
+},
+"position": {
+"x": 963.7,
+"y": 765.7
 }
 },
 {
 "data": {
 "id": "n11",
 "label": "Ruminococcus_B",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 2
+},
+"position": {
+"x": 1324.3,
+"y": 170.5
 }
 },
 {
 "data": {
 "id": "n12",
 "label": "Fusicatenibacter",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 6
+},
+"position": {
+"x": 1009.9,
+"y": 593.5
 }
 },
 {
 "data": {
 "id": "n13",
 "label": "Parabacteroides",
-"kind": "microbe"
+"kind": "microbe",
+"degree": 3
+},
+"position": {
+"x": 21.5,
+"y": 716.8
 }
 },
 {
 "data": {
 "id": "n16",
 "label": "alpha-muricholate",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 1
+},
+"position": {
+"x": 1600.0,
+"y": 0.0
 }
 },
 {
 "data": {
 "id": "n18",
 "label": "C2 carnitine",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 6
+},
+"position": {
+"x": 521.3,
+"y": 501.3
 }
 },
 {
 "data": {
 "id": "n19",
 "label": "creatinine",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 7
+},
+"position": {
+"x": 573.0,
+"y": 303.3
 }
 },
 {
 "data": {
 "id": "n21",
 "label": "taurochenodesoxycholic acid",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 7
+},
+"position": {
+"x": 431.7,
+"y": 368.3
 }
 },
 {
 "data": {
 "id": "n23",
 "label": "C20:4 carnitine",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 8
+},
+"position": {
+"x": 325.4,
+"y": 479.2
 }
 },
 {
 "data": {
 "id": "n24",
 "label": "carnosol",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 1
+},
+"position": {
+"x": 0.0,
+"y": 302.1
 }
 },
 {
 "data": {
 "id": "n25",
 "label": "hydrocinnamic acid",
-"kind": "metabolite"
-}
+"kind": "metabolite",
+"degree": 9
 },
-{
-"data": {
-"id": "n26",
-"label": "C42:0 TAG",
-"kind": "metabolite"
+"position": {
+"x": 727.1,
+"y": 388.4
 }
 },
 {
 "data": {
 "id": "n27",
 "label": "taurodeoxycholic acid",
-"kind": "metabolite"
-}
+"kind": "metabolite",
+"degree": 1
 },
-{
-"data": {
-"id": "n28",
-"label": "C42:0 TAG (2)",
-"kind": "metabolite"
+"position": {
+"x": 766.9,
+"y": 900.0
 }
 },
 {
 "data": {
 "id": "n29",
 "label": "deoxycholic acid",
-"kind": "metabolite"
+"kind": "metabolite",
+"degree": 14
+},
+"position": {
+"x": 720.5,
+"y": 592.7
 }
 },
 {
@@ -801,17 +897,6 @@
 "target": "n29",
 "r": 0.558,
 "q": 5.72e-19,
-"sign": "pos",
-"cross": false
-}
-},
-{
-"data": {
-"id": "e26_28",
-"source": "n26",
-"target": "n28",
-"r": 0.842,
-"q": 1.3e-70,
 "sign": "pos",
 "cross": false
 }
