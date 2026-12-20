@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Computational biologist working on the measurement layer of metabolomics, microbiome and multiomics science.
+subtitle: Computational science leader in metabolomics, microbiome and multiomics. I build the teams, platforms and methods that turn measurements into decisions.
 description: Joey (Joseph J.) Gardner, PhD. Computational biologist in Boston working on metabolomics, microbiome and multiomics measurement, from assay design and method qualification to the computational infrastructure built on top.
 
 profile:
@@ -28,17 +28,34 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-A metabolomics result reaches a decision only after a long chain: a sample, an instrument, a peak, an annotation, a normalization, a statistical test, a pathway. Every link adds error, and by the time someone reads the conclusion most of that error is invisible. I'm a computational biologist who works on that chain: how an assay is designed, how a method is qualified, and what computational infrastructure has to sit on top of it so that a result can be trusted, reproduced and acted on.
+I lead computational science where measurement meets decisions: how an assay is designed and qualified, the platforms built on top of it, and the teams that run them. Across lab, engineering, commercial and product teams, my job has been to connect them.
 
-My career has run across lab, engineering, commercial and product teams, and my role in each has been to connect them.
+<div class="stat-row">
+  <div class="stat"><span class="stat-num">90%</span><span class="stat-label">fewer client-facing errors in my first month owning Metabolon's bioinformatics platform</span></div>
+  <div class="stat"><span class="stat-num">$4M+</span><span class="stat-label">revenue in one quarter from projects I led and delivered at Metabolon</span></div>
+  <div class="stat"><span class="stat-num">4</span><span class="stat-label">departments on one nitrogen-fixation data program at Joyn Bio, where I was data lead</span></div>
+</div>
 
-**Modeling.** My PhD in Chemical and Biological Engineering at Colorado School of Mines, with [Nanette Boyle](https://chemeng.mines.edu/project/boyle-nanette/), asked how the cyanobacterium _Trichodesmium erythraeum_ fixes carbon and nitrogen at the same time, when the oxygen from one should shut down the other. Answering it meant following individual cells instead of averaging them, so I built [MiMoSA](/projects/mimosa/), a multiscale, multiobjective metabolic modeling framework that tracks each cell in space and time. That work is published in [BMC Systems Biology](https://doi.org/10.1186/s12918-016-0383-z), [Scientific Reports](https://doi.org/10.1038/s41598-019-53188-0) and [mSystems](https://doi.org/10.1128/msystems.00601-20); the full list is on the [publications](/publications/) page and on [Google Scholar](https://scholar.google.com/citations?user=CgGMO7MAAAAJ).
+### What I lead
 
-**Measurement.** In industry the work moved upstream, to the data that models and decisions depend on. At **Joyn Bio**, the Bayer and Ginkgo Bioworks joint venture, I was data lead on the nitrogen-fixation program, working across four departments, and owned analytical method development and computational execution. At **Rheos Medicines** I ran multiomic screens for metabolism-centric drug target discovery in autoimmune and inflammatory disease. At **General Metabolics** I built and automated metabolomics pipelines and client-facing tools across client studies.
-
-**Scale and teams.** At **Metabolon** I was principal bioinformatics scientist and platform manager. I built the microbiome and pathways analysis modules, managed a team of scientists, designed the career ladders and onboarding for a new bioinformatics function, and led its QC, release and ISO compliance for results delivered to external clients. In my first month owning the platform, client-facing errors fell by 90%.
-
-**Building from zero.** At **Outpost Bio**, an early-stage microbiome AI company, I was principal computational scientist and platform architect. I built the company's metabolomics capability, led its analytical method development, and owned translational strategy.
+<div class="lead-grid">
+  <div class="lead-card">
+    <h4>Teams and functions</h4>
+    <p>Managed a team of scientists at Metabolon and built a new bioinformatics function: career ladders, onboarding, QC, release and ISO compliance.</p>
+  </div>
+  <div class="lead-card">
+    <h4>Platforms</h4>
+    <p>Metabolon's microbiome and pathway analysis modules, and <a href="/projects/forge/">Forge</a>, my own platform for metabolomics and multiomics analysis.</p>
+  </div>
+  <div class="lead-card">
+    <h4>Measurement and methods</h4>
+    <p>Analytical method development at Joyn Bio and Outpost Bio, where I built the metabolomics capability from zero.</p>
+  </div>
+  <div class="lead-card">
+    <h4>Translational strategy</h4>
+    <p>Owned translational strategy at Outpost Bio; multiomic modeling of patient response in autoimmune disease at Rheos Medicines.</p>
+  </div>
+</div>
 
 <div class="row mt-3 figure-row">
   <div class="col-sm mt-3 mt-md-0">
@@ -49,7 +66,18 @@ My career has run across lab, engineering, commercial and product teams, and my 
   </div>
 </div>
 
-**Now.** I build [Forge](/projects/forge/), an analysis platform for metabolomics and multiomics data, and through [Insilijo Science](/contact/) I take on a small amount of advisory work on multiomics data strategy. I [write](/blog/) about measurement, scientific platforms and how research organizations make decisions.
+### Career
+
+<div class="career">
+  <div class="career-row"><span class="career-years">2026</span><span><strong>Outpost Bio</strong> · Principal Computational Scientist and Platform Architect<br><span class="career-note">Built the metabolomics function and owned translational strategy at an early-stage microbiome AI company.</span></span></div>
+  <div class="career-row"><span class="career-years">2023–2026</span><span><strong>Metabolon</strong> · Principal Scientist and Bioinformatics Platform Manager<br><span class="career-note">Led the bioinformatics platform and team behind client results.</span></span></div>
+  <div class="career-row"><span class="career-years">2022–2023</span><span><strong>General Metabolics</strong> · Senior Data Scientist<br><span class="career-note">Cheminformatics workflows and client-facing tools for a rapid metabolomics assay.</span></span></div>
+  <div class="career-row"><span class="career-years">2022</span><span><strong>Rheos Medicines</strong> · Computational Biologist<br><span class="career-note">Network and multiomic models of treatment response in autoimmune disease.</span></span></div>
+  <div class="career-row"><span class="career-years">2019–2022</span><span><strong>Joyn Bio</strong> · Computational Biologist<br><span class="career-note">Data lead on the nitrogen-fixation program, across four departments.</span></span></div>
+  <div class="career-row"><span class="career-years">2019</span><span><strong>Colorado School of Mines</strong> · PhD, Chemical and Biological Engineering<br><span class="career-note">Built <a href="/projects/mimosa/">MiMoSA</a>, a multiscale metabolic modeling framework, with Nanette Boyle.</span></span></div>
+</div>
+
+Full detail is on the [CV](/cv/). Now I build [Forge](/projects/forge/), advise on multiomics data strategy through [Insilijo Science](/contact/), and [write](/blog/) about measurement and how research organizations make decisions.
 
 <details>
   <summary class="large-details">
