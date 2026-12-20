@@ -1,0 +1,23 @@
+{
+  "study": "ST004581",
+  "method": "Method3",
+  "polarity": "neg",
+  "n_files": 41,
+  "reference_qc": "Method3_Set181307_02_CMTRX-94927.mzML",
+  "params": {
+    "noise": 10000.0,
+    "ppm": 10.0,
+    "rt_tol": 15.0,
+    "max_shift": 45.0,
+    "min_qc_frac": 0.5
+  },
+  "pyopenms": "3.5.0",
+  "target": {
+    "name": "tryptophan",
+    "adduct": "[M-H]-",
+    "mz_theoretical": 203.0826,
+    "feature": "M203.0827T136",
+    "mz": 203.0827141368476,
+    "rt": 135.86007899999998
+  }
+}
