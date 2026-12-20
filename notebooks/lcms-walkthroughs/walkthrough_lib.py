@@ -93,7 +93,9 @@ class Study:
         cons = pd.read_csv(d / "consensus.csv.gz")
         self.feat = cons[["feature", "mz", "rt", "n_files"]].set_index("feature")
         self.X = cons.set_index("feature")[self.files.file.tolist()]  # features x files, NaN = not detected
-        self.peaks = pd.read_csv(d / "peaks.csv.gz")
+        pk = pd.read_csv(d / "peaks.csv.gz")
+        # a file can contribute two peaks to one consensus feature; keep its largest
+        self.peaks = pk.sort_values("intensity", ascending=False).drop_duplicates(["feature", "file"])
         p = d / "alignment.csv.gz"
         self.align = pd.read_csv(p) if p.exists() else pd.DataFrame()
         self.target = self.run.get("target")
@@ -114,6 +116,20 @@ class Study:
         self.groups = groups.index[:2].tolist() if len(groups) >= 2 else []
         self.samples = s.file.tolist()
         self.ref_qc = self.run.get("reference_qc", self.qc[0] if self.qc else self.files.file.iloc[0])
+        self.filters = self._filters()
+        self.keep = self.filters.index[self.filters.all(axis=1)]
+
+    def _filters(self):
+        """Standard pre-statistics feature filters, each kept as its own column."""
+        X = self.X
+        f = pd.DataFrame(index=X.index)
+        f["in >=75% of QCs"] = X[self.qc].notna().mean(axis=1) >= 0.75
+        blank = X[self.blank].fillna(0).median(axis=1) if self.blank else 0
+        f["QC median >= 3x blank"] = X[self.qc].median(axis=1) >= 3 * blank
+        if self.groups:
+            det = pd.concat([X[self.group_files(g)].notna().mean(axis=1) for g in self.groups], axis=1)
+            f["in >=50% of one group"] = det.max(axis=1) >= 0.5
+        return f
 
     def order(self, files):
         return self.files.set_index("file").loc[files, "order"].values
@@ -223,31 +239,44 @@ def lowess_at(x, y, x_new, frac=0.8):
 def drift_correct(X: pd.DataFrame, order: pd.Series, qc_cols, rng=None, frac=0.8):
     """Per-feature QC drift correction on log scale.
 
-    LOWESS through the QCs when there are 6 or more, a straight line otherwise.
-    With `rng`, the QCs are resampled first (a bootstrap draw of the correction itself).
+    LOWESS through the QCs when there are 6 or more, a straight line otherwise (vectorised).
+    With `rng`, the QC injections are resampled first: a bootstrap draw of the correction itself.
     """
-    L = np.log2(X)
-    oq = order[qc_cols].values.astype(float)
+    L = np.log2(X.astype(float))
+    qc_cols = list(qc_cols)
+    if rng is not None:
+        for _ in range(20):
+            pick = [qc_cols[i] for i in rng.integers(0, len(qc_cols), len(qc_cols))]
+            if len(set(pick)) >= 2:
+                break
+    else:
+        pick = qc_cols
+    oq = order[pick].values.astype(float)
     oa = order[X.columns].values.astype(float)
-    out = L.copy()
-    for f, row in L.iterrows():
-        yq = row[qc_cols].values
-        ok = np.isfinite(yq)
-        xq, yq = oq[ok], yq[ok]
-        if len(xq) < 3:
-            continue
-        if rng is not None:
-            idx = rng.integers(0, len(xq), len(xq))
-            if len(np.unique(xq[idx])) < 2:
-                continue
-            xq, yq = xq[idx], yq[idx]
-        if len(np.unique(xq)) >= 6:
-            trend = lowess_at(xq, yq, oa, frac)
-        else:
-            b, a = np.polyfit(xq, yq, 1)
-            trend = a + b * oa
-        out.loc[f] = row.values - trend + np.nanmedian(yq)
-    return 2 ** out
+    Y = L[pick].values
+    W = np.isfinite(Y).astype(float)
+    Y0 = np.where(W > 0, Y, 0.0)
+    n = W.sum(1)
+    if len(np.unique(oq)) >= 6:
+        trend = np.full(L.shape, np.nan)
+        for i in range(len(L)):
+            ok = W[i] > 0
+            if ok.sum() >= 3:
+                trend[i] = lowess_at(oq[ok], Y[i, ok], oa, frac)
+    else:
+        sx, sy = (W * oq).sum(1), Y0.sum(1)
+        sxx, sxy = (W * oq ** 2).sum(1), (Y0 * oq).sum(1)
+        den = n * sxx - sx ** 2
+        with np.errstate(invalid="ignore", divide="ignore"):
+            b = np.where(den > 0, (n * sxy - sx * sy) / den, 0.0)
+            a = (sy - b * sx) / n
+        trend = a[:, None] + b[:, None] * oa[None, :]
+    with np.errstate(invalid="ignore"):
+        centre = np.nanmedian(np.where(W > 0, Y, np.nan), axis=1)
+    out = L.values - trend + centre[:, None]
+    ok = (n >= 3)[:, None]
+    out = np.where(ok & np.isfinite(trend), out, L.values)
+    return pd.DataFrame(2 ** out, index=X.index, columns=X.columns)
 
 
 def impute(X: pd.DataFrame, how: str, rng=None):
@@ -299,13 +328,13 @@ def stage1_raw_peak(S: Study, out: Path):
     mz_th = S.target["mz_theoretical"]
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw=dict(width_ratios=[1.4, 1, 1]))
     a = ax[0]
-    a.fill_between(e.rt, ps["base"] - 3 * ps["noise"], ps["base"] + 3 * ps["noise"], color=LIGHT, alpha=.5,
-                   lw=0, label="noise band (baseline ± 3σ)")
-    a.plot(e.rt, e.intensity, color=BLUE, label=f"{S.target['name']} {S.target['adduct']}")
-    a.set(xlabel="retention time (s)", ylabel="ion intensity", title="A  The peak and its noise floor")
-    a.annotate(f"S/N ≈ {ps['snr']:.0f}", (ps["apex_rt"], ps["apex"]), xytext=(10, -5),
+    a.plot(e.rt, e.intensity.clip(lower=ps["noise"] / 10), color=BLUE, label=f"{S.target['name']} {S.target['adduct']}")
+    a.axhline(ps["noise"], color=INK2, ls="--", lw=1, label="noise floor")
+    a.set_yscale("log")
+    a.set(xlabel="retention time (s)", ylabel="ion intensity (log)", title="A  The peak and its noise floor")
+    a.annotate(f"S/N ≈ {ps['snr']:,.0f}", (ps["apex_rt"], ps["apex"]), xytext=(12, -4),
                textcoords="offset points", color=INK)
-    a.legend(loc="upper right")
+    a.legend(loc="upper left", fontsize=8)
     # mass error per scan
     pk = e[(e.rt > ps["apex_rt"] - 2 * ps["fwhm"]) & (e.rt < ps["apex_rt"] + 2 * ps["fwhm"])].dropna(subset=["mz_obs"])
     err = (pk.mz_obs - mz_th) / mz_th * 1e6
@@ -396,14 +425,15 @@ def stage3_qc_drift(S: Study, out: Path):
         a.axvline(v, color=INK2, lw=1, ls="--")
     share20 = (rsd_q < 20).mean() * 100
     share30 = (rsd_q < 30).mean() * 100
-    a.set(xlabel="QC RSD (%)", ylabel="features", title="B  Technical spread per feature")
+    a.set(xlabel="QC RSD (%), values over 100 shown at 100", ylabel="features", title="B  Technical spread per feature")
     a.annotate(f"median {rsd_q.median():.1f}%\n{share20:.0f}% under 20%, {share30:.0f}% under 30%", (0.97, 0.97),
                xycoords="axes fraction", ha="right", va="top", color=INK)
     a = ax[2]
     sh = pd.DataFrame()
     if len(S.align):
         al = S.align.assign(shift=S.align.rt_raw - S.align.rt_ref)
-        sh = al.groupby("file")["shift"].agg(["median", lambda v: v.quantile(.1), lambda v: v.quantile(.9)])
+        al = al[al["shift"].abs() <= 5]  # wider pairs are mostly different compounds of the same mass
+        sh = al.groupby("file")["shift"].agg(["median", lambda v: v.quantile(.25), lambda v: v.quantile(.75)])
         sh.columns = ["med", "lo", "hi"]
         sh = sh.join(S.files.set_index("file")[["order", "type"]]).sort_values("order")
         for t, c in (("qc", BLUE), ("sample", INK2), ("blank", YELLOW)):
@@ -412,7 +442,7 @@ def stage3_qc_drift(S: Study, out: Path):
                        label={"qc": "pooled QC", "sample": "study sample", "blank": "blank"}[t])
         a.axhline(0, color=INK2, lw=.8)
         a.legend(loc="best")
-    a.set(xlabel="injection order", ylabel="RT shift vs reference QC (s)", title="C  Retention time moves too")
+    a.set(xlabel="injection order", ylabel="RT shift vs reference QC (s), median and IQR", title="C  Retention time moves too")
     fig.tight_layout()
     tq = float(rsd_q.get(S.target["feature"], np.nan)) if S.target else np.nan
     rt_range = (float(sh.med.min()), float(sh.med.max())) if len(sh) else (np.nan, np.nan)
@@ -421,34 +451,48 @@ def stage3_qc_drift(S: Study, out: Path):
                                                n_qc=len(S.qc), n_features=len(X))
 
 
-def processed(S: Study, norm="pqn", correct=True, imp="half-min", rng=None, boot=None):
-    """One pass of the processing chain. Returns the matrix on the linear scale."""
+def processed(S: Study, norm="pqn", correct=True, imp="half-min", rng=None, boot=None, features=None):
+    """One pass of the processing chain on the filtered features. Linear scale.
+
+    Normalisation factors use the whole profile; the filters then pick the features tested.
+    """
     cols = S.qc + S.samples
     X = S.X[cols]
     if norm == "pqn":
         X, _ = pqn(X, S.qc)
     elif norm == "total":
         X, _ = total_signal(X)
+    X = X.loc[S.keep if features is None else features]
     if correct and len(S.qc) >= 3:
         order = S.files.set_index("file").order
         X = drift_correct(X, order, S.qc, rng=boot)
     return impute(X, imp, rng=rng)
 
 
+def loo_qc_rsd(S: Study, Xn: pd.DataFrame):
+    """QC RSD after drift correction, each QC corrected by a fit to the other QCs only."""
+    order = S.files.set_index("file").order
+    cols = []
+    for q in S.qc:
+        others = [c for c in S.qc if c != q]
+        cols.append(drift_correct(Xn[others + [q]], order, others)[q])
+    return pd.concat(cols, axis=1).mask(Xn[S.qc].isna()).apply(rsd, axis=1)
+
+
 def stage4_correction(S: Study, out: Path, n_boot: int = 50):
     """Normalisation and QC-based drift correction, with the correction's own uncertainty."""
-    raw = S.X[S.qc + S.samples]
-    corr = processed(S, imp="min")
-    rq_raw = raw[S.qc].apply(rsd, axis=1)
-    rq_cor = corr[S.qc].mask(raw[S.qc].isna()).apply(rsd, axis=1)
-    f = S.target["feature"]
+    keep = S.keep
+    raw = S.X.loc[keep, S.qc + S.samples]
+    Xn, _ = pqn(S.X[S.qc + S.samples], S.qc)
+    Xn = Xn.loc[keep]
     order = S.files.set_index("file").order
+    fitted = drift_correct(Xn, order, S.qc)
+    rq_raw = raw[S.qc].apply(rsd, axis=1)
+    rq_fit = fitted[S.qc].mask(raw[S.qc].isna()).apply(rsd, axis=1)
+    rq_loo = loo_qc_rsd(S, Xn)
+    f = S.target["feature"]
     rng = np.random.default_rng(1)
-    boots = []
-    for _ in range(n_boot):
-        b = processed(S, imp="min", boot=rng)
-        boots.append(np.log2(b.loc[f]))
-    B = pd.DataFrame(boots)
+    B = pd.DataFrame([np.log2(processed(S, imp="min", boot=rng, features=[f]).loc[f]) for _ in range(n_boot)])
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1.4, 1]))
     a = ax[0]
     o = order[raw.columns]
@@ -456,21 +500,23 @@ def stage4_correction(S: Study, out: Path, n_boot: int = 50):
         a.scatter(o[cols], np.log2(raw.loc[f, cols]), color=c, s=18, alpha=.35, edgecolor="none")
         y = B[cols]
         a.errorbar(o[cols], y.median(), yerr=[y.median() - y.quantile(.025), y.quantile(.975) - y.median()],
-                   fmt="o", color=c, ms=4, lw=1, label=f"{lab}, corrected (95% band)")
+                   fmt="o", color=c, ms=4, lw=1, label=f"{lab}: corrected, 95% band over refits")
     a.set(xlabel="injection order", ylabel=f"log2 {S.target['name']} area",
-          title="A  Raw (faint) and corrected values for one feature")
-    a.legend(loc="best")
+          title="A  One feature: raw (faint) and corrected")
+    a.legend(loc="lower right", fontsize=8)
     a = ax[1]
-    bins = np.linspace(0, 60, 41)
-    a.hist(rq_raw.dropna().clip(upper=60), bins=bins, color=LIGHT, label="raw", edgecolor="white")
-    a.hist(rq_cor.dropna().clip(upper=60), bins=bins, color=BLUE, alpha=.8, label="normalised + drift-corrected",
-           edgecolor="white")
-    a.set(xlabel="QC RSD (%)", ylabel="features", title="B  QC spread before and after")
-    a.legend(loc="upper right")
+    bins = np.linspace(0, 60, 31)
+    for v, c, lab in ((rq_raw, LIGHT, f"raw (median {rq_raw.median():.1f}%)"),
+                      (rq_loo, ORANGE, f"corrected, QC held out (median {rq_loo.median():.1f}%)"),
+                      (rq_fit, BLUE, f"corrected, QC in the fit (median {rq_fit.median():.1f}%)")):
+        a.hist(v.dropna().clip(upper=60), bins=bins, histtype="step", lw=2, color=c, label=lab)
+    a.set(xlabel="QC RSD (%), values over 60 shown at 60", ylabel="features", title="B  QC spread, scored on held-out QCs")
+    a.legend(loc="upper right", fontsize=8)
     fig.tight_layout()
     corr_unc = float((B.quantile(.975) - B.quantile(.025)).median() / 2)
-    return save(fig, out, "u4_correction"), dict(median_rsd_raw=float(rq_raw.median()),
-                                                 median_rsd_corrected=float(rq_cor.median()),
+    return save(fig, out, "u4_correction"), dict(n_features=len(keep), median_rsd_raw=float(rq_raw.median()),
+                                                 median_rsd_fitted=float(rq_fit.median()),
+                                                 median_rsd_heldout=float(rq_loo.median()),
                                                  target_correction_halfwidth_log2=corr_unc)
 
 
@@ -492,7 +538,7 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
     res = {}
     if len(S.groups) == 2:
         ga, gb = (S.group_files(g) for g in S.groups)
-        some = miss[(miss > 0) & (miss < 0.8)].index
+        some = miss.loc[S.keep][(miss.loc[S.keep] > 0)].index
         for how in ("half-min", "min"):
             L = np.log2(processed(S, imp=how)[S.samples])
             res[how] = welch(L, ga, gb).loc[some, "log2fc"]
@@ -523,62 +569,78 @@ def monte_carlo(S: Study, n: int = 200, seed: int = 3):
     """Re-run the chain n times, re-drawing every choice that one pipeline run fixes."""
     ga, gb = (S.group_files(g) for g in S.groups)
     rng = np.random.default_rng(seed)
-    fcs, qs = [], []
+    fcs, qs, ps = [], [], []
     for i in range(n):
         norm = rng.choice(["pqn", "total"])
         X = processed(S, norm=norm, imp="random below LOD", rng=rng, boot=rng)
         r = welch(np.log2(X[S.samples]), ga, gb)
         fcs.append(r.log2fc)
         qs.append(pd.Series(bh(r.p.values), index=r.index))
-    return pd.DataFrame(fcs), pd.DataFrame(qs)
+        ps.append(r.p)
+    return pd.DataFrame(fcs), pd.DataFrame(qs), pd.DataFrame(ps)
 
 
-def stage6_biology(S: Study, out: Path, n: int = 200, alpha: float = 0.05):
-    """Fold changes and pathway result, with and without the carried-forward error."""
+def stage6_biology(S: Study, out: Path, n: int = 200, alpha: float = 0.05, nominal: float = 0.01):
+    """Fold changes and named compounds, with and without the carried-forward error.
+
+    Two bars: Benjamini-Hochberg q < alpha (the claim a paper would make) and nominal p < `nominal`
+    (the shortlist an exploratory analysis would follow up). A hit "holds" when it clears the same
+    bar in at least 95% of re-drawn runs.
+    """
     ga, gb = (S.group_files(g) for g in S.groups)
     L = np.log2(processed(S)[S.samples])
     base = welch(L, ga, gb)
     base["q"] = bh(base.p.values)
-    F, Q = monte_carlo(S, n)
-    keep = (Q < alpha).mean(axis=0)
+    F, Q, P = monte_carlo(S, n)
     base["fc_lo"], base["fc_hi"] = F.quantile(.025), F.quantile(.975)
-    base["survive"] = keep
-    sig0 = base.q < alpha
-    robust = sig0 & (keep >= 0.95)
-    fragile = sig0 & ~robust
-    fig, ax = plt.subplots(1, 2, figsize=(13, 4), gridspec_kw=dict(width_ratios=[1.3, 1]))
+    base["held_q"] = (Q < alpha).mean(axis=0)
+    base["held_p"] = (P < nominal).mean(axis=0)
+    base["survive"] = base.held_p
+    sig_q = base.q < alpha
+    hit = base.p < nominal
+    robust = hit & (base.held_p >= 0.95)
+    fragile = hit & ~robust
+    fig, ax = plt.subplots(1, 2, figsize=(13, 4.2), gridspec_kw=dict(width_ratios=[1.2, 1]))
     a = ax[0]
     y = -np.log10(base.p)
-    a.scatter(base.log2fc[~sig0], y[~sig0], s=6, color=LIGHT, edgecolor="none", label="not significant")
-    for m, c, lab in ((fragile, ORANGE, "significant once, lost under re-drawn choices"),
-                      (robust, BLUE, "significant in ≥95% of re-drawn runs")):
-        a.errorbar(base.log2fc[m], y[m], xerr=[base.log2fc[m] - base.fc_lo[m], base.fc_hi[m] - base.log2fc[m]],
-                   fmt="o", ms=4, color=c, lw=.8, label=lab)
+    a.scatter(base.log2fc[~hit], y[~hit], s=6, color=LIGHT, edgecolor="none", label=f"p ≥ {nominal}")
+    for m, c, lab in ((fragile, ORANGE, f"p < {nominal} once, not in ≥95% of re-drawn runs"),
+                      (robust, BLUE, f"p < {nominal} in ≥95% of re-drawn runs")):
+        if m.any():
+            a.errorbar(base.log2fc[m], y[m], xerr=[base.log2fc[m] - base.fc_lo[m], base.fc_hi[m] - base.log2fc[m]],
+                       fmt="o", ms=4, color=c, lw=.8, label=lab)
+    thr = base.p[base.q < alpha].max() if sig_q.any() else None
+    if thr:
+        a.axhline(-np.log10(thr), color=INK2, ls="--", lw=1)
     a.axvline(0, color=INK2, lw=.8)
     a.set(xlabel=f"log2 fold change, {S.groups[1]} vs {S.groups[0]}", ylabel="-log10 p (single run)",
-          title="A  Which fold changes survive")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
-    a = ax[1]
-    pw = pathway_test(S, base, Q, alpha)
-    if pw is not None and len(pw):
-        pw = pw.head(8).iloc[::-1]
-        yy = np.arange(len(pw))
-        a.barh(yy, -np.log10(pw.p_single), color=LIGHT, height=.6, label="single run")
-        a.errorbar(-np.log10(pw.p_med), yy, xerr=[-np.log10(pw.p_med) + np.log10(pw.p_hi),
-                                                   -np.log10(pw.p_lo) + np.log10(pw.p_med)],
-                   fmt="o", color=BLUE, ms=5, lw=1.2, label="re-drawn runs (median, 95%)")
-        a.axvline(-np.log10(0.05), color=INK2, ls="--", lw=1)
-        a.set_yticks(yy, pw.index, fontsize=8)
-        a.set(xlabel="-log10 p, over-representation", title="B  Pathway result")
-        a.legend(loc="lower right", fontsize=8)
-    else:
-        a.text(.5, .5, "no deposited annotations", ha="center", transform=a.transAxes)
+          title=f"A  {len(base)} features, {int(sig_q.sum())} pass FDR {alpha:.0%}")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=8)
+    named_panel(S, base, ax[1])
     fig.tight_layout()
-    res = dict(n_features=len(base), n_sig_single=int(sig0.sum()), n_robust=int(robust.sum()),
-               n_fragile=int(fragile.sum()), n_runs=n, groups=S.groups, n_per_group=[len(ga), len(gb)])
-    if pw is not None and len(pw):
-        res["pathways"] = pw.iloc[::-1].round(4).reset_index().to_dict("records")
+    res = dict(n_features=len(base), n_fdr_single=int(sig_q.sum()), n_fdr_held=int((sig_q & (base.held_q >= .95)).sum()),
+               n_nominal_single=int(hit.sum()), n_nominal_held=int(robust.sum()), n_runs=n, groups=S.groups,
+               n_per_group=[len(ga), len(gb)], min_q=float(base.q.min()),
+               median_fc_interval_hits=float((base.fc_hi - base.fc_lo)[hit].median()) if hit.any() else None)
     return save(fig, out, "u6_biology"), res, base
+
+
+def named_panel(S: Study, base: pd.DataFrame, a, top: int = 10):
+    """Without pathway labels: the named compounds a single run would report, and how they hold up."""
+    if S.ann is None:
+        a.text(.5, .5, "no deposited names", ha="center", transform=a.transAxes)
+        return
+    names = S.ann.groupby("feature").name.apply(lambda v: " / ".join(dict.fromkeys(v)))
+    t = base.join(names.rename("name"), how="inner").sort_values("p").head(top).iloc[::-1]
+    yy = np.arange(len(t))
+    cols = [BLUE if s >= .95 else (ORANGE if p < .01 else INK2) for s, p in zip(t.survive, t.p)]
+    a.errorbar(t.log2fc, yy, xerr=[t.log2fc - t.fc_lo, t.fc_hi - t.log2fc], fmt="none", ecolor=LIGHT, lw=2)
+    a.scatter(t.log2fc, yy, c=cols, s=30, zorder=3)
+    a.axvline(0, color=INK2, lw=.8)
+    lab = [f"{n[:34]}  (p {p:.1g}, held {s:.0%})" for n, p, s in zip(t.name, t.p, t.survive)]
+    a.set_yticks(yy, lab, fontsize=8)
+    a.set(xlabel=f"log2 FC {S.groups[1]} / {S.groups[0]}, 95% over re-drawn runs",
+          title="B  The named compounds a single run would lead with")
 
 
 def pathway_test(S: Study, base, Q, alpha):
@@ -694,20 +756,23 @@ def feature3_alignment(S: Study, out: Path):
     a.set(xlabel="injection order", ylabel="retention time (s)", title=f"A  {S.target['name']} apex per injection")
     a.legend(loc="best")
     a = ax[1]
+    wide = np.nan
     if len(S.align):
-        for file, g in S.align.groupby("file"):
-            g = g.sort_values("rt_raw")
-            a.plot(g.rt_raw, g.rt_raw - g.rt_ref, color=LIGHT, lw=.8, alpha=.7)
-            a.plot(g.rt_raw, g.rt_corr - g.rt_ref, color=BLUE, lw=.8, alpha=.5)
+        al = S.align.assign(before=S.align.rt_raw - S.align.rt_ref, after=S.align.rt_corr - S.align.rt_ref)
+        wide = float((al.before.abs() > 5).mean() * 100)
+        al = al[al.before.abs() <= 5].assign(bin=lambda d: (d.rt_ref // 20) * 20 + 10)
+        for col, c, lab in (("before", LIGHT, "before"), ("after", BLUE, "after")):
+            for _, g in al.groupby("file"):
+                m = g.groupby("bin")[col].median()
+                a.plot(m.index, m.values, color=c, lw=.8, alpha=.6)
+            a.plot([], [], color=c, label=f"{lab} alignment")
         a.axhline(0, color=INK2, lw=.8)
-        a.plot([], [], color=LIGHT, label="landmarks before")
-        a.plot([], [], color=BLUE, label="landmarks after")
         a.axvline(S.target["rt"], color=ORANGE, lw=1, ls="--")
         a.legend(loc="best")
-    a.set(xlabel="retention time (s)", ylabel="offset from reference QC (s)", title="B  Every landmark, every injection")
+    a.set(xlabel="retention time (s)", ylabel="median offset from reference QC (s)", title="B  Every injection's drift, in 20 s bins")
     fig.tight_layout()
     return save(fig, out, "f3_alignment"), dict(rt_sd_raw=float(pk.rt.std()), rt_sd_aligned=float(pk.rt_corr.std()),
-                                                n_landmarks=int(len(S.align)))
+                                                n_landmarks=int(len(S.align)), pct_landmark_pairs_over_5s=wide)
 
 
 def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
@@ -746,7 +811,7 @@ def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
         off = pre.merge(S.files[["file", "order"]], on="file")
         a.scatter(off.order, off.offset_ppm, color=BLUE, s=16)
         med = off.groupby("order").offset_ppm.median()
-        a.axhline(off.offset_ppm.median(), color=ORANGE, lw=1.5, label=f"median {off.offset_ppm.median():+.1f} ppm")
+        a.axhline(off.offset_ppm.median(), color=ORANGE, lw=1.5, label=f"median {off.offset_ppm.median() + 0:+.2f} ppm")
         a.axhspan(-10, 10, color=LIGHT, alpha=.3, lw=0)
         a.legend(loc="best")
     a.set(xlabel="injection order", ylabel="precursor − MS1 apex (ppm)", title="B  Precursor m/z offset")
@@ -763,7 +828,7 @@ def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
     lines = [("Formula", formula or "—"), ("Theoretical m/z", f"{mz_th:.4f}"),
              ("Consensus m/z", f"{S.target['mz']:.4f}  ({ms1_err:+.1f} ppm)"),
              ("Product ions matched", f"{n_frag} of {len(frags)} (≤{ppm_tol:.0f} ppm)"),
-             ("Deposited name(s) at this m/z", ", ".join(dep[:3]) if dep else "—"),
+             ("Study's own list, this platform", ", ".join(dep[:3]) if dep else "not listed at this m/z"),
              ("MSI level", level), ("Confidence flag", flag)]
     for i, (k, v) in enumerate(lines):
         a.text(0, 0.9 - i * 0.13, k, fontsize=9, color=INK2, transform=a.transAxes)
