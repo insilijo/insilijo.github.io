@@ -22,7 +22,7 @@ category: science
     {% include figure.liquid loading="lazy" path="assets/img/blogs/2026-03-23/forge_volcano.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Forge volcano plot with effect size and multiple-testing correction" caption="Differential abundance, with globally corrected q-values." %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/blogs/2026-04-07/network.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Forge combined multiomics correlation network, nodes colored by assay" caption="A correlation network across assays, BH-corrected before any threshold." %}
+    {% include cytoscape_network.liquid id="net-forge" src="/assets/json/networks/franzosa_ibd_2019.json" fallback="/assets/img/projects/forge/network_thumb.png" alt="Interactive correlation network of gut microbes and metabolites in the Franzosa 2019 IBD cohort" caption="Interactive: hover or tap a node to see what it connects to. Franzosa et al. 2019 IBD cohort, 220 stool samples, from the Borenstein lab curated resource. The 15 most prevalent genera (green) and 15 most variable named metabolites (purple); Pearson correlation, Fisher z p-values, Benjamini-Hochberg, edges at |r| ≥ 0.4 and q &lt; 0.05. Blue: positive; red dashed: negative." %}
   </div>
 </div>
 
