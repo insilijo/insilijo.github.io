@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "One feature, end to end"
-date: 2026-12-20 09:30:00
+date: 2026-12-20 00:10:00
 description: "Following a single LC-MS feature, tryptophan at m/z 203.0827, from raw centroids to the number that enters the statistics."
 tags: metabolomics lc-ms annotation methods walkthrough
 categories: science methods

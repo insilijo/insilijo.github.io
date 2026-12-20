@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "From instrument to biology: where the error goes"
-date: 2026-12-20 09:00:00
+date: 2026-12-20 00:00:00
 description: "One public LC-MS study, six processing stages, and the uncertainty each one adds and passes on. Which conclusions are left standing at the end?"
 tags: metabolomics lc-ms uncertainty methods walkthrough
 categories: science methods
