@@ -51,29 +51,7 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/contact/";
           },
-        },{id: "post-one-feature-end-to-end",
-        
-          title: "One feature, end to end",
-        
-        description: "Following a single LC-MS feature, tryptophan at m/z 203.0827, from raw centroids to the number that enters the statistics.",
-        section: "Posts",
-        handler: () => {
-          
-            window.location.href = "/blog/2026/one-feature-end-to-end/";
-          
-        },
-      },{id: "post-from-instrument-to-biology-where-the-error-goes",
-        
-          title: "From instrument to biology: where the error goes",
-        
-        description: "One public LC-MS study, six processing stages, and the uncertainty each one adds and passes on. Which conclusions are left standing at the end?",
-        section: "Posts",
-        handler: () => {
-          
-            window.location.href = "/blog/2026/instrument-to-biology/";
-          
-        },
-      },{id: "post-mendeleev-omics",
+        },{id: "post-mendeleev-omics",
         
           title: "Mendeleev-Omics",
         
@@ -548,6 +526,11 @@ ninja.data = [{
           description: "A Boston food recovery nonprofit I co-founded: moving food that would otherwise be wasted to neighborhoods that need it.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/fresh-start-food-network/";
+            },},{id: "projects-lc-ms-walkthroughs",
+          title: 'LC-MS walkthroughs',
+          description: "One public LC-MS study, followed from instrument to biology: where uncertainty enters each processing stage, and one feature, tryptophan, traced end to end.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/lcms-walkthroughs/";
             },},{id: "projects-mimosa",
           title: 'MiMoSA',
           description: "Multiscale Multiobjective Systems Analysis, a metabolic modeling framework that tracks individual cells in space and time. Developed for my PhD.",
