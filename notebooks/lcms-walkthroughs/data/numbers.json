@@ -153,6 +153,10 @@
     "log2fc": 0.00026840565585217746,
     "p": 0.9987726873938546,
     "example_sample": "Method3_Set181307_36_COLU-00993.mzML",
-    "pqn_factor": 1.032174414899912
+    "pqn_factor": 1.032174414899912,
+    "n_sample_gaps": 0,
+    "median_abs_processing_shift_log2": 0.09584812294816913,
+    "max_abs_processing_shift_log2": 0.26621249633885924,
+    "between_sample_iqr_log2": 0.4903389940265619
   }
 }

@@ -867,13 +867,26 @@ def feature5_value(S: Study, out: Path):
     pick = smp.index[np.argsort(smp.area.values)[len(smp) // 2]]
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1, 1.2]))
     a = ax[0]
-    vals = np.log2(steps.loc[pick, ["area", "normalised", "drift-corrected", "imputed"]].values.astype(float))
-    labels = ["peak area", "÷ PQN factor", "− QC drift trend", "gaps filled"]
-    a.plot(range(4), vals, "o-", color=BLUE, ms=7)
+    # Every study sample through the processing steps, on the real scale, so the size of each
+    # step reads against the spread between samples. Gap filling is drawn only if this feature
+    # has gaps (a step that can't change anything is left out).
+    cols_ = ["area", "normalised", "drift-corrected"]
+    labels = ["peak area", "÷ PQN factor", "− QC drift trend"]
+    n_gaps = int(steps.loc[S.samples, "area"].isna().sum())
+    if n_gaps:
+        cols_.append("imputed"); labels.append("gaps filled")
+    L = np.log2(steps.loc[S.samples, cols_].astype(float))
+    for sid, row in L.iterrows():
+        if sid != pick:
+            a.plot(range(len(cols_)), row.values, "-", color=LIGHT, lw=.8, alpha=.8)
+    vals = L.loc[pick].values
+    a.plot(range(len(cols_)), vals, "o-", color=BLUE, ms=6, lw=2)
     for i, v in enumerate(vals):
-        a.text(i, v, f"  {v:.2f}", va="center", color=INK, fontsize=9)
-    a.set_xticks(range(4), labels)
-    a.set(ylabel="log2 value", title=f"A  One sample's value, step by step")
+        a.text(i, v, f"  {v:.2f}", va="bottom", color=BLUE, fontsize=9)
+    a.set_xticks(range(len(cols_)), labels)
+    a.set(ylabel=f"log2 {S.target['name']}", title=f"A  Every sample through the steps ({len(L)} samples)")
+    step_move = (L[cols_[-1]] - L["area"]).abs()
+    spread = L[cols_[-1]].quantile([.25, .75]).diff().iloc[-1]
     a = ax[1]
     if len(S.groups) == 2:
         for i, g in enumerate(S.groups):
@@ -889,5 +902,8 @@ def feature5_value(S: Study, out: Path):
     else:
         res = {}
     fig.tight_layout()
-    res.update(example_sample=pick, pqn_factor=float(factors[pick]))
+    res.update(example_sample=pick, pqn_factor=float(factors[pick]), n_sample_gaps=n_gaps,
+               median_abs_processing_shift_log2=float(step_move.median()),
+               max_abs_processing_shift_log2=float(step_move.max()),
+               between_sample_iqr_log2=float(spread))
     return save(fig, out, "f5_value"), res
