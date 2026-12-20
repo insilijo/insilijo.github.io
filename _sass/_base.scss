@@ -1869,6 +1869,12 @@ mjx-container[jax="CHTML"][display="true"] {
   background-color: var(--global-bg-color);
 }
 
+@media (max-width: 575.98px) {
+  .cy-figure .cy-network {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 .cy-figure .cy-fallback {
   width: 100%;
   height: 100%;

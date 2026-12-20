@@ -15,7 +15,7 @@ Each case study is a real published dataset loaded into <a href="http://www.insi
 
 <div class="row mt-3 figure-row">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/network_thumb.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Correlation network linking gut microbes and metabolites, nodes colored by assay" caption="A correlation network across gut microbiome and metabolomics data, edges BH-corrected before thresholding." %}
+    {% include cytoscape_network.liquid id="net-cases" src="/assets/json/networks/franzosa_ibd_2019.json" fallback="/assets/img/projects/forge/network_thumb.png" alt="Interactive correlation network of gut microbes and metabolites in the Franzosa 2019 IBD cohort" caption="A live correlation network of gut microbes (green) and metabolites (purple), Franzosa 2019 IBD cohort: tap a node. Method on the <a href='/projects/forge/'>Forge</a> page." %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
     {% include figure.liquid loading="lazy" path="assets/img/projects/forge/snf_embedding.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Spectral embedding of samples from similarity network fusion, three colored clusters" caption="Similarity network fusion: each assay contributes a sample-similarity network, and the fused network clusters samples by structure shared across assays." %}
