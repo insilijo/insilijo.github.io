@@ -546,13 +546,6 @@ ninja.data = [{
           section: "Projects",handler: () => {
               window.location.href = "/projects/mimosa/";
             },},{
-        id: 'social-cv',
-        title: 'CV',
-        section: 'Socials',
-        handler: () => {
-          window.open("/assets/pdf/Resume_JosephJGardner.pdf", "_blank");
-        },
-      },{
         id: 'social-email',
         title: 'email',
         section: 'Socials',
