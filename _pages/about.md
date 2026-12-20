@@ -40,12 +40,12 @@ My career has run across lab, engineering, commercial and product teams, and my 
 
 **Building from zero.** At **Outpost Bio**, an early-stage microbiome AI company, I was principal computational scientist and platform architect. I built the company's metabolomics capability, led its analytical method development, and owned translational strategy.
 
-<div class="row mt-3">
+<div class="row mt-3 figure-row">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/mimosa/filament_prioritization.png" class="img-fluid rounded z-depth-1" alt="Line plot of growth versus storage along a Trichodesmium filament at five times of day" caption="<a href='/projects/mimosa/'>MiMoSA</a>: cells along one filament make different metabolic choices through the day." %}
+    {% include figure.liquid loading="lazy" path="assets/img/projects/mimosa/pareto_thumb.png" class="img-fluid rounded z-depth-1" alt="Grid of Pareto fronts trading growth against storage for two Trichodesmium cell types under six conditions" caption="<a href='/projects/mimosa/'>MiMoSA</a>: each cell trades growth against storage, and the trade-off moves through the day." %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/blogs/2026-03-23/forge_qc_qq.png" class="img-fluid rounded z-depth-1" alt="Forge preprocessing control panel with QC plots" caption="<a href='/projects/forge/'>Forge</a>: the preprocessing pipeline saved as a profile a collaborator can open and rerun." %}
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/network_thumb.png" class="img-fluid rounded z-depth-1" alt="Forge correlation network linking gut microbes and metabolites, nodes colored by assay" caption="<a href='/projects/forge/'>Forge</a>: a correlation network across gut microbiome and metabolomics data." %}
   </div>
 </div>
 
@@ -59,7 +59,7 @@ My career has run across lab, engineering, commercial and product teams, and my 
 I co-founded the Fresh Start Food Network, a Boston food recovery nonprofit, now winding down, that moved food that would otherwise be thrown away to neighborhoods that need it. I grew up on a ranch with a lot of horses, where my family ran a therapeutic riding program for adolescents in residential treatment and people with PTSD, and volunteering has stayed with me since.
 </p>
 <p>
-I'm in a book club, spend as much time outdoors as I can, and have a dog named Ducky.
+I'm in a book club (my <a href="/books/">bookshelf</a>), spend as much time outdoors as I can, and have a dog named Ducky.
 </p>
 {% include figure.liquid loading="lazy" path="assets/img/personal/outdoors_summit.jpg" class="img-fluid rounded z-depth-1" sizes="(min-width: 930px) 900px, 95vw" alt="Joey standing on a rocky summit in hiking gear, with jagged mountain ranges stretching to the horizon under a blue sky" zoomable=true %}
 </details>

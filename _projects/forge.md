@@ -3,6 +3,7 @@ layout: page
 title: Forge
 description: An analysis platform for metabolomics and multiomics data, from public or uploaded data through QC, preprocessing, statistics, integration and pathway context.
 importance: 1
+img: assets/img/projects/forge/network_thumb.png
 category: science
 ---
 

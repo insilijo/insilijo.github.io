@@ -3,6 +3,7 @@ layout: page
 title: MiMoSA
 description: Multiscale Multiobjective Systems Analysis, a metabolic modeling framework that tracks individual cells in space and time. Developed for my PhD.
 importance: 2
+img: assets/img/projects/mimosa/pareto_thumb.png
 category: science
 ---
 
