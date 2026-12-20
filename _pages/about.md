@@ -56,7 +56,7 @@ My career has run across lab, engineering, commercial and product teams, and my 
     Outside work
   </summary>
 <p>
-I co-founded the Fresh Start Food Network, a Boston food recovery nonprofit, now winding down, that moved food that would otherwise be thrown away to neighborhoods that need it. I grew up on a ranch with a lot of horses, where my family ran a therapeutic riding program for adolescents in residential treatment and people with PTSD, and volunteering has stayed with me since.
+I co-founded the Fresh Start Food Network, a Boston food recovery nonprofit that moves food that would otherwise be thrown away to neighborhoods that need it. I grew up on a ranch with a lot of horses, where my family ran a therapeutic riding program for adolescents in residential treatment and people with PTSD, and volunteering has stayed with me since.
 </p>
 <p>
 I'm in a book club (my <a href="/books/">bookshelf</a>), spend as much time outdoors as I can, and have a dog named Ducky.
