@@ -12,6 +12,7 @@
 # dblp_url: # your DBLP profile url
 # discord_id: # your discord id (18-digit unique numerical identifier)
 email: joseph.j.gardner@gmail.com # your email address
+github_username: insilijo # your GitHub user name
 # facebook_id: # your facebook id
 # flickr_id: # your flickr id
 # github_username: # your GitHub user name
@@ -19,7 +20,6 @@ email: joseph.j.gardner@gmail.com # your email address
 # hal_id: # your HAL id (https://hal.science/)
 # ieee_id: # your ieeexplore.ieee.org/author/id
 # inspirehep_id: 1010907 # Inspire HEP author ID
-instagram_id: gizmojo_ey # your instagram id
 # kaggle_id: # your kaggle id
 # keybase_username: # your keybase user name
 # lastfm_id: # your lastfm id
@@ -40,7 +40,6 @@ scholar_userid: CgGMO7MAAAAJ # your Google Scholar ID
 # semanticscholar_id: # your Semantic Scholar ID
 # spotify_id: # your spotify id
 # stackoverflow_id: # your stackoverflow id
-strava_userid: 74100558 # your strava user id
 # telegram_username: # your Telegram user name
 # unsplash_id: # your unsplash id
 # wechat_qr: # filename of your wechat qr-code saved as an image (e.g., wechat-qr.png if saved to assets/img/wechat-qr.png)
@@ -51,11 +50,3 @@ strava_userid: 74100558 # your strava user id
 # x_username: # your X handle
 # youtube_id: # your youtube channel id (youtube.com/@<youtube_id>)
 # zotero_username: # your zotero username
-wordpress: # can be any name here other than the ones already defined above
-  logo: https://upload.wikimedia.org/wikipedia/commons/9/98/WordPress_blue_logo.svg # can be png, svg, jpg
-  title: Personal Blog
-  url: http://www.implicitjo.wordpress.com
-goodreads:
-  logo: https://upload.wikimedia.org/wikipedia/commons/9/9c/Goodreads_favicon_2025.svg
-  title: Goodreads
-  url: https://www.goodreads.com/user/show/49746364
