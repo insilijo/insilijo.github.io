@@ -527,13 +527,23 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
     inten = np.log10(S.X[S.qc].median(axis=1))
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6))
     a = ax[0]
-    a.scatter(inten, miss * 100, s=6, color=BLUE, alpha=.35, edgecolor="none")
-    bins = pd.qcut(inten, 10, duplicates="drop")
-    m = (miss * 100).groupby(bins, observed=True).mean()
-    a.plot([b.mid for b in m.index], m.values, color=INK, lw=2, label="decile mean")
+    # Two causes of gaps, drawn apart: low abundance, and features the pooled QC itself only
+    # catches some of the time (detection misses). Each line is the mean per intensity bin,
+    # plotted at the bin's median intensity.
+    nq = S.X[S.qc].notna().sum(axis=1)
+    by_det = {}
+    for k, col in zip(sorted(nq.unique(), reverse=True), (BLUE, ORANGE, VIOLET, AQUA)):
+        sel = nq == k
+        a.scatter(inten[sel], miss[sel] * 100, s=5, color=col, alpha=.25, edgecolor="none")
+        nb = 8 if sel.sum() >= 400 else 5
+        b = pd.qcut(inten[sel], nb, duplicates="drop")
+        g = pd.DataFrame({"x": inten[sel], "y": miss[sel] * 100}).groupby(b, observed=True)
+        a.plot(g.x.median(), g.y.mean(), "o-", color=col, lw=2, ms=4,
+               label=f"in {k} of {len(S.qc)} QCs (n={int(sel.sum())})")
+        by_det[int(k)] = float(miss[sel].mean() * 100)
     a.set(xlabel="log10 median QC intensity", ylabel="% of study samples missing",
-          title="A  Low-abundance features go missing")
-    a.legend(loc="upper right")
+          title="A  Gaps follow abundance, and QC detection")
+    a.legend(loc="upper right", fontsize=8)
     a = ax[1]
     res = {}
     if len(S.groups) == 2:
@@ -562,7 +572,8 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
     fig.tight_layout()
     return save(fig, out, "u5_missing"), dict(pct_values_missing=float(X.isna().mean().mean() * 100),
                                               pct_features_any_missing=float((miss > 0).mean() * 100),
-                                              median_fc_interval_from_imputation=float(spread))
+                                              median_fc_interval_from_imputation=float(spread),
+                                              pct_missing_by_qc_detection=by_det)
 
 
 def monte_carlo(S: Study, n: int = 200, seed: int = 3):
