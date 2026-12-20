@@ -3,7 +3,7 @@ layout: page
 permalink: /repositories/
 title: repositories
 description: Public repositories I'm working on.
-nav: true
+nav: false
 nav_order: 7
 ---
 

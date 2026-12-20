@@ -1861,3 +1861,16 @@ figure.cover {
 mjx-container[jax="CHTML"][display="true"] {
   overflow-x: auto;
 }
+
+// Site polish: matched figure rows and even project cards
+.figure-row figure img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background-color: #ffffff;
+}
+
+.projects .card-img-top {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background-color: #ffffff;
+}

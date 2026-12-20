@@ -46,7 +46,9 @@ layout: default
       <h2>
         <a href="{{ '/publications/' | relative_url }}" style="color: inherit">selected publications</a>
       </h2>
-      {% bibliography --query @*[selected=true] %}
+      <div class="publications">
+        {% bibliography --group_by none --query @*[selected=true] %}
+      </div>
     {% endif %}
 
     <!-- News -->
