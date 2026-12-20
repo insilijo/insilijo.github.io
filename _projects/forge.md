@@ -26,6 +26,17 @@ category: science
   </div>
 </div>
 
+**Integrating across assays.** With two or more assays on the same samples, Forge aligns them by sample and runs unsupervised and supervised integration side by side, so the same question can be checked with more than one method.
+
+<div class="row mt-3 figure-row">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/snf_embedding.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Spectral embedding of samples from similarity network fusion, three colored clusters" caption="Similarity network fusion: each assay contributes a sample-similarity network, and the fused network clusters samples by structure shared across assays." %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/diablo_scores.png" class="img-fluid rounded z-depth-1" zoomable=true alt="DIABLO joint sample scores across two assays, colored by group with group centroids" caption="DIABLO: a supervised integration that finds the cross-assay features that best separate groups; centroids mark each group." %}
+  </div>
+</div>
+
 **What it covers**
 
 - **Data in:** tabular uploads, plus direct pulls from MetaboLights, Metabolomics Workbench, PRIDE and GEO.

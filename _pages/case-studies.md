@@ -11,6 +11,20 @@ nav_order: 4
 Each case study is a real published dataset loaded into <a href="http://www.insilijo.science" target="_blank">Forge</a> and walked through end-to-end: data ingestion, QC, preprocessing, statistical analysis, and pathway context via the GIZMO knowledge graph. Register for a free account to explore the data interactively.
 </p>
 
+<p>Examples of Forge output on paired gut microbiome and metabolomics data:</p>
+
+<div class="row mt-3 figure-row">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/network_thumb.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Correlation network linking gut microbes and metabolites, nodes colored by assay" caption="A correlation network across gut microbiome and metabolomics data, edges BH-corrected before thresholding." %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/snf_embedding.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Spectral embedding of samples from similarity network fusion, three colored clusters" caption="Similarity network fusion: each assay contributes a sample-similarity network, and the fused network clusters samples by structure shared across assays." %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/diablo_scores.png" class="img-fluid rounded z-depth-1" zoomable=true alt="DIABLO joint sample scores across two assays, colored by group with group centroids" caption="DIABLO: a supervised integration that finds the cross-assay features that best separate groups; centroids mark each group." %}
+  </div>
+</div>
+
 ---
 
 ## Featured Case Studies
