@@ -1,6 +1,6 @@
 # LC-MS walkthroughs
 
-Source for two posts: *From instrument to biology* (where uncertainty enters an untargeted
+Source for the *LC-MS walkthroughs* project page, in two parts: *From instrument to biology* (where uncertainty enters an untargeted
 LC-MS measurement) and *One feature, end to end*. Every figure and number in them is rebuilt
 from here, on public data only.
 
