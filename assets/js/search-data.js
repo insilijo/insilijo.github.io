@@ -51,7 +51,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/contact/";
           },
-        },{id: "post-mendeleev-omics",
+        },{id: "post-one-feature-end-to-end",
+        
+          title: "One feature, end to end",
+        
+        description: "Following a single LC-MS feature, tryptophan at m/z 203.0827, from raw centroids to the number that enters the statistics.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/one-feature-end-to-end/";
+          
+        },
+      },{id: "post-from-instrument-to-biology-where-the-error-goes",
+        
+          title: "From instrument to biology: where the error goes",
+        
+        description: "One public LC-MS study, six processing stages, and the uncertainty each one adds and passes on. Which conclusions are left standing at the end?",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/instrument-to-biology/";
+          
+        },
+      },{id: "post-mendeleev-omics",
         
           title: "Mendeleev-Omics",
         
