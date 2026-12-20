@@ -1,0 +1,817 @@
+"""Stage B of the LC-MS walkthroughs: intermediate tables -> figures and numbers.
+
+Every figure in the two posts is drawn here from the CSVs that extract_st004581.py
+writes into ./data. walkthroughs.ipynb calls these functions in order.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+# ---------------------------------------------------------------------------
+# style: validated categorical slots (dataviz reference palette, light mode)
+# ---------------------------------------------------------------------------
+BLUE, ORANGE, AQUA, YELLOW, VIOLET = "#257de0", "#f47230", "#00b894", "#f2a600", "#6a4ce2"
+INK, INK2, GRID, LIGHT = "#191919", "#666666", "#e6e6e6", "#bdbdbd"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "figure.facecolor": "white",
+    "font.size": 10, "axes.edgecolor": LIGHT, "axes.labelcolor": INK, "axes.titlecolor": INK,
+    "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
+    "grid.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2, "lines.linewidth": 2,
+    "legend.frameon": False, "legend.fontsize": 9,
+})
+
+# formula of each built-in target and its known product ions (formula of the ion)
+TARGET_CHEM = {
+    ("tryptophan", "pos"): ("C11H12N2O2", {"C11H10NO2": "-NH3", "C11H8NO": "-NH3-H2O", "C10H11N2": "-HCOOH",
+                                            "C10H10N": "", "C9H8NO": "", "C9H10N": "", "C8H8N": ""}),
+    ("tryptophan", "neg"): ("C11H12N2O2", {"C10H11N2": "-CO2", "C10H8N": "", "C8H6N": "indole", "C2H4NO2": "glycinate"}),
+    ("phenylalanine", "pos"): ("C9H11NO2", {"C9H9O2": "-NH3", "C8H10N": "-HCOOH", "C7H7": "tropylium"}),
+    ("phenylalanine", "neg"): ("C9H11NO2", {"C9H7O2": "-NH3", "C8H8N": "-CO2"}),
+    ("kynurenine", "pos"): ("C10H12N2O3", {"C10H10NO3": "-NH3", "C9H9N2O": "-HCOOH", "C8H8NO": ""}),
+    ("hippurate", "pos"): ("C9H9NO3", {"C7H5O": "benzoyl"}),
+    ("hippurate", "neg"): ("C9H9NO3", {"C7H5O2": "benzoate", "C2H2NO2": ""}),
+    ("urate", "neg"): ("C5H4N4O3", {"C4H2N3O2": "-HNCO"}),
+}
+ELEM = {"C": 12.0, "H": 1.00782503207, "N": 14.0030740048, "O": 15.99491461956, "S": 31.97207100, "P": 30.97376163}
+ELECTRON = 0.00054857990946
+
+
+def parse_formula(f: str) -> dict:
+    import re
+    return {e: int(n or 1) for e, n in re.findall(r"([A-Z][a-z]?)(\d*)", f)}
+
+
+def ion_mass(formula: str, charge: int) -> float:
+    """Exact m/z of an ion with this elemental formula (formula of the ion, z=+/-1)."""
+    m = sum(ELEM[e] * n for e, n in parse_formula(formula).items())
+    return m - charge * ELECTRON
+
+
+def m1_ratio(formula: str) -> float:
+    """Expected M+1/M intensity ratio from natural 13C, 15N, 2H, 17O abundances."""
+    c = parse_formula(formula)
+    return (c.get("C", 0) * 0.010816 + c.get("N", 0) * 0.003663 + c.get("H", 0) * 0.000115
+            + c.get("O", 0) * 0.000381) / 1.0
+
+
+def save(fig, out: Path, name: str):
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / f"{name}.png")
+    plt.close(fig)
+    return out / f"{name}.png"
+
+
+def mad_sd(x):
+    x = np.asarray(x, float)
+    return 1.4826 * np.median(np.abs(x - np.median(x)))
+
+
+def rsd(x):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    return np.std(x, ddof=1) / np.mean(x) * 100 if len(x) > 1 else np.nan
+
+
+# ---------------------------------------------------------------------------
+# loading
+# ---------------------------------------------------------------------------
+class Study:
+    def __init__(self, data: Path):
+        d = Path(data)
+        self.run = json.load(open(d / "run.json"))
+        self.files = pd.read_csv(d / "files.csv").sort_values("order").reset_index(drop=True)
+        cons = pd.read_csv(d / "consensus.csv.gz")
+        self.feat = cons[["feature", "mz", "rt", "n_files"]].set_index("feature")
+        self.X = cons.set_index("feature")[self.files.file.tolist()]  # features x files, NaN = not detected
+        self.peaks = pd.read_csv(d / "peaks.csv.gz")
+        p = d / "alignment.csv.gz"
+        self.align = pd.read_csv(p) if p.exists() else pd.DataFrame()
+        self.target = self.run.get("target")
+        self.eic = pd.read_csv(d / "target_eic.csv.gz") if (d / "target_eic.csv.gz").exists() else None
+        self.ms2 = pd.read_csv(d / "target_ms2.csv.gz") if (d / "target_ms2.csv.gz").exists() else None
+        self.spec = pd.read_csv(d / "target_ms1_spectrum.csv") if (d / "target_ms1_spectrum.csv").exists() else None
+        p = d / "target_centroids.csv.gz"
+        self.cent = pd.read_csv(p) if p.exists() else None
+        p = d / "deposited_annotations.csv.gz"
+        self.ann = pd.read_csv(p) if p.exists() else None
+        self.pol = self.run.get("polarity", "pos")
+        self.charge = -1 if self.pol == "neg" else 1
+        self.qc = self.files[self.files.type == "qc"].file.tolist()
+        self.blank = self.files[self.files.type == "blank"].file.tolist()
+        s = self.files[self.files.type == "sample"]
+        groups = s.group.value_counts()
+        groups = groups[groups.index != "sample"]
+        self.groups = groups.index[:2].tolist() if len(groups) >= 2 else []
+        self.samples = s.file.tolist()
+        self.ref_qc = self.run.get("reference_qc", self.qc[0] if self.qc else self.files.file.iloc[0])
+
+    def order(self, files):
+        return self.files.set_index("file").loc[files, "order"].values
+
+    def group_files(self, g):
+        return self.files[(self.files.type == "sample") & (self.files.group == g)].file.tolist()
+
+
+# ---------------------------------------------------------------------------
+# peak helpers (used by both posts)
+# ---------------------------------------------------------------------------
+def peak_stats(e: pd.DataFrame, rt0: float):
+    """Apex, baseline, noise and integration bounds for one EIC near rt0."""
+    e = e.sort_values("rt").reset_index(drop=True)
+    rt, y = e.rt.values, e.intensity.values
+    win = np.abs(rt - rt0) < 20
+    k = np.flatnonzero(win)[np.argmax(y[win])] if win.any() else int(np.argmax(y))
+    apex_rt, apex = rt[k], y[k]
+    half = apex / 2
+    lo = k
+    while lo > 0 and y[lo] > half:
+        lo -= 1
+    hi = k
+    while hi < len(y) - 1 and y[hi] > half:
+        hi += 1
+    fwhm = max(rt[hi] - rt[lo], np.median(np.diff(rt)) * 2)
+    off = np.abs(rt - apex_rt) > 3 * fwhm
+    base = np.median(y[off]) if off.sum() > 5 else 0.0
+    noise = mad_sd(y[off]) if off.sum() > 5 else 0.0
+    if noise <= 0:
+        # centroided data often hold zeros off-peak; use the detection floor instead
+        nz = y[off & (y > 0)]
+        noise = float(np.median(nz)) if len(nz) >= 5 else apex * 1e-3
+    return dict(k=k, apex_rt=apex_rt, apex=apex, fwhm=fwhm, base=base, noise=noise,
+                snr=(apex - base) / noise)
+
+
+def bounds_at(e: pd.DataFrame, ps: dict, level: float):
+    """Integration bounds where the signal falls to `level` (absolute, above baseline)."""
+    y = e.sort_values("rt").intensity.values - ps["base"]
+    rt = e.sort_values("rt").rt.values
+    k = ps["k"]
+    lo = k
+    while lo > 0 and y[lo] > level:
+        lo -= 1
+    hi = k
+    while hi < len(y) - 1 and y[hi] > level:
+        hi += 1
+    return lo, hi, rt, y
+
+
+def area(rt, y, lo, hi):
+    return float(np.trapezoid(np.clip(y[lo:hi + 1], 0, None), rt[lo:hi + 1]))
+
+
+def integration_uncertainty(e: pd.DataFrame, rt0: float, n_mc: int = 2000, seed: int = 0):
+    """Area under alternative boundary rules plus Monte Carlo noise on the trace."""
+    ps = peak_stats(e, rt0)
+    rules = {"5% of apex": 0.05 * (ps["apex"] - ps["base"]), "3 x noise": 3 * ps["noise"],
+             "10 x noise": 10 * ps["noise"], "half height": 0.5 * (ps["apex"] - ps["base"])}
+    rows = []
+    for name, lvl in rules.items():
+        lo, hi, rt, y = bounds_at(e, ps, lvl)
+        rows.append(dict(rule=name, lo=rt[lo], hi=rt[hi], area=area(rt, y, lo, hi)))
+    lo, hi, rt, y = bounds_at(e, ps, 3 * ps["noise"])
+    rng = np.random.default_rng(seed)
+    mc = np.array([area(rt, y + rng.normal(0, ps["noise"], len(y)), lo, hi) for _ in range(n_mc)])
+    return ps, pd.DataFrame(rows), mc
+
+
+# ---------------------------------------------------------------------------
+# processing chain shared by stages 3-6
+# ---------------------------------------------------------------------------
+def pqn(X: pd.DataFrame, ref_cols):
+    """Probabilistic quotient normalisation against the median QC profile."""
+    ref = X[ref_cols].median(axis=1)
+    q = X.div(ref, axis=0)
+    f = q.median(axis=0)
+    return X.div(f, axis=1), f
+
+
+def total_signal(X: pd.DataFrame):
+    s = X.sum(axis=0)
+    f = s / s.median()
+    return X.div(f, axis=1), f
+
+
+def lowess_at(x, y, x_new, frac=0.8):
+    """Local linear regression with tricube weights (plain LOWESS, one pass)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    k = max(3, int(np.ceil(frac * len(x))))
+    out = np.empty(len(x_new))
+    for i, x0 in enumerate(np.asarray(x_new, float)):
+        d = np.abs(x - x0)
+        h = np.sort(d)[k - 1] or 1.0
+        w = np.clip(1 - (d / (h * 1.0001)) ** 3, 0, None) ** 3
+        if w.sum() == 0 or len(np.unique(x[w > 0])) < 2:
+            out[i] = np.average(y, weights=np.ones_like(y))
+            continue
+        W = np.sqrt(w)
+        A = np.vstack([np.ones_like(x), x - x0]).T * W[:, None]
+        coef, *_ = np.linalg.lstsq(A, y * W, rcond=None)
+        out[i] = coef[0]
+    return out
+
+
+def drift_correct(X: pd.DataFrame, order: pd.Series, qc_cols, rng=None, frac=0.8):
+    """Per-feature QC drift correction on log scale.
+
+    LOWESS through the QCs when there are 6 or more, a straight line otherwise.
+    With `rng`, the QCs are resampled first (a bootstrap draw of the correction itself).
+    """
+    L = np.log2(X)
+    oq = order[qc_cols].values.astype(float)
+    oa = order[X.columns].values.astype(float)
+    out = L.copy()
+    for f, row in L.iterrows():
+        yq = row[qc_cols].values
+        ok = np.isfinite(yq)
+        xq, yq = oq[ok], yq[ok]
+        if len(xq) < 3:
+            continue
+        if rng is not None:
+            idx = rng.integers(0, len(xq), len(xq))
+            if len(np.unique(xq[idx])) < 2:
+                continue
+            xq, yq = xq[idx], yq[idx]
+        if len(np.unique(xq)) >= 6:
+            trend = lowess_at(xq, yq, oa, frac)
+        else:
+            b, a = np.polyfit(xq, yq, 1)
+            trend = a + b * oa
+        out.loc[f] = row.values - trend + np.nanmedian(yq)
+    return 2 ** out
+
+
+def impute(X: pd.DataFrame, how: str, rng=None):
+    lod = X.min(axis=1, skipna=True)
+    if how == "half-min":
+        return X.apply(lambda c: c.fillna(lod / 2))
+    if how == "min":
+        return X.apply(lambda c: c.fillna(lod))
+    if how == "random below LOD":
+        rng = rng or np.random.default_rng(0)
+        v = X.values.astype(float).copy()
+        m = np.isnan(v)
+        draws = rng.uniform(0.05, 1.0, m.shape) * lod.values[:, None]
+        v[m] = draws[m]
+        return pd.DataFrame(v, index=X.index, columns=X.columns)
+    raise ValueError(how)
+
+
+def welch(L: pd.DataFrame, a_cols, b_cols):
+    a, b = L[a_cols].values, L[b_cols].values
+    t, p = stats.ttest_ind(b, a, axis=1, equal_var=False, nan_policy="omit")
+    fc = np.nanmean(b, axis=1) - np.nanmean(a, axis=1)
+    return pd.DataFrame({"log2fc": fc, "p": np.asarray(p)}, index=L.index)
+
+
+def bh(p):
+    p = np.asarray(p, float)
+    n = np.isfinite(p).sum()
+    o = np.argsort(np.where(np.isfinite(p), p, np.inf))
+    q = np.full_like(p, np.nan)
+    ranked = p[o][:n] * n / np.arange(1, n + 1)
+    q[o[:n]] = np.minimum.accumulate(ranked[::-1])[::-1].clip(max=1)
+    return q
+
+
+# ===========================================================================
+# Post 1: instrument to biology
+# ===========================================================================
+def _target_chem(S: Study):
+    key = (S.target["name"], S.pol)
+    return TARGET_CHEM.get(key, (None, {}))
+
+
+def stage1_raw_peak(S: Study, out: Path):
+    """The raw peak: noise floor, mass error across the peak, isotope ratio."""
+    e = S.eic[S.eic.file == S.ref_qc].sort_values("rt")
+    ps = peak_stats(e, S.target["rt"])
+    formula, _ = _target_chem(S)
+    mz_th = S.target["mz_theoretical"]
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw=dict(width_ratios=[1.4, 1, 1]))
+    a = ax[0]
+    a.fill_between(e.rt, ps["base"] - 3 * ps["noise"], ps["base"] + 3 * ps["noise"], color=LIGHT, alpha=.5,
+                   lw=0, label="noise band (baseline ± 3σ)")
+    a.plot(e.rt, e.intensity, color=BLUE, label=f"{S.target['name']} {S.target['adduct']}")
+    a.set(xlabel="retention time (s)", ylabel="ion intensity", title="A  The peak and its noise floor")
+    a.annotate(f"S/N ≈ {ps['snr']:.0f}", (ps["apex_rt"], ps["apex"]), xytext=(10, -5),
+               textcoords="offset points", color=INK)
+    a.legend(loc="upper right")
+    # mass error per scan
+    pk = e[(e.rt > ps["apex_rt"] - 2 * ps["fwhm"]) & (e.rt < ps["apex_rt"] + 2 * ps["fwhm"])].dropna(subset=["mz_obs"])
+    err = (pk.mz_obs - mz_th) / mz_th * 1e6
+    a = ax[1]
+    sc = a.scatter(pk.rt, err, c=np.log10(pk.intensity.clip(lower=1)), cmap="Blues", s=28, edgecolor="white", lw=.5)
+    a.axhline(0, color=INK2, lw=1)
+    a.set(xlabel="retention time (s)", ylabel="mass error (ppm)", title="B  Mass error scan by scan")
+    w = np.average(err, weights=pk.intensity) if len(pk) else np.nan
+    a.annotate(f"intensity-weighted {w:+.1f} ppm\nscan-to-scan SD {err.std():.1f} ppm", (0.02, 0.97),
+               xycoords="axes fraction", va="top", color=INK)
+    cb = fig.colorbar(sc, ax=a, pad=0.01)
+    cb.set_label("log10 intensity", color=INK2)
+    # isotope pattern
+    a = ax[2]
+    r_obs = np.nan
+    if S.spec is not None and len(S.spec):
+        sp = S.spec[(S.spec.mz > mz_th - 1) & (S.spec.mz < mz_th + 3)]
+        a.vlines(sp.mz, 0, sp.intensity, color=INK2, lw=1)
+        m0 = sp[(sp.mz - mz_th).abs() < mz_th * 10e-6]
+        m1 = sp[(sp.mz - (mz_th + 1.003355)).abs() < mz_th * 10e-6]
+        if len(m0):
+            a.vlines(m0.mz, 0, m0.intensity, color=BLUE, lw=2.5, label="M")
+        if len(m1):
+            a.vlines(m1.mz, 0, m1.intensity, color=ORANGE, lw=2.5, label="M+1")
+        if len(m0) and len(m1):
+            r_obs = m1.intensity.max() / m0.intensity.max()
+        r_th = m1_ratio(formula) if formula else np.nan
+        a.set(xlabel="m/z", ylabel="intensity", title="C  Isotope check at the apex scan")
+        a.annotate(f"M+1/M observed {r_obs:.1%}\nexpected ({formula}) {r_th:.1%}", (0.98, 0.97),
+                   xycoords="axes fraction", ha="right", va="top", color=INK)
+        a.legend(loc="center right")
+    fig.tight_layout()
+    path = save(fig, out, "u1_raw_peak")
+    return path, dict(snr=ps["snr"], noise=ps["noise"], fwhm_s=ps["fwhm"], mass_err_ppm=w,
+                      mass_err_sd_ppm=float(err.std()), m1_obs=r_obs, m1_expected=m1_ratio(formula) if formula else None)
+
+
+def stage2_integration(S: Study, out: Path):
+    """The integrated area, under boundary choices and noise."""
+    e = S.eic[S.eic.file == S.ref_qc].sort_values("rt")
+    ps, rules, mc = integration_uncertainty(e, S.target["rt"])
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1.5, 1]))
+    a = ax[0]
+    a.plot(e.rt, e.intensity - ps["base"], color=INK, lw=1.5)
+    cols = [BLUE, AQUA, ORANGE, VIOLET]
+    for (_, r), c, h in zip(rules.iterrows(), cols, [0.96, 0.88, 0.80, 0.72]):
+        a.axvspan(r.lo, r.hi, ymin=0, ymax=0.03, color=c)
+        a.annotate("", (r.lo, h * ps["apex"]), (r.hi, h * ps["apex"]),
+                   arrowprops=dict(arrowstyle="<->", color=c, lw=1.5))
+        a.text(r.hi + 1, h * ps["apex"], f"{r.rule}: area {r.area:.3g}", va="center", color=INK, fontsize=9)
+    a.set(xlim=(ps["apex_rt"] - 6 * ps["fwhm"], ps["apex_rt"] + 10 * ps["fwhm"]), xlabel="retention time (s)",
+          ylabel="intensity above baseline", title="A  Same peak, four boundary rules")
+    a = ax[1]
+    a.hist(mc / np.median(mc) * 100, bins=40, color=BLUE, alpha=.85, edgecolor="white")
+    spread = (rules.area.max() - rules.area.min()) / rules.area.median() * 100
+    cv_noise = mc.std() / mc.mean() * 100
+    a.set(xlabel="area, % of median", ylabel="noise draws", title="B  Area under re-drawn noise")
+    a.annotate(f"noise alone: CV {cv_noise:.2f}%\nboundary rule: range {spread:.1f}%", (0.02, 0.97),
+               xycoords="axes fraction", va="top", color=INK)
+    fig.tight_layout()
+    return save(fig, out, "u2_integration"), dict(cv_noise_pct=cv_noise, boundary_range_pct=spread,
+                                                  areas=rules.set_index("rule").area.round(1).to_dict())
+
+
+def stage3_qc_drift(S: Study, out: Path):
+    """Drift and spread across the pooled QC injections."""
+    X = S.X
+    q = X[S.qc]
+    rsd_q = q.apply(rsd, axis=1)
+    oq = S.order(S.qc)
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
+    a = ax[0]
+    med = q.div(q.median(axis=1), axis=0)
+    good = med.dropna()
+    sel = good.sample(min(300, len(good)), random_state=0)
+    for _, r in sel.iterrows():
+        a.plot(oq, np.log2(r.values), color=LIGHT, lw=.6, alpha=.6)
+    a.plot(oq, np.log2(good.median(axis=0).values), color=INK, lw=2, label="median feature")
+    if S.target and S.target["feature"] in med.index:
+        a.plot(oq, np.log2(med.loc[S.target["feature"]].values), color=BLUE, lw=2.2, marker="o", ms=5,
+               label=S.target["name"])
+    a.axhline(0, color=INK2, lw=.8)
+    a.set(xlabel="injection order", ylabel="log2 (QC / feature median)", title="A  The same pooled sample, re-injected")
+    a.legend(loc="lower left")
+    a = ax[1]
+    a.hist(rsd_q.dropna().clip(upper=100), bins=50, color=BLUE, alpha=.85, edgecolor="white")
+    for v in (20, 30):
+        a.axvline(v, color=INK2, lw=1, ls="--")
+    share20 = (rsd_q < 20).mean() * 100
+    share30 = (rsd_q < 30).mean() * 100
+    a.set(xlabel="QC RSD (%)", ylabel="features", title="B  Technical spread per feature")
+    a.annotate(f"median {rsd_q.median():.1f}%\n{share20:.0f}% under 20%, {share30:.0f}% under 30%", (0.97, 0.97),
+               xycoords="axes fraction", ha="right", va="top", color=INK)
+    a = ax[2]
+    sh = pd.DataFrame()
+    if len(S.align):
+        al = S.align.assign(shift=S.align.rt_raw - S.align.rt_ref)
+        sh = al.groupby("file")["shift"].agg(["median", lambda v: v.quantile(.1), lambda v: v.quantile(.9)])
+        sh.columns = ["med", "lo", "hi"]
+        sh = sh.join(S.files.set_index("file")[["order", "type"]]).sort_values("order")
+        for t, c in (("qc", BLUE), ("sample", INK2), ("blank", YELLOW)):
+            d = sh[sh.type == t]
+            a.errorbar(d.order, d.med, yerr=[d.med - d.lo, d.hi - d.med], fmt="o", color=c, ms=4, lw=1,
+                       label={"qc": "pooled QC", "sample": "study sample", "blank": "blank"}[t])
+        a.axhline(0, color=INK2, lw=.8)
+        a.legend(loc="best")
+    a.set(xlabel="injection order", ylabel="RT shift vs reference QC (s)", title="C  Retention time moves too")
+    fig.tight_layout()
+    tq = float(rsd_q.get(S.target["feature"], np.nan)) if S.target else np.nan
+    rt_range = (float(sh.med.min()), float(sh.med.max())) if len(sh) else (np.nan, np.nan)
+    return save(fig, out, "u3_qc_drift"), dict(median_qc_rsd=float(rsd_q.median()), share_rsd20=share20,
+                                               share_rsd30=share30, target_qc_rsd=tq, rt_shift_range_s=rt_range,
+                                               n_qc=len(S.qc), n_features=len(X))
+
+
+def processed(S: Study, norm="pqn", correct=True, imp="half-min", rng=None, boot=None):
+    """One pass of the processing chain. Returns the matrix on the linear scale."""
+    cols = S.qc + S.samples
+    X = S.X[cols]
+    if norm == "pqn":
+        X, _ = pqn(X, S.qc)
+    elif norm == "total":
+        X, _ = total_signal(X)
+    if correct and len(S.qc) >= 3:
+        order = S.files.set_index("file").order
+        X = drift_correct(X, order, S.qc, rng=boot)
+    return impute(X, imp, rng=rng)
+
+
+def stage4_correction(S: Study, out: Path, n_boot: int = 50):
+    """Normalisation and QC-based drift correction, with the correction's own uncertainty."""
+    raw = S.X[S.qc + S.samples]
+    corr = processed(S, imp="min")
+    rq_raw = raw[S.qc].apply(rsd, axis=1)
+    rq_cor = corr[S.qc].mask(raw[S.qc].isna()).apply(rsd, axis=1)
+    f = S.target["feature"]
+    order = S.files.set_index("file").order
+    rng = np.random.default_rng(1)
+    boots = []
+    for _ in range(n_boot):
+        b = processed(S, imp="min", boot=rng)
+        boots.append(np.log2(b.loc[f]))
+    B = pd.DataFrame(boots)
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1.4, 1]))
+    a = ax[0]
+    o = order[raw.columns]
+    for cols, c, lab in ((S.samples, INK2, "study samples"), (S.qc, BLUE, "pooled QCs")):
+        a.scatter(o[cols], np.log2(raw.loc[f, cols]), color=c, s=18, alpha=.35, edgecolor="none")
+        y = B[cols]
+        a.errorbar(o[cols], y.median(), yerr=[y.median() - y.quantile(.025), y.quantile(.975) - y.median()],
+                   fmt="o", color=c, ms=4, lw=1, label=f"{lab}, corrected (95% band)")
+    a.set(xlabel="injection order", ylabel=f"log2 {S.target['name']} area",
+          title="A  Raw (faint) and corrected values for one feature")
+    a.legend(loc="best")
+    a = ax[1]
+    bins = np.linspace(0, 60, 41)
+    a.hist(rq_raw.dropna().clip(upper=60), bins=bins, color=LIGHT, label="raw", edgecolor="white")
+    a.hist(rq_cor.dropna().clip(upper=60), bins=bins, color=BLUE, alpha=.8, label="normalised + drift-corrected",
+           edgecolor="white")
+    a.set(xlabel="QC RSD (%)", ylabel="features", title="B  QC spread before and after")
+    a.legend(loc="upper right")
+    fig.tight_layout()
+    corr_unc = float((B.quantile(.975) - B.quantile(.025)).median() / 2)
+    return save(fig, out, "u4_correction"), dict(median_rsd_raw=float(rq_raw.median()),
+                                                 median_rsd_corrected=float(rq_cor.median()),
+                                                 target_correction_halfwidth_log2=corr_unc)
+
+
+def stage5_missing(S: Study, out: Path, n_draw: int = 50):
+    """Missing values: which go missing, and what filling them in does to a fold change."""
+    X = S.X[S.samples]
+    miss = X.isna().mean(axis=1)
+    inten = np.log10(S.X[S.qc].median(axis=1))
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6))
+    a = ax[0]
+    a.scatter(inten, miss * 100, s=6, color=BLUE, alpha=.35, edgecolor="none")
+    bins = pd.qcut(inten, 10, duplicates="drop")
+    m = (miss * 100).groupby(bins, observed=True).mean()
+    a.plot([b.mid for b in m.index], m.values, color=INK, lw=2, label="decile mean")
+    a.set(xlabel="log10 median QC intensity", ylabel="% of study samples missing",
+          title="A  Low-abundance features go missing")
+    a.legend(loc="upper right")
+    a = ax[1]
+    res = {}
+    if len(S.groups) == 2:
+        ga, gb = (S.group_files(g) for g in S.groups)
+        some = miss[(miss > 0) & (miss < 0.8)].index
+        for how in ("half-min", "min"):
+            L = np.log2(processed(S, imp=how)[S.samples])
+            res[how] = welch(L, ga, gb).loc[some, "log2fc"]
+        rng = np.random.default_rng(2)
+        draws = [welch(np.log2(processed(S, imp="random below LOD", rng=rng)[S.samples]), ga, gb).loc[some, "log2fc"]
+                 for _ in range(n_draw)]
+        D = pd.DataFrame(draws)
+        res["draw_lo"], res["draw_hi"] = D.quantile(.025), D.quantile(.975)
+        o = res["half-min"].sort_values().index
+        x = np.arange(len(o))
+        a.fill_between(x, res["draw_lo"][o], res["draw_hi"][o], color=LIGHT, lw=0, label="random draws below LOD (95%)")
+        a.plot(x, res["half-min"][o], color=BLUE, lw=1.5, label="half-minimum")
+        a.plot(x, res["min"][o], color=ORANGE, lw=1, label="minimum")
+        a.set(xlabel="features with some missing values (sorted)", ylabel=f"log2 FC {S.groups[1]} / {S.groups[0]}",
+              title="B  One fold change, three ways to fill the gaps")
+        a.legend(loc="upper left")
+        spread = (res["draw_hi"] - res["draw_lo"]).median()
+    else:
+        spread = np.nan
+        a.text(.5, .5, "groups not available", ha="center", transform=a.transAxes)
+    fig.tight_layout()
+    return save(fig, out, "u5_missing"), dict(pct_values_missing=float(X.isna().mean().mean() * 100),
+                                              pct_features_any_missing=float((miss > 0).mean() * 100),
+                                              median_fc_interval_from_imputation=float(spread))
+
+
+def monte_carlo(S: Study, n: int = 200, seed: int = 3):
+    """Re-run the chain n times, re-drawing every choice that one pipeline run fixes."""
+    ga, gb = (S.group_files(g) for g in S.groups)
+    rng = np.random.default_rng(seed)
+    fcs, qs = [], []
+    for i in range(n):
+        norm = rng.choice(["pqn", "total"])
+        X = processed(S, norm=norm, imp="random below LOD", rng=rng, boot=rng)
+        r = welch(np.log2(X[S.samples]), ga, gb)
+        fcs.append(r.log2fc)
+        qs.append(pd.Series(bh(r.p.values), index=r.index))
+    return pd.DataFrame(fcs), pd.DataFrame(qs)
+
+
+def stage6_biology(S: Study, out: Path, n: int = 200, alpha: float = 0.05):
+    """Fold changes and pathway result, with and without the carried-forward error."""
+    ga, gb = (S.group_files(g) for g in S.groups)
+    L = np.log2(processed(S)[S.samples])
+    base = welch(L, ga, gb)
+    base["q"] = bh(base.p.values)
+    F, Q = monte_carlo(S, n)
+    keep = (Q < alpha).mean(axis=0)
+    base["fc_lo"], base["fc_hi"] = F.quantile(.025), F.quantile(.975)
+    base["survive"] = keep
+    sig0 = base.q < alpha
+    robust = sig0 & (keep >= 0.95)
+    fragile = sig0 & ~robust
+    fig, ax = plt.subplots(1, 2, figsize=(13, 4), gridspec_kw=dict(width_ratios=[1.3, 1]))
+    a = ax[0]
+    y = -np.log10(base.p)
+    a.scatter(base.log2fc[~sig0], y[~sig0], s=6, color=LIGHT, edgecolor="none", label="not significant")
+    for m, c, lab in ((fragile, ORANGE, "significant once, lost under re-drawn choices"),
+                      (robust, BLUE, "significant in ≥95% of re-drawn runs")):
+        a.errorbar(base.log2fc[m], y[m], xerr=[base.log2fc[m] - base.fc_lo[m], base.fc_hi[m] - base.log2fc[m]],
+                   fmt="o", ms=4, color=c, lw=.8, label=lab)
+    a.axvline(0, color=INK2, lw=.8)
+    a.set(xlabel=f"log2 fold change, {S.groups[1]} vs {S.groups[0]}", ylabel="-log10 p (single run)",
+          title="A  Which fold changes survive")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
+    a = ax[1]
+    pw = pathway_test(S, base, Q, alpha)
+    if pw is not None and len(pw):
+        pw = pw.head(8).iloc[::-1]
+        yy = np.arange(len(pw))
+        a.barh(yy, -np.log10(pw.p_single), color=LIGHT, height=.6, label="single run")
+        a.errorbar(-np.log10(pw.p_med), yy, xerr=[-np.log10(pw.p_med) + np.log10(pw.p_hi),
+                                                   -np.log10(pw.p_lo) + np.log10(pw.p_med)],
+                   fmt="o", color=BLUE, ms=5, lw=1.2, label="re-drawn runs (median, 95%)")
+        a.axvline(-np.log10(0.05), color=INK2, ls="--", lw=1)
+        a.set_yticks(yy, pw.index, fontsize=8)
+        a.set(xlabel="-log10 p, over-representation", title="B  Pathway result")
+        a.legend(loc="lower right", fontsize=8)
+    else:
+        a.text(.5, .5, "no deposited annotations", ha="center", transform=a.transAxes)
+    fig.tight_layout()
+    res = dict(n_features=len(base), n_sig_single=int(sig0.sum()), n_robust=int(robust.sum()),
+               n_fragile=int(fragile.sum()), n_runs=n, groups=S.groups, n_per_group=[len(ga), len(gb)])
+    if pw is not None and len(pw):
+        res["pathways"] = pw.iloc[::-1].round(4).reset_index().to_dict("records")
+    return save(fig, out, "u6_biology"), res, base
+
+
+def pathway_test(S: Study, base, Q, alpha):
+    """Hypergeometric over-representation over pathways from the deposited list.
+
+    Features with several m/z-compatible compounds are assigned at random in each re-drawn run,
+    so annotation ambiguity is carried forward with everything else.
+    """
+    if S.ann is None or "pathway" not in S.ann.columns:
+        return None
+    ann = S.ann.dropna(subset=["pathway"])
+    ann = ann[ann.feature.isin(base.index)]
+    if ann.empty:
+        return None
+    rng = np.random.default_rng(5)
+    by = ann.groupby("feature").pathway.apply(list)
+    universe = by.index
+
+    def ora(assign: pd.Series, sig: pd.Series):
+        N, n = len(assign), int(sig.loc[assign.index].sum())
+        out = {}
+        for pw, members in assign.groupby(assign).groups.items():
+            K = len(members)
+            k = int(sig.loc[members].sum())
+            out[pw] = stats.hypergeom.sf(k - 1, N, K, n) if K >= 3 else np.nan
+        return pd.Series(out)
+
+    first = by.map(lambda v: v[0])
+    single = ora(first, base.q.loc[universe] < alpha)
+    runs = []
+    for i in range(len(Q)):
+        pick = by.map(lambda v: v[rng.integers(len(v))])
+        runs.append(ora(pick, Q.iloc[i].loc[universe] < alpha))
+    R = pd.DataFrame(runs)
+    res = pd.DataFrame({"p_single": single, "p_med": R.median(), "p_lo": R.quantile(.025), "p_hi": R.quantile(.975),
+                        "n_features": first.value_counts()}).dropna(subset=["p_single"])
+    return res.sort_values("p_single")
+
+
+# ===========================================================================
+# Post 2: one feature, end to end
+# ===========================================================================
+def feature1_signal(S: Study, out: Path):
+    """What a feature is in the raw data: a ridge in m/z x retention time."""
+    c = S.cent
+    mz0 = S.target["mz"]
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw=dict(width_ratios=[1.3, 1]))
+    a = ax[0]
+    c = c[(c.mz - mz0).abs() < 0.02]
+    sc = a.scatter(c.rt, (c.mz - mz0) / mz0 * 1e6, c=np.log10(c.intensity.clip(lower=1)), cmap="Blues", s=10,
+                   edgecolor="none")
+    a.set(xlabel="retention time (s)", ylabel=f"ppm from m/z {mz0:.4f}", ylim=(-40, 40),
+          title="A  Every centroid within ±0.02 of the target m/z")
+    cb = fig.colorbar(sc, ax=a, pad=0.01)
+    cb.set_label("log10 intensity", color=INK2)
+    a.axhspan(-10, 10, color=ORANGE, alpha=.08, lw=0)
+    a.text(0.01, 0.62, "±10 ppm extraction window", transform=a.transAxes, color=INK2, fontsize=8)
+    a = ax[1]
+    sp = S.spec
+    sp = sp[(sp.mz > mz0 - 2) & (sp.mz < mz0 + 3)]
+    a.vlines(sp.mz, 0, sp.intensity / sp.intensity.max() * 100, color=INK2, lw=1)
+    hit = sp[(sp.mz - mz0).abs() < mz0 * 10e-6]
+    a.vlines(hit.mz, 0, hit.intensity / sp.intensity.max() * 100, color=BLUE, lw=2.5)
+    a.set(xlabel="m/z", ylabel="relative intensity (%)",
+          title=f"B  The apex scan at {sp.scan_rt.iloc[0]:.0f} s" if len(sp) else "B  Apex scan")
+    fig.tight_layout()
+    return save(fig, out, "f1_signal"), dict(n_centroids=len(c), apex_scan_peaks=len(sp))
+
+
+def feature2_peak(S: Study, out: Path):
+    """From trace to peak: apex, width, area, in every injection."""
+    f = S.target["feature"]
+    pk = S.peaks[S.peaks.feature == f].set_index("file")
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1.2, 1]))
+    a = ax[0]
+    e = S.eic[S.eic.file == S.ref_qc].sort_values("rt")
+    ps = peak_stats(e, S.target["rt"])
+    lo, hi, rt, y = bounds_at(e, ps, 3 * ps["noise"])
+    a.plot(rt, y, color=INK, lw=1.5)
+    a.fill_between(rt[lo:hi + 1], 0, y[lo:hi + 1].clip(0), color=BLUE, alpha=.3, lw=0, label="integrated area")
+    a.annotate("", (ps["apex_rt"] - ps["fwhm"] / 2, ps["apex"] / 2 - ps["base"] / 2),
+               (ps["apex_rt"] + ps["fwhm"] / 2, ps["apex"] / 2 - ps["base"] / 2),
+               arrowprops=dict(arrowstyle="<->", color=ORANGE, lw=1.5))
+    a.text(ps["apex_rt"] + ps["fwhm"] / 2 + 1, ps["apex"] / 2, f"FWHM {ps['fwhm']:.1f} s", color=INK, va="center")
+    a.set(xlim=(ps["apex_rt"] - 6 * ps["fwhm"], ps["apex_rt"] + 6 * ps["fwhm"]), xlabel="retention time (s)",
+          ylabel="intensity above baseline", title="A  One injection: bounds, apex, width")
+    a.legend(loc="upper right")
+    a = ax[1]
+    for file, g in S.eic.groupby("file"):
+        t = S.files.set_index("file").loc[file, "type"]
+        col = {"qc": BLUE, "sample": INK2, "blank": YELLOW}.get(t, INK2)
+        a.plot(g.rt, g.intensity, color=col, lw=.9 if t != "qc" else 1.6, alpha=.6 if t == "sample" else .9)
+    a.plot([], [], color=BLUE, label="pooled QC")
+    a.plot([], [], color=INK2, label="study sample")
+    if S.blank:
+        a.plot([], [], color=YELLOW, label="blank")
+    a.set(xlabel="retention time (s, as acquired)", ylabel="intensity", title="B  The same trace in every injection")
+    a.legend(loc="upper right")
+    fig.tight_layout()
+    det = pk.reindex(S.files.file).intensity.notna()
+    return save(fig, out, "f2_peak"), dict(fwhm_s=ps["fwhm"], snr=ps["snr"], detected_in=int(det.sum()),
+                                           n_files=len(S.files))
+
+
+def feature3_alignment(S: Study, out: Path):
+    """Alignment: the feature's retention time per injection, before and after the warp."""
+    f = S.target["feature"]
+    pk = S.peaks[S.peaks.feature == f].merge(S.files[["file", "order", "type"]], on="file").sort_values("order")
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6))
+    a = ax[0]
+    a.plot(pk.order, pk.rt, "o-", color=LIGHT, ms=4, lw=1, label="as acquired")
+    a.plot(pk.order, pk.rt_corr, "o-", color=BLUE, ms=4, lw=1.5, label="after alignment")
+    a.set(xlabel="injection order", ylabel="retention time (s)", title=f"A  {S.target['name']} apex per injection")
+    a.legend(loc="best")
+    a = ax[1]
+    if len(S.align):
+        for file, g in S.align.groupby("file"):
+            g = g.sort_values("rt_raw")
+            a.plot(g.rt_raw, g.rt_raw - g.rt_ref, color=LIGHT, lw=.8, alpha=.7)
+            a.plot(g.rt_raw, g.rt_corr - g.rt_ref, color=BLUE, lw=.8, alpha=.5)
+        a.axhline(0, color=INK2, lw=.8)
+        a.plot([], [], color=LIGHT, label="landmarks before")
+        a.plot([], [], color=BLUE, label="landmarks after")
+        a.axvline(S.target["rt"], color=ORANGE, lw=1, ls="--")
+        a.legend(loc="best")
+    a.set(xlabel="retention time (s)", ylabel="offset from reference QC (s)", title="B  Every landmark, every injection")
+    fig.tight_layout()
+    return save(fig, out, "f3_alignment"), dict(rt_sd_raw=float(pk.rt.std()), rt_sd_aligned=float(pk.rt_corr.std()),
+                                                n_landmarks=int(len(S.align)))
+
+
+def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
+    """Annotation: accurate mass, isotope ratio, MS2 fragments, precursor offset, confidence level."""
+    formula, frags = _target_chem(S)
+    mz_th = S.target["mz_theoretical"]
+    fig, ax = plt.subplots(1, 3, figsize=(14, 3.8), gridspec_kw=dict(width_ratios=[1.5, 1, 1]))
+    a = ax[0]
+    matched = []
+    if S.ms2 is not None and len(S.ms2):
+        best = S.ms2.groupby(["file", "scan"]).intensity.sum().idxmax()
+        sp = S.ms2[(S.ms2.file == best[0]) & (S.ms2.scan == best[1])]
+        rel = sp.intensity / sp.intensity.max() * 100
+        a.vlines(sp.mz, 0, rel, color=LIGHT, lw=1.2)
+        for fformula, label in frags.items():
+            m = ion_mass(fformula, S.charge)
+            hit = sp[(sp.mz - m).abs() <= m * ppm_tol * 1e-6]
+            if len(hit):
+                j = hit.intensity.idxmax()
+                err = (sp.mz[j] - m) / m * 1e6
+                matched.append(dict(ion=fformula, loss=label, mz_th=m, mz_obs=sp.mz[j], ppm=err, rel=rel[j]))
+                a.vlines(sp.mz[j], 0, rel[j], color=BLUE, lw=2)
+                a.text(sp.mz[j], rel[j] + 2, f"{fformula}{'+' if S.charge > 0 else '−'}", rotation=90, fontsize=7,
+                       ha="center", va="bottom", color=INK)
+        a.set(xlabel="m/z", ylabel="relative intensity (%)", ylim=(0, 135),
+              title=f"A  MS2 of the precursor: {len(matched)} of {len(frags)} expected product ions")
+    a = ax[1]
+    # precursor m/z offset per injection: recorded precursor vs the MS1 apex m/z
+    off = pd.DataFrame()
+    if S.ms2 is not None and len(S.ms2):
+        pre = S.ms2.groupby(["file", "scan"]).precursor_mz.first().reset_index()
+        ms1 = S.eic.dropna(subset=["mz_obs"]).groupby("file").apply(
+            lambda g: np.average(g.mz_obs, weights=g.intensity) if g.intensity.sum() > 0 else np.nan, include_groups=False)
+        pre["ms1"] = pre.file.map(ms1)
+        pre["offset_ppm"] = (pre.precursor_mz - pre.ms1) / pre.ms1 * 1e6
+        off = pre.merge(S.files[["file", "order"]], on="file")
+        a.scatter(off.order, off.offset_ppm, color=BLUE, s=16)
+        med = off.groupby("order").offset_ppm.median()
+        a.axhline(off.offset_ppm.median(), color=ORANGE, lw=1.5, label=f"median {off.offset_ppm.median():+.1f} ppm")
+        a.axhspan(-10, 10, color=LIGHT, alpha=.3, lw=0)
+        a.legend(loc="best")
+    a.set(xlabel="injection order", ylabel="precursor − MS1 apex (ppm)", title="B  Precursor m/z offset")
+    a = ax[2]
+    a.axis("off")
+    ms1_err = (S.target["mz"] - mz_th) / mz_th * 1e6
+    dep = None
+    if S.ann is not None:
+        d = S.ann[S.ann.feature == S.target["feature"]]
+        dep = d.name.tolist() if len(d) else []
+    n_frag = len(matched)
+    level = "2 (diagnostic MS2)" if n_frag >= 2 and abs(ms1_err) <= 5 else ("3 (mass and isotope only)" if abs(ms1_err) <= 5 else "4")
+    flag = "confident" if n_frag >= 3 else ("check" if n_frag >= 1 else "low")
+    lines = [("Formula", formula or "—"), ("Theoretical m/z", f"{mz_th:.4f}"),
+             ("Consensus m/z", f"{S.target['mz']:.4f}  ({ms1_err:+.1f} ppm)"),
+             ("Product ions matched", f"{n_frag} of {len(frags)} (≤{ppm_tol:.0f} ppm)"),
+             ("Deposited name(s) at this m/z", ", ".join(dep[:3]) if dep else "—"),
+             ("MSI level", level), ("Confidence flag", flag)]
+    for i, (k, v) in enumerate(lines):
+        a.text(0, 0.9 - i * 0.13, k, fontsize=9, color=INK2, transform=a.transAxes)
+        a.text(0, 0.9 - i * 0.13 - 0.055, v, fontsize=10, color=INK, transform=a.transAxes, weight="bold")
+    a.set_title("C  The evidence, summed", loc="left")
+    fig.tight_layout()
+    return save(fig, out, "f4_annotation"), dict(ms1_ppm=ms1_err, fragments=matched, level=level, flag=flag,
+                                                 deposited=dep, precursor_offset_ppm=float(off.offset_ppm.median())
+                                                 if len(off) else None)
+
+
+def feature5_value(S: Study, out: Path):
+    """From peak area to the number in the statistics table."""
+    f = S.target["feature"]
+    cols = S.qc + S.samples
+    raw = S.X.loc[f, cols]
+    Xn, factors = pqn(S.X[cols], S.qc)
+    order = S.files.set_index("file").order
+    Xc = drift_correct(Xn, order, S.qc)
+    Xi = impute(Xc, "half-min")
+    steps = pd.DataFrame({"area": raw, "normalised": Xn.loc[f], "drift-corrected": Xc.loc[f],
+                          "imputed": Xi.loc[f]})
+    steps["log2"] = np.log2(steps.imputed)
+    smp = steps.loc[S.samples].dropna(subset=["area"])
+    pick = smp.index[np.argsort(smp.area.values)[len(smp) // 2]]
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1, 1.2]))
+    a = ax[0]
+    vals = np.log2(steps.loc[pick, ["area", "normalised", "drift-corrected", "imputed"]].values.astype(float))
+    labels = ["peak area", "÷ PQN factor", "− QC drift trend", "gaps filled"]
+    a.plot(range(4), vals, "o-", color=BLUE, ms=7)
+    for i, v in enumerate(vals):
+        a.text(i, v, f"  {v:.2f}", va="center", color=INK, fontsize=9)
+    a.set_xticks(range(4), labels)
+    a.set(ylabel="log2 value", title=f"A  One sample's value, step by step")
+    a = ax[1]
+    if len(S.groups) == 2:
+        for i, g in enumerate(S.groups):
+            v = steps.loc[S.group_files(g), "log2"].dropna()
+            x = np.full(len(v), i) + np.random.default_rng(i).uniform(-.12, .12, len(v))
+            a.scatter(x, v, color=[BLUE, ORANGE][i], s=16, alpha=.7, edgecolor="none")
+            a.errorbar(i + .28, v.mean(), yerr=1.96 * v.std(ddof=1) / np.sqrt(len(v)), fmt="o", color=INK, ms=6, lw=1.5)
+        a.set_xticks([0, 1], [f"{g} (n={len(S.group_files(g))})" for g in S.groups])
+        r = welch(np.log2(Xi.loc[[f], S.samples]), *(S.group_files(g) for g in S.groups))
+        a.set(ylabel=f"log2 {S.target['name']}",
+              title=f"B  Into the test: log2 FC {r.log2fc.iloc[0]:+.2f}, p = {r.p.iloc[0]:.2g}")
+        res = dict(log2fc=float(r.log2fc.iloc[0]), p=float(r.p.iloc[0]))
+    else:
+        res = {}
+    fig.tight_layout()
+    res.update(example_sample=pick, pqn_factor=float(factors[pick]))
+    return save(fig, out, "f5_value"), res
