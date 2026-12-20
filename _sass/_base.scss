@@ -1862,6 +1862,19 @@ mjx-container[jax="CHTML"][display="true"] {
   overflow-x: auto;
 }
 
+// Interactive Cytoscape network figures
+.cy-figure .cy-network {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--global-bg-color);
+}
+
+.cy-figure .cy-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 // Site polish: matched figure rows and even project cards
 .figure-row figure img {
   aspect-ratio: 16 / 9;

@@ -1,0 +1,29 @@
+{% comment %}
+  Interactive network figure. Usage:
+  {% include cytoscape_network.liquid id="net1" src="/assets/json/networks/file.json" caption="..." %}
+{% endcomment %}
+<figure class="cy-figure">
+  <div
+    class="cy-network rounded z-depth-1"
+    id="{{ include.id }}"
+    data-src="{{ include.src | relative_url }}"
+    role="img"
+    aria-label="{{ include.alt | default: 'Interactive correlation network' }}"
+  >
+    {% if include.fallback %}
+      <img src="{{ include.fallback | relative_url }}" alt="" class="cy-fallback">
+    {% endif %}
+  </div>
+  {% if include.caption %}
+    <figcaption class="caption">{{ include.caption }}</figcaption>
+  {% endif %}
+</figure>
+{% unless cytoscape_loaded %}
+  {% assign cytoscape_loaded = true %}
+  <script
+    src="https://cdn.jsdelivr.net/npm/cytoscape@3.35.1/dist/cytoscape.min.js"
+    integrity="sha384-pT6fKPailJifTmIa6GL1xAvPlHg4V4qSyBkIqkm+5COPhcCegbxvDjXt81Pgm3uU"
+    crossorigin="anonymous"
+  ></script>
+  <script src="{{ '/assets/js/cytoscape-network.js' | relative_url }}" defer></script>
+{% endunless %}

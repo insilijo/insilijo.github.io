@@ -45,7 +45,7 @@ My career has run across lab, engineering, commercial and product teams, and my 
     {% include figure.liquid loading="lazy" path="assets/img/projects/mimosa/pareto_thumb.png" class="img-fluid rounded z-depth-1" alt="Grid of Pareto fronts trading growth against storage for two Trichodesmium cell types under six conditions" caption="<a href='/projects/mimosa/'>MiMoSA</a>: each cell trades growth against storage, and the trade-off moves through the day." %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/forge/network_thumb.png" class="img-fluid rounded z-depth-1" alt="Forge correlation network linking gut microbes and metabolites, nodes colored by assay" caption="<a href='/projects/forge/'>Forge</a>: a correlation network across gut microbiome and metabolomics data." %}
+    {% include cytoscape_network.liquid id="net-about" src="/assets/json/networks/franzosa_ibd_2019.json" fallback="/assets/img/projects/forge/network_thumb.png" alt="Interactive correlation network of gut microbes and metabolites in the Franzosa 2019 IBD cohort" caption="A live correlation network of gut microbes (green) and metabolites (purple) from a public IBD cohort: hover or tap a node. Details on the <a href='/projects/forge/'>Forge</a> page." %}
   </div>
 </div>
 
