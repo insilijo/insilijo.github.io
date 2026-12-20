@@ -867,24 +867,25 @@ def feature5_value(S: Study, out: Path):
     pick = smp.index[np.argsort(smp.area.values)[len(smp) // 2]]
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1, 1.2]))
     a = ax[0]
-    # Every study sample through the processing steps, on the real scale, so the size of each
-    # step reads against the spread between samples. Gap filling is drawn only if this feature
-    # has gaps (a step that can't change anything is left out).
+    # Raw peak area against the value that enters the test, one dot per study sample. Dots on
+    # the diagonal mean processing changed nothing; the spread along it is the between-sample range.
     cols_ = ["area", "normalised", "drift-corrected"]
-    labels = ["peak area", "÷ PQN factor", "− QC drift trend"]
     n_gaps = int(steps.loc[S.samples, "area"].isna().sum())
     if n_gaps:
-        cols_.append("imputed"); labels.append("gaps filled")
+        cols_.append("imputed")
     L = np.log2(steps.loc[S.samples, cols_].astype(float))
-    for sid, row in L.iterrows():
-        if sid != pick:
-            a.plot(range(len(cols_)), row.values, "-", color=LIGHT, lw=.8, alpha=.8)
-    vals = L.loc[pick].values
-    a.plot(range(len(cols_)), vals, "o-", color=BLUE, ms=6, lw=2)
-    for i, v in enumerate(vals):
-        a.text(i, v, f"  {v:.2f}", va="bottom", color=BLUE, fontsize=9)
-    a.set_xticks(range(len(cols_)), labels)
-    a.set(ylabel=f"log2 {S.target['name']}", title=f"A  Every sample through the steps ({len(L)} samples)")
+    gcol = {}
+    if len(S.groups) == 2:
+        for i, g in enumerate(S.groups):
+            for s in S.group_files(g):
+                gcol[s] = [BLUE, ORANGE][i]
+    a.scatter(L["area"], L[cols_[-1]], s=22, color=[gcol.get(s, INK2) for s in L.index], alpha=.8,
+              edgecolor="none", zorder=3)
+    lo, hi = float(L.min().min()) - .15, float(L.max().max()) + .15
+    a.plot([lo, hi], [lo, hi], color=INK2, lw=1, ls="--", zorder=1)
+    a.set(xlim=(lo, hi), ylim=(lo, hi), aspect="equal",
+          xlabel=f"log2 peak area (raw)", ylabel=f"log2 {S.target['name']} entering the test",
+          title="A  Processing barely moves each sample")
     step_move = (L[cols_[-1]] - L["area"]).abs()
     spread = L[cols_[-1]].quantile([.25, .75]).diff().iloc[-1]
     a = ax[1]

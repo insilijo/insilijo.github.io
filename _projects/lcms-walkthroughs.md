@@ -105,7 +105,7 @@ Mass, isotopes and all four diagnostic fragments agree: it's tryptophan, **MSI l
 
 ### 5. The value that enters the statistics
 
-{% include figure.liquid loading="lazy" path="assets/img/blogs/2026-12-20-feature/f5_value.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Every study sample's tryptophan value through each processing step, and tryptophan by group with means and confidence intervals" caption="A: every study sample's log2 tryptophan value after each processing step; blue is the example sample quoted below. Tryptophan has no gaps in the samples, so there is no filling step. B: final log2 values by group; black points are means with 95% confidence intervals." %}
+{% include figure.liquid loading="lazy" path="assets/img/blogs/2026-12-20-feature/f5_value.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Raw tryptophan peak area against the processed value for each study sample, close to the diagonal, and tryptophan by group with means and confidence intervals" caption="A: each dot is one study sample (blue term, orange preterm): raw peak area against the value after PQN and drift correction; on the dashed line, processing changed nothing. Tryptophan has no gaps, so nothing is filled. B: final log2 values by group; black points are means with 95% confidence intervals." %}
 
 For a typical sample, the peak area is 24.52 on a log2 scale. Dividing by its PQN factor (1.03) takes it to 24.47, and removing the QC drift trend to 24.42, the value that enters the test. Across all 34 samples the two steps move values by a median of 0.10 log2 (at most 0.27), against an interquartile spread of 0.49 log2 between samples. Across the groups, tryptophan doesn't move: log2 fold change 0.00, p = 1.0, preterm against term.
 
