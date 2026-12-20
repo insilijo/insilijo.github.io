@@ -114,7 +114,7 @@ def find_features(exp: oms.MSExperiment, noise: float, ppm: float) -> pd.DataFra
     quiet(mtd)
     try:  # pyOpenMS >= 3.5 returns the traces
         traces = mtd.run(ms1, 0)
-    except TypeError:  # older pyOpenMS fills a list in place
+    except Exception:  # other pyOpenMS versions fill a list in place
         traces = []
         mtd.run(ms1, traces, 0)
     epd = oms.ElutionPeakDetection()
@@ -124,7 +124,7 @@ def find_features(exp: oms.MSExperiment, noise: float, ppm: float) -> pd.DataFra
     quiet(epd)
     try:
         split = epd.detectPeaks(traces)
-    except TypeError:
+    except Exception:  # pyOpenMS versions differ in call signature
         split = []
         epd.detectPeaks(traces, split)
     ffm = oms.FeatureFindingMetabo()
@@ -138,7 +138,7 @@ def find_features(exp: oms.MSExperiment, noise: float, ppm: float) -> pd.DataFra
     fm = oms.FeatureMap()
     try:
         ffm.run(split, fm)
-    except TypeError:
+    except Exception:  # pyOpenMS versions differ in call signature
         ffm.run(split, fm, [])
     rows = []
     for f in fm:
@@ -275,7 +275,7 @@ def pick(cols, *names):
     return None
 
 
-def deposited_annotations(path: Path, sheet, table: pd.DataFrame, ppm: float) -> pd.DataFrame:
+def deposited_annotations(path: Path, sheet, table: pd.DataFrame, ppm: float, polarity: str = "") -> pd.DataFrame:
     """Map consensus features to the study's own deposited compound list by ion m/z only.
 
     m/z-only matching is MSI level 3 at best; ambiguous matches are kept as several rows so the
@@ -303,6 +303,11 @@ def deposited_annotations(path: Path, sheet, table: pd.DataFrame, ppm: float) ->
         d = d.rename(columns={super_: "super_pathway"})
     if plat:
         d = d.rename(columns={plat: "platform"})
+    if "platform" in d.columns and polarity in ("pos", "neg"):
+        plat = d.platform.astype(str).str.lower()
+        same = plat.str.contains(polarity) | plat.str.contains("positive" if polarity == "pos" else "negative")
+        if same.any():
+            d = d[same]
     ref = d.sort_values("mz_ref").reset_index(drop=True)
     rows = []
     for _, f in table[["feature", "mz"]].iterrows():
@@ -461,7 +466,7 @@ def main(argv=None):
             spec.to_csv(a.out / "target_ms1_spectrum.csv", index=False, float_format="%.7g")
 
     if a.annotations:
-        ann = deposited_annotations(a.annotations, a.annotation_sheet, table, a.ppm)
+        ann = deposited_annotations(a.annotations, a.annotation_sheet, table, a.ppm, pol)
         if len(ann):
             ann.to_csv(a.out / "deposited_annotations.csv.gz", index=False, float_format="%.6g")
             print(f"annotations: {ann.feature.nunique()} features matched by m/z to the deposited list", flush=True)
