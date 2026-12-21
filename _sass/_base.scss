@@ -2118,3 +2118,86 @@ html[data-theme="dark"] img.screen-img {
     margin: 0 auto 1rem;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Bolder pages: full-width data banners, a big title, a second accent colour
+// ---------------------------------------------------------------------------
+:root {
+  --accent-warm: #d24e2a;
+}
+html[data-theme="dark"] {
+  --accent-warm: #ef7a55;
+}
+
+.page-banner {
+  width: 100%;
+  height: clamp(170px, 22vw, 300px);
+  overflow: hidden;
+  background-color: #10262e;
+}
+.page-banner picture,
+.page-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.has-banner.mt-5 {
+  margin-top: 2rem !important;
+}
+
+.post-title {
+  font-size: clamp(2.3rem, 5.6vw, 3.7rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.post-header .desc,
+.post-header .post-description {
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--global-text-color);
+  opacity: 0.85;
+}
+.post-header::after {
+  width: 96px;
+  height: 4px;
+  bottom: -3px;
+  background: var(--accent-warm);
+}
+
+// The front page's opening sentence, with the four threads picked out
+.lead-para {
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  line-height: 1.55;
+}
+.lead-para strong {
+  color: var(--accent-warm);
+  font-weight: 700;
+}
+
+// Section rules pick up the warm accent; h3 bars stay in the theme colour
+.post article h2::before {
+  background: var(--accent-warm);
+  width: 4.5rem;
+  height: 4px;
+  top: -2.5px;
+}
+.post article h2 {
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  letter-spacing: -0.02em;
+}
+
+// Front-page tiles: heavier titles and a coloured edge on hover
+.tile-grid .tile {
+  border-top: 4px solid var(--global-theme-color);
+}
+.tile-grid .tile:nth-child(even) {
+  border-top-color: var(--accent-warm);
+}
+.tile-grid .tile-body h4 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}

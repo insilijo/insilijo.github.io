@@ -5,6 +5,7 @@ description: "One public LC-MS study, followed from instrument to biology: where
 importance: 3
 img: assets/img/blogs/2026-12-20-uncertainty/u6_biology.png
 category: science
+banner: lcms
 ---
 
 Two walkthroughs on one public dataset, Metabolomics Workbench study **ST004581**. [Part 1](#instrument-to-biology) follows the whole dataset through six processing stages and keeps the error each one adds. [Part 2](#one-feature-end-to-end) follows a single feature, tryptophan, from raw centroids to the value that enters the statistics.

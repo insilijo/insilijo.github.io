@@ -20,8 +20,12 @@
     <!-- Header -->
     {% include header.liquid %}
 
+    {% if page.banner %}
+      {% include page_banner.liquid name=page.banner %}
+    {% endif %}
+
     <!-- Content -->
-    <div class="container mt-5" role="main">
+    <div class="container mt-5{% if page.banner %} has-banner{% endif %}" role="main">
       {% if page.toc and page.toc.sidebar %}
         {% if page.toc.sidebar == 'right' %}
           <div class="row">
