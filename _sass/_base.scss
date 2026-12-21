@@ -2118,3 +2118,113 @@ html[data-theme="dark"] img.screen-img {
     margin: 0 auto 1rem;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Bolder pages: full-width data banners, a big title, a second accent colour
+// ---------------------------------------------------------------------------
+:root {
+  --accent-warm: #d24e2a;
+}
+html[data-theme="dark"] {
+  --accent-warm: #ef7a55;
+}
+
+// Faint data art behind the whole page (see _tools/make_page_art.py). A fixed
+// layer rather than background-attachment: fixed, which iOS Safari ignores.
+// The body is made its own stacking context so the layer sits above the page
+// colour (wherever the theme paints it) but below every bit of content.
+body.has-page-art {
+  position: relative;
+  z-index: 0;
+}
+body.has-page-art::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  // A soft veil over the reading column keeps body text on a quiet ground;
+  // the art shows at full strength in the margins on either side.
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      var(--page-art-veil) calc(50% - 480px),
+      var(--page-art-veil) calc(50% + 480px),
+      transparent 100%
+    ),
+    var(--page-art-light) center / cover no-repeat;
+  pointer-events: none;
+}
+:root {
+  --page-art-veil: rgba(250, 250, 248, 0.7);
+}
+html[data-theme="dark"] {
+  --page-art-veil: rgba(28, 28, 29, 0.7);
+}
+html[data-theme="dark"] body.has-page-art::before {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      var(--page-art-veil) calc(50% - 480px),
+      var(--page-art-veil) calc(50% + 480px),
+      transparent 100%
+    ),
+    var(--page-art-dark) center / cover no-repeat;
+}
+
+.post-title {
+  font-size: clamp(2.3rem, 5.6vw, 3.7rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.post-header .desc,
+.post-header .post-description {
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--global-text-color);
+  opacity: 0.85;
+}
+.post-header::after {
+  width: 96px;
+  height: 4px;
+  bottom: -3px;
+  background: var(--accent-warm);
+}
+
+// The front page's opening sentence, with the four threads picked out
+.lead-para {
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  line-height: 1.55;
+}
+.lead-para strong {
+  color: var(--accent-warm);
+  font-weight: 700;
+}
+
+// Section rules pick up the warm accent; h3 bars stay in the theme colour
+.post article h2::before {
+  background: var(--accent-warm);
+  width: 4.5rem;
+  height: 4px;
+  top: -2.5px;
+}
+.post article h2 {
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  letter-spacing: -0.02em;
+}
+
+// Front-page tiles: heavier titles and a coloured edge on hover
+.tile-grid .tile {
+  border-top: 4px solid var(--global-theme-color);
+}
+.tile-grid .tile:nth-child(even) {
+  border-top-color: var(--accent-warm);
+}
+.tile-grid .tile-body h4 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}

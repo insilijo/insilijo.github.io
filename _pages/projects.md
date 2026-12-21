@@ -7,6 +7,7 @@ nav: true
 nav_order: 3
 display_categories: [science, community]
 horizontal: false
+page_art: mimosa
 ---
 
 <!-- pages/projects.md -->

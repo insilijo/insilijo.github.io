@@ -26,9 +26,11 @@ latest_posts:
   enabled: true
   scrollable: true # adds a vertical scroll bar if there are more than 3 new posts items
   limit: 3 # leave blank to include all the blog posts
+page_art: home
 ---
 
-I'm a computational biologist in Boston, and I'm drawn to the places where a measurement turns into a decision: what small molecules say between cells, how a cell makes a trade-off, how a city works out who gets fed, and how research organizations decide anything at all. These are the threads I keep pulling on.
+I'm a computational biologist in Boston, and I'm drawn to the places where a measurement turns into a decision: **what small molecules say between cells**, **how a cell makes a trade-off**, **how a city works out who gets fed**, and **how research organizations decide anything at all**. These are the threads I keep pulling on.
+{:.lead-para}
 
 <div class="tile-grid">
   <div class="tile">

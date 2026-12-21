@@ -16,7 +16,13 @@
   </head>
 
   <!-- Body -->
-  <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+  <body
+    class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}{% if page.page_art %} has-page-art{% endif %}"
+    {% if page.page_art %}
+      {% assign art = 'assets/img/page-art/' | append: page.page_art %}
+      style="--page-art-light: url('{{ art | append: '-light.jpg' | relative_url }}'); --page-art-dark: url('{{ art | append: '-dark.jpg' | relative_url }}');"
+    {% endif %}
+  >
     <!-- Header -->
     {% include header.liquid %}
 
