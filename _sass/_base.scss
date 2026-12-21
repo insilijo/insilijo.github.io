@@ -2129,21 +2129,48 @@ html[data-theme="dark"] {
   --accent-warm: #ef7a55;
 }
 
-.page-banner {
-  width: 100%;
-  height: clamp(170px, 22vw, 300px);
-  overflow: hidden;
-  background-color: #10262e;
+// Faint data art behind the whole page (see _tools/make_page_art.py). A fixed
+// layer rather than background-attachment: fixed, which iOS Safari ignores.
+// The body is made its own stacking context so the layer sits above the page
+// colour (wherever the theme paints it) but below every bit of content.
+body.has-page-art {
+  position: relative;
+  z-index: 0;
 }
-.page-banner picture,
-.page-banner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+body.has-page-art::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  // A soft veil over the reading column keeps body text on a quiet ground;
+  // the art shows at full strength in the margins on either side.
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      var(--page-art-veil) calc(50% - 480px),
+      var(--page-art-veil) calc(50% + 480px),
+      transparent 100%
+    ),
+    var(--page-art-light) center / cover no-repeat;
+  pointer-events: none;
 }
-.has-banner.mt-5 {
-  margin-top: 2rem !important;
+:root {
+  --page-art-veil: rgba(250, 250, 248, 0.7);
+}
+html[data-theme="dark"] {
+  --page-art-veil: rgba(28, 28, 29, 0.7);
+}
+html[data-theme="dark"] body.has-page-art::before {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      var(--page-art-veil) calc(50% - 480px),
+      var(--page-art-veil) calc(50% + 480px),
+      transparent 100%
+    ),
+    var(--page-art-dark) center / cover no-repeat;
 }
 
 .post-title {

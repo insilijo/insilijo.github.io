@@ -11,7 +11,7 @@ category: "community"
 importance: 3
 img: assets/img/projects/fsfn/walk_access_boston.png
 github: "https://github.com/insilijo/food_justice"
-banner: fsfn
+page_art: fsfn
 ---
 
 The Fresh Start Food Network is a Boston food recovery nonprofit I co-founded, where I serve on the board as technical lead. The problem it takes on is logistics: food that would otherwise be thrown away exists in one part of the city, and the neighborhoods without good access to fresh food are in another. Its work is sourcing that food and getting it across, which also saves the donors disposal costs.

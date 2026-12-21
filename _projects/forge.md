@@ -5,7 +5,7 @@ description: An analysis platform for metabolomics and multiomics data, from pub
 importance: 1
 img: assets/img/projects/forge/network_thumb.png
 category: science
-banner: forge
+page_art: forge
 ---
 
 **The problem.**{:.lead-in} A typical untargeted metabolomics experiment produces tens of thousands of features, many uncharacterized, with missing values, batch effects and normalization choices to make before any biology appears. Those choices interact, and they change the answer. In most labs they are made once, in an R or Python session, with no record a collaborator can inspect and no way to rerun them on the next dataset without rebuilding them by hand.

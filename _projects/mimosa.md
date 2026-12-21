@@ -5,7 +5,7 @@ description: Multiscale Multiobjective Systems Analysis, a metabolic modeling fr
 importance: 2
 img: assets/img/projects/mimosa/pareto_thumb.png
 category: science
-banner: mimosa
+page_art: mimosa
 ---
 
 **The question.**{:.lead-in} _Trichodesmium erythraeum_ is a filamentous marine cyanobacterium that fixes carbon and nitrogen during the day, at the same time, in the same filament. That should not work: nitrogenase, the enzyme that fixes nitrogen, is destroyed by the oxygen that photosynthesis makes. Other cyanobacteria solve this with heterocysts, specialized cells that wall nitrogenase off. _Trichodesmium_ has none.

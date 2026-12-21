@@ -5,7 +5,7 @@ permalink: /case-studies/
 description: Public-data walkthroughs in Forge — preprocessing, statistics, multi-omics integration, and pathway analysis on real biological questions.
 nav: true
 nav_order: 4
-banner: forge
+page_art: forge
 ---
 
 <p class="text-muted mb-4">
