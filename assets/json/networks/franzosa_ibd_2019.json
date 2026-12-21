@@ -1,0 +1,916 @@
+{
+"meta": {
+"dataset": "FRANZOSA_IBD_2019",
+"samples": 220,
+"microbes": 15,
+"metabolites": 15,
+"threshold": 0.4,
+"edges": 58,
+"cross_edges": 22,
+"nodes": 22
+},
+"elements": [
+{
+"data": {
+"id": "n0",
+"label": "Blautia_A",
+"kind": "microbe",
+"degree": 10
+},
+"position": {
+"x": 817.9,
+"y": 490.7
+}
+},
+{
+"data": {
+"id": "n1",
+"label": "Bacteroides",
+"kind": "microbe",
+"degree": 5
+},
+"position": {
+"x": 404.5,
+"y": 766.4
+}
+},
+{
+"data": {
+"id": "n2",
+"label": "Phocaeicola",
+"kind": "microbe",
+"degree": 3
+},
+"position": {
+"x": 165.6,
+"y": 879.7
+}
+},
+{
+"data": {
+"id": "n3",
+"label": "Agathobacter",
+"kind": "microbe",
+"degree": 6
+},
+"position": {
+"x": 1061.1,
+"y": 470.6
+}
+},
+{
+"data": {
+"id": "n4",
+"label": "Faecalibacterium",
+"kind": "microbe",
+"degree": 9
+},
+"position": {
+"x": 989.2,
+"y": 316.2
+}
+},
+{
+"data": {
+"id": "n5",
+"label": "Bifidobacterium",
+"kind": "microbe",
+"degree": 1
+},
+"position": {
+"x": 1503.1,
+"y": 731.3
+}
+},
+{
+"data": {
+"id": "n6",
+"label": "Escherichia",
+"kind": "microbe",
+"degree": 1
+},
+"position": {
+"x": 968.4,
+"y": 30.5
+}
+},
+{
+"data": {
+"id": "n7",
+"label": "Collinsella",
+"kind": "microbe",
+"degree": 4
+},
+"position": {
+"x": 1175.0,
+"y": 572.2
+}
+},
+{
+"data": {
+"id": "n8",
+"label": "Alistipes",
+"kind": "microbe",
+"degree": 8
+},
+"position": {
+"x": 375.7,
+"y": 611.0
+}
+},
+{
+"data": {
+"id": "n10",
+"label": "Anaerostipes",
+"kind": "microbe",
+"degree": 4
+},
+"position": {
+"x": 963.7,
+"y": 765.7
+}
+},
+{
+"data": {
+"id": "n11",
+"label": "Ruminococcus_B",
+"kind": "microbe",
+"degree": 2
+},
+"position": {
+"x": 1324.3,
+"y": 170.5
+}
+},
+{
+"data": {
+"id": "n12",
+"label": "Fusicatenibacter",
+"kind": "microbe",
+"degree": 6
+},
+"position": {
+"x": 1009.9,
+"y": 593.5
+}
+},
+{
+"data": {
+"id": "n13",
+"label": "Parabacteroides",
+"kind": "microbe",
+"degree": 3
+},
+"position": {
+"x": 21.5,
+"y": 716.8
+}
+},
+{
+"data": {
+"id": "n16",
+"label": "alpha-muricholate",
+"kind": "metabolite",
+"degree": 1
+},
+"position": {
+"x": 1600.0,
+"y": 0.0
+}
+},
+{
+"data": {
+"id": "n18",
+"label": "C2 carnitine",
+"kind": "metabolite",
+"degree": 6
+},
+"position": {
+"x": 521.3,
+"y": 501.3
+}
+},
+{
+"data": {
+"id": "n19",
+"label": "creatinine",
+"kind": "metabolite",
+"degree": 7
+},
+"position": {
+"x": 573.0,
+"y": 303.3
+}
+},
+{
+"data": {
+"id": "n21",
+"label": "taurochenodesoxycholic acid",
+"kind": "metabolite",
+"degree": 7
+},
+"position": {
+"x": 431.7,
+"y": 368.3
+}
+},
+{
+"data": {
+"id": "n23",
+"label": "C20:4 carnitine",
+"kind": "metabolite",
+"degree": 8
+},
+"position": {
+"x": 325.4,
+"y": 479.2
+}
+},
+{
+"data": {
+"id": "n24",
+"label": "carnosol",
+"kind": "metabolite",
+"degree": 1
+},
+"position": {
+"x": 0.0,
+"y": 302.1
+}
+},
+{
+"data": {
+"id": "n25",
+"label": "hydrocinnamic acid",
+"kind": "metabolite",
+"degree": 9
+},
+"position": {
+"x": 727.1,
+"y": 388.4
+}
+},
+{
+"data": {
+"id": "n27",
+"label": "taurodeoxycholic acid",
+"kind": "metabolite",
+"degree": 1
+},
+"position": {
+"x": 766.9,
+"y": 900.0
+}
+},
+{
+"data": {
+"id": "n29",
+"label": "deoxycholic acid",
+"kind": "metabolite",
+"degree": 14
+},
+"position": {
+"x": 720.5,
+"y": 592.7
+}
+},
+{
+"data": {
+"id": "e0_3",
+"source": "n0",
+"target": "n3",
+"r": 0.54,
+"q": 1.4e-17,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e0_4",
+"source": "n0",
+"target": "n4",
+"r": 0.415,
+"q": 5.96e-10,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e0_7",
+"source": "n0",
+"target": "n7",
+"r": 0.408,
+"q": 1.41e-09,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e0_10",
+"source": "n0",
+"target": "n10",
+"r": 0.771,
+"q": 5.16e-49,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e0_12",
+"source": "n0",
+"target": "n12",
+"r": 0.551,
+"q": 2.08e-18,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e0_18",
+"source": "n0",
+"target": "n18",
+"r": -0.419,
+"q": 3.95e-10,
+"sign": "neg",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e0_21",
+"source": "n0",
+"target": "n21",
+"r": -0.469,
+"q": 8.05e-13,
+"sign": "neg",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e0_23",
+"source": "n0",
+"target": "n23",
+"r": 0.408,
+"q": 1.3e-09,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e0_25",
+"source": "n0",
+"target": "n25",
+"r": 0.434,
+"q": 7.79e-11,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e0_29",
+"source": "n0",
+"target": "n29",
+"r": 0.661,
+"q": 8.03e-30,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e1_2",
+"source": "n1",
+"target": "n2",
+"r": 0.77,
+"q": 7.76e-49,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e1_8",
+"source": "n1",
+"target": "n8",
+"r": 0.591,
+"q": 1.01e-21,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e1_13",
+"source": "n1",
+"target": "n13",
+"r": 0.707,
+"q": 1.64e-36,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e1_23",
+"source": "n1",
+"target": "n23",
+"r": 0.464,
+"q": 1.41e-12,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e1_29",
+"source": "n1",
+"target": "n29",
+"r": 0.471,
+"q": 6.15e-13,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e2_8",
+"source": "n2",
+"target": "n8",
+"r": 0.482,
+"q": 1.53e-13,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e2_13",
+"source": "n2",
+"target": "n13",
+"r": 0.698,
+"q": 4.47e-35,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e3_4",
+"source": "n3",
+"target": "n4",
+"r": 0.572,
+"q": 4.47e-20,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e3_10",
+"source": "n3",
+"target": "n10",
+"r": 0.497,
+"q": 1.78e-14,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e3_12",
+"source": "n3",
+"target": "n12",
+"r": 0.572,
+"q": 4.47e-20,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e3_25",
+"source": "n3",
+"target": "n25",
+"r": 0.42,
+"q": 3.77e-10,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e3_29",
+"source": "n3",
+"target": "n29",
+"r": 0.503,
+"q": 6.95e-15,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e4_6",
+"source": "n4",
+"target": "n6",
+"r": -0.476,
+"q": 3.58e-13,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e4_7",
+"source": "n4",
+"target": "n7",
+"r": 0.418,
+"q": 4.59e-10,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e4_11",
+"source": "n4",
+"target": "n11",
+"r": -0.424,
+"q": 2.4e-10,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e4_12",
+"source": "n4",
+"target": "n12",
+"r": 0.476,
+"q": 3.27e-13,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e4_19",
+"source": "n4",
+"target": "n19",
+"r": -0.416,
+"q": 5.57e-10,
+"sign": "neg",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e4_25",
+"source": "n4",
+"target": "n25",
+"r": 0.475,
+"q": 3.59e-13,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e4_29",
+"source": "n4",
+"target": "n29",
+"r": 0.47,
+"q": 6.93e-13,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e5_7",
+"source": "n5",
+"target": "n7",
+"r": 0.48,
+"q": 2.18e-13,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e7_29",
+"source": "n7",
+"target": "n29",
+"r": 0.431,
+"q": 1.09e-10,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e8_13",
+"source": "n8",
+"target": "n13",
+"r": 0.545,
+"q": 6.03e-18,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e8_19",
+"source": "n8",
+"target": "n19",
+"r": -0.421,
+"q": 3.34e-10,
+"sign": "neg",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e8_21",
+"source": "n8",
+"target": "n21",
+"r": -0.473,
+"q": 4.99e-13,
+"sign": "neg",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e8_23",
+"source": "n8",
+"target": "n23",
+"r": 0.457,
+"q": 3.72e-12,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e8_25",
+"source": "n8",
+"target": "n25",
+"r": 0.487,
+"q": 7.98e-14,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e8_29",
+"source": "n8",
+"target": "n29",
+"r": 0.427,
+"q": 1.7e-10,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e10_12",
+"source": "n10",
+"target": "n12",
+"r": 0.517,
+"q": 8.22e-16,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e10_29",
+"source": "n10",
+"target": "n29",
+"r": 0.53,
+"q": 8.37e-17,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e11_16",
+"source": "n11",
+"target": "n16",
+"r": 0.575,
+"q": 2.52e-20,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e12_25",
+"source": "n12",
+"target": "n25",
+"r": 0.436,
+"q": 6.07e-11,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e12_29",
+"source": "n12",
+"target": "n29",
+"r": 0.538,
+"q": 2.25e-17,
+"sign": "pos",
+"cross": true
+}
+},
+{
+"data": {
+"id": "e18_19",
+"source": "n18",
+"target": "n19",
+"r": 0.56,
+"q": 4.66e-19,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e18_21",
+"source": "n18",
+"target": "n21",
+"r": 0.427,
+"q": 1.71e-10,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e18_23",
+"source": "n18",
+"target": "n23",
+"r": -0.476,
+"q": 3.27e-13,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e18_25",
+"source": "n18",
+"target": "n25",
+"r": -0.489,
+"q": 6.11e-14,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e18_29",
+"source": "n18",
+"target": "n29",
+"r": -0.509,
+"q": 2.8e-15,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e19_21",
+"source": "n19",
+"target": "n21",
+"r": 0.43,
+"q": 1.26e-10,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e19_23",
+"source": "n19",
+"target": "n23",
+"r": -0.439,
+"q": 4.31e-11,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e19_25",
+"source": "n19",
+"target": "n25",
+"r": -0.414,
+"q": 6.9e-10,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e19_29",
+"source": "n19",
+"target": "n29",
+"r": -0.474,
+"q": 4.53e-13,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e21_23",
+"source": "n21",
+"target": "n23",
+"r": -0.468,
+"q": 8.55e-13,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e21_25",
+"source": "n21",
+"target": "n25",
+"r": -0.402,
+"q": 2.47e-09,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e21_29",
+"source": "n21",
+"target": "n29",
+"r": -0.512,
+"q": 1.86e-15,
+"sign": "neg",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e23_24",
+"source": "n23",
+"target": "n24",
+"r": 0.402,
+"q": 2.61e-09,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e23_29",
+"source": "n23",
+"target": "n29",
+"r": 0.555,
+"q": 1.09e-18,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e25_29",
+"source": "n25",
+"target": "n29",
+"r": 0.558,
+"q": 5.72e-19,
+"sign": "pos",
+"cross": false
+}
+},
+{
+"data": {
+"id": "e27_29",
+"source": "n27",
+"target": "n29",
+"r": 0.488,
+"q": 6.72e-14,
+"sign": "pos",
+"cross": false
+}
+}
+]
+}
