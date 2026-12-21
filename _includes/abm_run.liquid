@@ -1,0 +1,45 @@
+{% comment %}
+  Playback of one recorded agent-based run. Usage:
+  {% include abm_run.liquid id="abm1" src="/assets/json/abm/run.json" fallback="/assets/img/..." caption="..." %}
+  The JSON comes from _tools/make_abm_run.py.
+{% endcomment %}
+<figure class="abm-figure">
+  <div
+    class="abm-run rounded z-depth-1"
+    id="{{ include.id }}"
+    data-src="{{ include.src | relative_url }}"
+    role="group"
+    aria-label="{{ include.alt | default: 'Interactive playback of a simulated run' }}"
+  >
+    {% if include.fallback %}
+      <img src="{{ include.fallback | relative_url }}" alt="" class="abm-fallback">
+    {% endif %}
+  </div>
+  {% if include.caption %}
+    <figcaption class="caption">{{ include.caption }}</figcaption>
+  {% endif %}
+</figure>
+{% unless abm_run_loaded %}
+  {% assign abm_run_loaded = true %}
+  <style>
+    .abm-run { padding: 10px 12px 12px; background: var(--global-bg-color); font-size: 0.85rem; }
+    .abm-run .abm-fallback { width: 100%; display: block; }
+    .abm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .abm-controls input[type="range"] { flex: 1 1 140px; accent-color: var(--global-theme-color); }
+    .abm-controls button, .abm-controls select {
+      font: inherit; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--global-divider-color);
+      background: var(--global-bg-color); color: var(--global-text-color);
+    }
+    .abm-now { color: var(--global-text-color-light); font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+    .abm-grid { width: 100%; display: block; border-radius: 6px; cursor: crosshair; }
+    .abm-legend, .abm-info { color: var(--global-text-color-light); margin: 6px 0 0; }
+    .abm-legend span, .abm-key span { margin-right: 10px; }
+    .abm-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px !important; vertical-align: -1px; }
+    .abm-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+    .abm-chart { margin: 0; }
+    .abm-chart figcaption { font-size: 0.8rem; color: var(--global-text-color); }
+    .abm-chart svg { width: 100%; height: auto; display: block; cursor: pointer; }
+    .abm-key { font-size: 0.75rem; color: var(--global-text-color-light); }
+  </style>
+  <script src="{{ '/assets/js/abm-run.js' | relative_url }}" defer></script>
+{% endunless %}
