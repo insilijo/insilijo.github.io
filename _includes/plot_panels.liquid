@@ -1,0 +1,51 @@
+{% comment %}
+  A multi-panel figure drawn as separate panel images, in a light and a dark version.
+  Panels sit side by side on wide screens and stack one per row on phones.
+  Usage:
+  {% include plot_panels.liquid base="assets/img/blogs/x/u1_raw_peak" panels="a,b,c" grow="1.41,1.08,1" alt="..." caption="..." %}
+  Expects base-a.png, base-a-dark.png, ... next to each other.
+{% endcomment %}
+{% assign panels = include.panels | split: ',' %}
+{% assign grows = include.grow | split: ',' %}
+{% assign base = include.base %}
+<figure class="plot-figure">
+  <div class="plot-panels" role="group" aria-label="{{ include.alt }}">
+    {% for p in panels %}
+      {% assign g = grows[forloop.index0] | default: 1 %}
+      {% assign label = p | upcase %}
+      <div class="plot-panel" style="flex-grow: {{ g }};">
+        {% for theme in (1..2) %}
+          {% if theme == 1 %}
+            {% assign stem = base | append: '-' | append: p -%}
+            {%- assign cls = 'only-light' %}
+          {% else %}
+            {% assign stem = base | append: '-' | append: p | append: '-dark' -%}
+            {%- assign cls = 'only-dark' %}
+          {% endif %}
+          <picture class="{{ cls }}">
+            {% if site.imagemagick.enabled %}
+              <source
+                srcset="{% for i in site.imagemagick.widths %}{{ stem | relative_url }}-{{ i }}.webp {{ i }}w,{% endfor %}"
+                type="image/webp"
+                sizes="(min-width: 768px) 45vw, 95vw"
+              >
+            {% endif %}
+            <img
+              src="{{ stem | append: '.png' | relative_url }}"
+              class="img-fluid"
+              width="100%"
+              height="auto"
+              alt="{{ include.alt }}, panel {{ label }}"
+              title="Panel {{ label }}"
+              data-zoomable
+              loading="{{ include.loading | default: 'lazy' }}"
+            >
+          </picture>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if include.caption %}
+    <figcaption class="caption">{{ include.caption }}</figcaption>
+  {% endif %}
+</figure>

@@ -32,7 +32,7 @@ I'm a computational biologist in Boston, and I'm drawn to the places where a mea
 
 <div class="tile-grid">
   <div class="tile">
-    <a class="tile-img" href="/projects/mimosa/"><img src="/assets/img/projects/mimosa/pareto_thumb.png" alt="Pareto fronts trading growth against storage for Trichodesmium cells" loading="lazy"></a>
+    <a class="tile-img" href="/projects/mimosa/"><img class="plot-img" src="/assets/img/projects/mimosa/pareto_thumb.png" alt="Pareto fronts trading growth against storage for Trichodesmium cells" loading="lazy"></a>
     <div class="tile-body">
       <h4><a href="/projects/mimosa/">How a single cell decides</a></h4>
       <p>Cyanobacteria trading growth against storage as the day turns. I built MiMoSA to follow each cell instead of the average.</p>

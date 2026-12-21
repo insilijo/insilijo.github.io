@@ -39,7 +39,7 @@ Website is live here: www.insilijo.science. Registration costs one email (so I k
 
 ### Filtering
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/filters.png"
   caption="Feature and sample filtering panel. Filters are saved per user and applied across analyses; filtered datasets can be forked as separate versions to preserve provenance."
@@ -54,7 +54,7 @@ I've added filtering as an essential mechanism for the app. You can find that at
 
 Outliers can be detected either in single or multi-omic (concatenated) analysis. The user can flag them in the metadata, remove them from future analyses, or simply highlight them. Four methods are available: PCA + Mahalanobis Distance, Isolation Forest, Local Outlier Factor, and Robust MAD Z-score.
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/Outliers.png"
   caption="Outlier detection results. Flagged samples are highlighted across all active analyses; the user decides whether to remove, annotate, or retain them."
@@ -74,7 +74,7 @@ The central addition is a full multi-omics analysis module backed by seven integ
 
 The core utility of this integration is to be flexible. Because multi-omics is flexible. I think a brilliant study design can be measuring the fecal microbiome, plasma metabolomics, and fecal metabolomics. Typically, different matrices with the same 'omic wouldn't qualify as "multi-omics", but they're answering different parts of the question. So have at it.
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/multiomics.png"
   caption="Multi-omics integration hub. Datasets are selected and aligned by shared sample IDs; the integration method selector gates availability based on dataset composition and group label requirements."
@@ -97,7 +97,7 @@ We have PCA. We have PLS-DA. We love them both. No need to dispense with your he
 
 **SNF (Similarity Network Fusion)** constructs a similarity network for each omics layer separately, then iteratively fuses them into a single patient similarity network. SNF is particularly suited to subtype discovery: it finds patient groupings that are consistent across assays without requiring that the same features drive the separation in each one.
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/snf.png"
   caption="SNF fused similarity network. Each layer contributes a per-sample similarity matrix; iterative fusion produces a single network where patient clusters reflect consistent structure across assays."
@@ -114,7 +114,7 @@ We have PCA. We have PLS-DA. We love them both. No need to dispense with your he
 
 **DIABLO** is the supervised counterpart to MCIA — a sparse canonical correlation approach that finds the linear combinations of features across assays that best discriminate between groups. Where MCIA asks "what structure is shared?", DIABLO asks "which features, across which assays, best explain this outcome?"
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/diablo.png"
   caption="DIABLO output showing the sparse cross-assay feature weights that maximally discriminate between groups. Each axis represents a latent component; loadings identify the contributing features per assay."
@@ -129,7 +129,7 @@ The integration hub gates availability on dataset composition: MCIA and JIVE req
 
 ### Combined Network
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-04-07/network.png"
   caption="Combined multi-omics correlation network. Edges cross assay boundaries; node color indicates assay of origin. Edge significance is BH-corrected across all candidate pairs before threshold filtering."

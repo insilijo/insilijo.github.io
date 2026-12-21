@@ -17,18 +17,41 @@ import pandas as pd
 from scipy import stats
 
 # ---------------------------------------------------------------------------
-# style: validated categorical slots (dataviz reference palette, light mode)
+# style: validated categorical slots (dataviz reference palette), one set per
+# site theme. Figures are drawn on a transparent background in the site's own
+# inks, once for the light theme and once for the dark one, and every panel is
+# also saved on its own so the site can stack panels on a phone.
 # ---------------------------------------------------------------------------
-BLUE, ORANGE, AQUA, YELLOW, VIOLET = "#257de0", "#f47230", "#00b894", "#f2a600", "#6a4ce2"
-INK, INK2, GRID, LIGHT = "#191919", "#666666", "#e6e6e6", "#bdbdbd"
-plt.rcParams.update({
-    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "figure.facecolor": "white",
-    "font.size": 10, "axes.edgecolor": LIGHT, "axes.labelcolor": INK, "axes.titlecolor": INK,
-    "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left",
-    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
-    "grid.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2, "lines.linewidth": 2,
-    "legend.frameon": False, "legend.fontsize": 9,
-})
+THEMES = {
+    "light": dict(BLUE="#257de0", ORANGE="#f47230", AQUA="#00b894", YELLOW="#f2a600", VIOLET="#6a4ce2",
+                  INK="#1a1a1a", INK2="#5f5f5f", GRID="#e4e4e0", LIGHT="#bdbdbd", SURF="#fafaf8",
+                  CMAP="Blues"),
+    "dark": dict(BLUE="#338ced", ORANGE="#e76624", AQUA="#00a888", YELLOW="#d28e05", VIOLET="#9887ef",
+                 INK="#efefef", INK2="#a8a8a8", GRID="#333336", LIGHT="#5c5c60", SURF="#1c1c1d",
+                 CMAP="Blues_r"),
+}
+THEME = "light"
+
+
+def set_theme(name: str = "light"):
+    """Point the module's colours and matplotlib's rcParams at one site theme."""
+    global THEME
+    THEME = name
+    globals().update(THEMES[name])
+    t = THEMES[name]
+    plt.rcParams.update({
+        "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.transparent": True,
+        "figure.facecolor": "none", "axes.facecolor": "none",
+        "font.size": 11.5, "text.color": t["INK"], "axes.edgecolor": t["LIGHT"], "axes.labelcolor": t["INK"],
+        "axes.titlecolor": t["INK"], "axes.titlesize": 12.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "axes.labelsize": 11.5, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": t["GRID"],
+        "grid.linewidth": 0.6, "xtick.color": t["INK2"], "ytick.color": t["INK2"], "lines.linewidth": 2,
+        "legend.frameon": False, "legend.fontsize": 10, "legend.labelcolor": t["INK"],
+    })
+
+
+set_theme("light")
 
 # formula of each built-in target and its known product ions (formula of the ion)
 TARGET_CHEM = {
@@ -64,11 +87,50 @@ def m1_ratio(formula: str) -> float:
             + c.get("O", 0) * 0.000381) / 1.0
 
 
+PANEL_IN = 4.6   # width of one panel, inches; text stays readable when a panel fills a phone
+PANEL_H = 4.0
+
+
+def _main_axes(fig):
+    """Plot axes in left-to-right order, without colorbars."""
+    axs = [a for a in fig.axes if not hasattr(a, "_colorbar")]
+    return sorted(axs, key=lambda a: a.get_position().x0)
+
+
 def save(fig, out: Path, name: str):
+    """Save the whole figure and each panel alone, in the current theme.
+
+    name.png / name-dark.png is the full strip; name-a.png, name-b.png ... (and -dark)
+    are the single panels the site stacks at phone width. A colorbar travels with
+    the panel to its left.
+    """
+    from matplotlib.transforms import Bbox
     out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / f"{name}.png")
+    sfx = "" if THEME == "light" else "-dark"
+    main = _main_axes(fig)
+    fig.set_size_inches(PANEL_IN * len(main), PANEL_H)
+    fig.tight_layout(w_pad=2.5)
+    fig.savefig(out / f"{name}{sfx}.png")
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    cbars = [a for a in fig.axes if hasattr(a, "_colorbar")]
+    boxes = [a.get_tightbbox(r) for a in main]
+    owner = {}  # colorbar -> index of the panel to its left
+    for c in cbars:
+        cx = c.get_tightbbox(r).x0
+        owner[c] = max([i for i, bb in enumerate(boxes) if bb.x0 < cx] or [0])
+    for i, (a, bb) in enumerate(zip(main, boxes)):
+        mine = [c for c in cbars if owner[c] == i]
+        u = Bbox.union([bb] + [c.get_tightbbox(r) for c in mine])
+        u = Bbox.from_extents(u.x0 - 8, u.y0 - 8, u.x1 + 8, u.y1 + 8).transformed(fig.dpi_scale_trans.inverted())
+        others = [o for o in fig.axes if o is not a and o not in mine]
+        for o in others:  # keep a neighbour's overhanging title or labels out of this crop
+            o.set_visible(False)
+        fig.savefig(out / f"{name}-{'abcdef'[i]}{sfx}.png", bbox_inches=u)
+        for o in others:
+            o.set_visible(True)
     plt.close(fig)
-    return out / f"{name}.png"
+    return out / f"{name}{sfx}.png"
 
 
 def mad_sd(x):
@@ -334,12 +396,12 @@ def stage1_raw_peak(S: Study, out: Path):
     a.set(xlabel="retention time (s)", ylabel="ion intensity (log)", title="A  The peak and its noise floor")
     a.annotate(f"S/N ≈ {ps['snr']:,.0f}", (ps["apex_rt"], ps["apex"]), xytext=(12, -4),
                textcoords="offset points", color=INK)
-    a.legend(loc="upper left", fontsize=8)
+    a.legend(loc="upper left", fontsize=9.5)
     # mass error per scan
     pk = e[(e.rt > ps["apex_rt"] - 2 * ps["fwhm"]) & (e.rt < ps["apex_rt"] + 2 * ps["fwhm"])].dropna(subset=["mz_obs"])
     err = (pk.mz_obs - mz_th) / mz_th * 1e6
     a = ax[1]
-    sc = a.scatter(pk.rt, err, c=np.log10(pk.intensity.clip(lower=1)), cmap="Blues", s=28, edgecolor="white", lw=.5)
+    sc = a.scatter(pk.rt, err, c=np.log10(pk.intensity.clip(lower=1)), cmap=CMAP, s=28, edgecolor=SURF, lw=.5)
     a.axhline(0, color=INK2, lw=1)
     a.set(xlabel="retention time (s)", ylabel="mass error (ppm)", title="B  Mass error scan by scan")
     w = np.average(err, weights=pk.intensity) if len(pk) else np.nan
@@ -384,11 +446,11 @@ def stage2_integration(S: Study, out: Path):
         a.axvspan(r.lo, r.hi, ymin=0, ymax=0.03, color=c)
         a.annotate("", (r.lo, h * ps["apex"]), (r.hi, h * ps["apex"]),
                    arrowprops=dict(arrowstyle="<->", color=c, lw=1.5))
-        a.text(r.hi + 1, h * ps["apex"], f"{r.rule}: area {r.area:.3g}", va="center", color=INK, fontsize=9)
+        a.text(r.hi + 1, h * ps["apex"], f"{r.rule}: area {r.area:.3g}", va="center", color=INK, fontsize=10)
     a.set(xlim=(ps["apex_rt"] - 6 * ps["fwhm"], ps["apex_rt"] + 10 * ps["fwhm"]), xlabel="retention time (s)",
           ylabel="intensity above baseline", title="A  Same peak, four boundary rules")
     a = ax[1]
-    a.hist(mc / np.median(mc) * 100, bins=40, color=BLUE, alpha=.85, edgecolor="white")
+    a.hist(mc / np.median(mc) * 100, bins=40, color=BLUE, alpha=.85, edgecolor=SURF)
     spread = (rules.area.max() - rules.area.min()) / rules.area.median() * 100
     cv_noise = mc.std() / mc.mean() * 100
     a.set(xlabel="area, % of median", ylabel="noise draws", title="B  Area under re-drawn noise")
@@ -420,7 +482,7 @@ def stage3_qc_drift(S: Study, out: Path):
     a.set(xlabel="injection order", ylabel="log2 (QC / feature median)", title="A  The same pooled sample, re-injected")
     a.legend(loc="lower left")
     a = ax[1]
-    a.hist(rsd_q.dropna().clip(upper=100), bins=50, color=BLUE, alpha=.85, edgecolor="white")
+    a.hist(rsd_q.dropna().clip(upper=100), bins=50, color=BLUE, alpha=.85, edgecolor=SURF)
     for v in (20, 30):
         a.axvline(v, color=INK2, lw=1, ls="--")
     share20 = (rsd_q < 20).mean() * 100
@@ -503,7 +565,7 @@ def stage4_correction(S: Study, out: Path, n_boot: int = 50):
                    fmt="o", color=c, ms=4, lw=1, label=f"{lab}: corrected, 95% band over refits")
     a.set(xlabel="injection order", ylabel=f"log2 {S.target['name']} area",
           title="A  One feature: raw (faint) and corrected")
-    a.legend(loc="lower right", fontsize=8)
+    a.legend(loc="lower right", fontsize=9.5)
     a = ax[1]
     bins = np.linspace(0, 60, 31)
     for v, c, lab in ((rq_raw, LIGHT, f"raw (median {rq_raw.median():.1f}%)"),
@@ -511,7 +573,7 @@ def stage4_correction(S: Study, out: Path, n_boot: int = 50):
                       (rq_fit, BLUE, f"corrected, QC in the fit (median {rq_fit.median():.1f}%)")):
         a.hist(v.dropna().clip(upper=60), bins=bins, histtype="step", lw=2, color=c, label=lab)
     a.set(xlabel="QC RSD (%), values over 60 shown at 60", ylabel="features", title="B  QC spread, scored on held-out QCs")
-    a.legend(loc="upper right", fontsize=8)
+    a.legend(loc="upper right", fontsize=9.5)
     fig.tight_layout()
     corr_unc = float((B.quantile(.975) - B.quantile(.025)).median() / 2)
     return save(fig, out, "u4_correction"), dict(n_features=len(keep), median_rsd_raw=float(rq_raw.median()),
@@ -543,7 +605,7 @@ def stage5_missing(S: Study, out: Path, n_draw: int = 50):
         by_det[int(k)] = float(miss[sel].mean() * 100)
     a.set(xlabel="log10 median QC intensity", ylabel="% of study samples missing",
           title="A  Gaps follow abundance, and QC detection")
-    a.legend(loc="upper right", fontsize=8)
+    a.legend(loc="upper right", fontsize=9.5)
     a = ax[1]
     res = {}
     if len(S.groups) == 2:
@@ -626,7 +688,7 @@ def stage6_biology(S: Study, out: Path, n: int = 200, alpha: float = 0.05, nomin
     a.axvline(0, color=INK2, lw=.8)
     a.set(xlabel=f"log2 fold change, {S.groups[1]} vs {S.groups[0]}", ylabel="-log10 p (single run)",
           title=f"A  {len(base)} features, {int(sig_q.sum())} pass FDR {alpha:.0%}")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=8)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=9.5)
     named_panel(S, base, ax[1])
     fig.tight_layout()
     res = dict(n_features=len(base), n_fdr_single=int(sig_q.sum()), n_fdr_held=int((sig_q & (base.held_q >= .95)).sum()),
@@ -649,7 +711,13 @@ def named_panel(S: Study, base: pd.DataFrame, a, top: int = 10):
     a.scatter(t.log2fc, yy, c=cols, s=30, zorder=3)
     a.axvline(0, color=INK2, lw=.8)
     lab = [f"{n[:34]}  (p {p:.1g}, held {s:.0%})" for n, p, s in zip(t.name, t.p, t.survive)]
-    a.set_yticks(yy, lab, fontsize=8)
+    # labels sit above each row inside the axes, so the panel keeps its width when it
+    # stands alone on a phone instead of shrinking behind a column of long tick labels
+    a.set_yticks(yy, [""] * len(yy))
+    a.tick_params(axis="y", length=0)
+    for y_, l_ in zip(yy, lab):
+        a.text(0.01, y_ + 0.22, l_, transform=a.get_yaxis_transform(), fontsize=9.5, color=INK, va="bottom")
+    a.set_ylim(-0.6, len(yy) - 0.1)
     a.set(xlabel=f"log2 FC {S.groups[1]} / {S.groups[0]}, 95% over re-drawn runs",
           title="B  The named compounds a single run would lead with")
 
@@ -701,14 +769,14 @@ def feature1_signal(S: Study, out: Path):
     fig, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw=dict(width_ratios=[1.3, 1]))
     a = ax[0]
     c = c[(c.mz - mz0).abs() < 0.02]
-    sc = a.scatter(c.rt, (c.mz - mz0) / mz0 * 1e6, c=np.log10(c.intensity.clip(lower=1)), cmap="Blues", s=10,
+    sc = a.scatter(c.rt, (c.mz - mz0) / mz0 * 1e6, c=np.log10(c.intensity.clip(lower=1)), cmap=CMAP, s=10,
                    edgecolor="none")
     a.set(xlabel="retention time (s)", ylabel=f"ppm from m/z {mz0:.4f}", ylim=(-40, 40),
           title="A  Every centroid within ±0.02 of the target m/z")
     cb = fig.colorbar(sc, ax=a, pad=0.01)
     cb.set_label("log10 intensity", color=INK2)
     a.axhspan(-10, 10, color=ORANGE, alpha=.08, lw=0)
-    a.text(0.01, 0.62, "±10 ppm extraction window", transform=a.transAxes, color=INK2, fontsize=8)
+    a.text(0.01, 0.62, "±10 ppm extraction window", transform=a.transAxes, color=INK2, fontsize=9.5)
     a = ax[1]
     sp = S.spec
     sp = sp[(sp.mz > mz0 - 2) & (sp.mz < mz0 + 3)]
@@ -806,7 +874,7 @@ def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
                 err = (sp.mz[j] - m) / m * 1e6
                 matched.append(dict(ion=fformula, loss=label, mz_th=m, mz_obs=sp.mz[j], ppm=err, rel=rel[j]))
                 a.vlines(sp.mz[j], 0, rel[j], color=BLUE, lw=2)
-                a.text(sp.mz[j], rel[j] + 2, f"{fformula}{'+' if S.charge > 0 else '−'}", rotation=90, fontsize=7,
+                a.text(sp.mz[j], rel[j] + 2, f"{fformula}{'+' if S.charge > 0 else '−'}", rotation=90, fontsize=8.5,
                        ha="center", va="bottom", color=INK)
         a.set(xlabel="m/z", ylabel="relative intensity (%)", ylim=(0, 135),
               title=f"A  MS2 of the precursor: {len(matched)} of {len(frags)} expected product ions")
@@ -842,7 +910,7 @@ def feature4_annotation(S: Study, out: Path, ppm_tol: float = 10.0):
              ("Study's own list, this platform", ", ".join(dep[:3]) if dep else "not listed at this m/z"),
              ("MSI level", level), ("Confidence flag", flag)]
     for i, (k, v) in enumerate(lines):
-        a.text(0, 0.9 - i * 0.13, k, fontsize=9, color=INK2, transform=a.transAxes)
+        a.text(0, 0.9 - i * 0.13, k, fontsize=10, color=INK2, transform=a.transAxes)
         a.text(0, 0.9 - i * 0.13 - 0.055, v, fontsize=10, color=INK, transform=a.transAxes, weight="bold")
     a.set_title("C  The evidence, summed", loc="left")
     fig.tight_layout()

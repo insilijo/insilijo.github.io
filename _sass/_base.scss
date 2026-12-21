@@ -1885,7 +1885,6 @@ mjx-container[jax="CHTML"][display="true"] {
 .figure-row figure img {
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  background-color: #ffffff;
 }
 
 .projects .card-img-top {
@@ -1926,7 +1925,6 @@ mjx-container[jax="CHTML"][display="true"] {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
-  background-color: #ffffff;
 }
 .tile-grid .tile-img .cy-figure {
   margin: 0;
@@ -1956,4 +1954,167 @@ mjx-container[jax="CHTML"][display="true"] {
 .tile-grid .tile-more {
   margin-top: auto;
   font-size: 0.9rem;
+}
+
+
+// ---------------------------------------------------------------------------
+// Plots that sit on the page instead of in white boxes
+// ---------------------------------------------------------------------------
+
+// Multi-panel figures drawn per panel (light + dark images, see plot_panels.liquid).
+// Side by side on wide screens, one panel per row on phones.
+.plot-figure {
+  margin: 1.75rem 0 1.25rem;
+}
+.plot-panels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 1.25rem;
+}
+.plot-panel {
+  flex-basis: 0;
+  min-width: 0;
+}
+.plot-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 767.98px) {
+  .plot-panel {
+    flex: 1 1 100% !important;
+  }
+  .plot-panel + .plot-panel {
+    border-top: 1px dashed var(--global-divider-color);
+    padding-top: 0.75rem;
+  }
+}
+
+// Raster charts with a white background that can't be redrawn (supplement figures,
+// exported Plotly charts). Light theme: multiply drops the white into the page.
+// Dark theme: invert lightness, keep hue, and screen drops the black into the page.
+img.plot-img {
+  box-shadow: none !important;
+  border-radius: 0.25rem;
+  mix-blend-mode: multiply;
+  background: transparent;
+}
+html[data-theme="dark"] img.plot-img {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
+  mix-blend-mode: screen;
+}
+
+// Screenshots and maps: colour scales would flip if inverted, so they keep their
+// colours, lose the heavy shadow, and are dimmed in the dark theme.
+img.screen-img {
+  box-shadow: none !important;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.5rem;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] img.screen-img {
+  mix-blend-mode: normal;
+  filter: brightness(0.82) contrast(1.05);
+}
+
+// Wide figures with many small panels: scroll sideways on a phone instead of shrinking.
+@media (max-width: 767.98px) {
+  figure.plot-scroll picture {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  figure.plot-scroll picture img {
+    min-width: 680px;
+    max-width: none;
+  }
+  figure.plot-scroll figcaption::before {
+    content: "Swipe sideways to see the whole figure.";
+    display: block;
+    font-size: 0.75rem;
+    color: var(--global-theme-color);
+    margin-bottom: 0.25rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// More weight on long project pages
+// ---------------------------------------------------------------------------
+.post article h2 {
+  position: relative;
+  margin-top: 2.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--global-divider-color);
+  font-weight: 700;
+}
+.post article h2::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 3.5rem;
+  height: 3px;
+  background: var(--global-theme-color);
+}
+.post article h3 {
+  margin-top: 2rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--global-theme-color);
+}
+.lead-in {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--global-theme-color);
+  margin-bottom: 0.15rem;
+}
+
+// A row of headline numbers at the top of a page
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+.stat-strip .stat {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--global-divider-color);
+  border-top: 3px solid var(--global-theme-color);
+  border-radius: 0.4rem;
+  background: var(--global-card-bg-color);
+}
+.stat-strip .stat-num {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--global-text-color);
+}
+.stat-strip .stat-label {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--global-text-color-light);
+}
+@media (max-width: 575.98px) {
+  .stat-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat-strip .stat-num {
+    font-size: 1.35rem;
+  }
+}
+
+// Front page: the photo no longer fills a phone screen
+@media (max-width: 575.98px) {
+  .profile.float-right,
+  .profile.float-left {
+    float: none !important;
+    width: 70%;
+    max-width: 280px;
+    margin: 0 auto 1rem;
+  }
 }

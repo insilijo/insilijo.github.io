@@ -48,7 +48,7 @@ So how can we be so wealthy and so poor at the same time? Because hunger is not 
 
 ## What Do We Know?
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-02-02/food-insecurity-neighborhood.png"
   caption="SNAP Access by Neighborhood. City of Boston Food Access: Food Access and Insecurity."
@@ -70,7 +70,7 @@ Therefore, the problem isn't quantity, it's logistics. Logistics determines who 
 
 Our typical response to hunger isn't to meet it where it is, it's to meet it where it *visibly* is. Boston homelessness is at 2.4% and mostly concentrated in a multi-block radius around a few sites downtown near MGH at "Mass and Cass" or "Methadone Mile", North Roxbury/the South End, and in Jamaica Plain near Southeast Franklin Park at the Shattuck Shelter Pine Street Inn.
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-02-02/boston-cost-per-room.png"
   caption="Boston cost per room based on 2020 census data. Work my own."
@@ -85,7 +85,7 @@ However, we're seeing a negligence of a vast amount of people who would meet tha
 
 ## What Exactly Are We Doing Here?
 
-{% include figure.liquid
+{% include figure.liquid class="img-fluid screen-img"
   loading="eager"
   path="assets/img/blogs/2026-02-02/food-pantries-neighborhood.png"
   caption="Food Pantries by Neighborhood. City of Boston Food Access: Food Access and Insecurity."
