@@ -1,0 +1,44 @@
+{% comment %}
+  A self-contained run dashboard (its own HTML, CSS and JS beside a JSON
+  record) shown inline in a page. The frame grows to the dashboard's height,
+  so the page scrolls once, and it follows the site's light and dark toggle.
+  Usage: {% include run_dashboard.liquid src="assets/html/mimosa-run/index.html" title="..." %}
+{% endcomment %}
+<div class="run-dashboard">
+  <iframe
+    class="run-dashboard-frame"
+    src="{{ include.src | relative_url }}"
+    title="{{ include.title | escape }}"
+    loading="lazy"
+    scrolling="no"
+  ></iframe>
+  <p class="run-dashboard-open"><a href="{{ include.src | relative_url }}" target="_blank" rel="noopener">Open it on its own page →</a></p>
+</div>
+<script>
+  (function () {
+    var frames = document.querySelectorAll(".run-dashboard-frame");
+    function theme() {
+      var t = document.documentElement.getAttribute("data-theme");
+      return t === "dark" ? "dark" : "light";
+    }
+    frames.forEach(function (f) {
+      function sync() {
+        var d = f.contentDocument;
+        if (!d || !d.documentElement) return;
+        d.documentElement.setAttribute("data-theme", theme());
+        d.documentElement.classList.add("framed");
+        f.style.height = d.documentElement.scrollHeight + "px";
+      }
+      f.addEventListener("load", function () {
+        sync();
+        var d = f.contentDocument;
+        if (d && window.ResizeObserver) new ResizeObserver(sync).observe(d.body);
+      });
+      new MutationObserver(function () {
+        sync();
+        // the grid is a canvas, so redraw it in the new colours
+        if (f.contentWindow) f.contentWindow.dispatchEvent(new Event("resize"));
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    });
+  })();
+</script>
