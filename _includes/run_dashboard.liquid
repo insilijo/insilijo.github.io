@@ -26,6 +26,7 @@
         var d = f.contentDocument;
         if (!d || !d.documentElement) return;
         d.documentElement.setAttribute("data-theme", theme());
+        d.documentElement.classList.add("framed");
         f.style.height = d.documentElement.scrollHeight + "px";
       }
       f.addEventListener("load", function () {
