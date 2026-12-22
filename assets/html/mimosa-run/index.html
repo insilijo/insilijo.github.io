@@ -87,8 +87,6 @@ html,body{margin:0;background:var(--surface-1,#fff)}
 <div class="controls"><label>Charts <select id="chartset"></select></label><label>Show <select id="chartone"></select></label></div>
 <div class="charts" id="charts"></div>
 <details><summary>Every series at the current frame, as a table</summary><div class="scroll"><table id="seriestab"></table></div></details>
-<h2>Sense checks</h2>
-<div id="checks"></div>
 <div id="tip"></div>
 </div>
 
@@ -326,13 +324,7 @@ function drawSummary(){const box=$('summary');if(!box)return;const c=F[cur].cell
 
 
 
-// sense checks
-(function(){const box=$('checks');if(!box)return;const rep=R.checks;
-  if(!rep||!rep.checks){box.innerHTML='<p class="sub">This record carries no checks.</p>';return;}
-  const n={};rep.checks.forEach(c=>n[c.status]=(n[c.status]||0)+1);
-  let h=`<p class="sub">${['pass','fail','warn','skipped'].filter(k=>n[k]).map(k=>`<span class="st-${k}">${n[k]} ${k}</span>`).join(' · ')}</p><div class="scroll"><table><tr><th>status</th><th>scope</th><th>check</th><th style="text-align:left">result</th></tr>`;
-  rep.checks.forEach(c=>{h+=`<tr><td class="st-${c.status}">${c.status}</td><td>${c.scope}</td><td>${c.name}</td><td class="wrap">${c.summary}${c.details.length?`<details><summary>${c.details.length} item${c.details.length===1?'':'s'}</summary>${c.details.map(d=>`<div>${d.replace(/</g,'&lt;')}</div>`).join('')}</details>`:''}${c.cites?`<div class="sub">${c.cites}</div>`:''}</td></tr>`;});
-  box.innerHTML=h+'</table></div>';})();
+
 
 setView();buildCharts(null);setFrame(0);
 }
