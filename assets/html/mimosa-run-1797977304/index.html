@@ -72,7 +72,8 @@ html,body{margin:0;background:var(--surface-1,#fff)}
 .viz-root h2{font-size:1.25rem;font-weight:700;letter-spacing:-0.01em;margin:34px 0 10px;padding-top:12px;position:relative}
 .viz-root h2::before{content:"";position:absolute;top:0;left:0;width:44px;height:3px;border-radius:2px;background:var(--warm)}
 .viz-root .sub{font-size:13.5px}
-.viz-root .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:14px 0 6px}
+.viz-root .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}
+@media (max-width:560px){.viz-root .tiles{grid-template-columns:repeat(2,1fr)}}
 .viz-root .tile{background:var(--surface-2);border:1px solid var(--grid);border-top:3px solid var(--accent);
  border-radius:6px;padding:10px 12px;min-width:0}
 .viz-root .tile:nth-child(even){border-top-color:var(--warm)}
