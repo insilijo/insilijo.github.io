@@ -28,9 +28,9 @@ Every time step, each cell leaks what it cannot hold, updates its state, re-solv
 
 Applied to the oxygen problem, the simulations point to high Mehler-reaction flux keeping cells microaerobic along the filament, so nitrogenase can work beside photosynthesis, with nitrogenase inhibition best described as competitive with oxygen.
 
-**A run you can play back.**{:.lead-in} One 24-hour run of my current rebuild of the model: ten filaments of _Trichodesmium_, 12 hours of light and then 12 of dark. Play it, colour the cells by any store or flux, and tap a cell to see the Pareto front it chose from at that moment.
+**MiMoSA, recapitulated.**{:.lead-in} I rebuilt MiMoSA from the published model and its code. This is one 24-hour run of the rebuild: ten filaments of _Trichodesmium_, 12 hours of light and then 12 of dark. Play it, colour the cells by any store or flux, and tap a cell to see the Pareto front it chose from at that moment.
 
-{% include run_dashboard.liquid src="assets/html/mimosa-run/index.html" title="Playback dashboard of one 24-hour Trichodesmium run: the grid of cells, Pareto fronts, fluxes and stores, and charts over the run" %}
+{% include run_dashboard.liquid src="assets/html/mimosa-run/index.html" title="MiMoSA recapitulated, one 24-hour Trichodesmium run: the grid of cells, Pareto fronts, fluxes and stores, and charts over the run" %}
 
 **Papers**{:.lead-in}
 
