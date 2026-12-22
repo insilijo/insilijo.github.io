@@ -95,6 +95,21 @@ html.framed,html.framed body{background:transparent}
 html.framed{color-scheme:light}html.framed[data-theme="dark"]{color-scheme:dark}
 html.framed .viz-root{background:transparent;max-width:none;padding:0 0 8px}
 html.framed .viz-root h1{display:none}
+
+/* fluxes-now lookup */
+.viz-root .nowcards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.viz-root .nowcard{background:var(--surface-2);border:1px solid var(--grid);border-top:3px solid var(--c,var(--accent));border-radius:8px;padding:14px 16px}
+.viz-root .nowtype{font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.viz-root .nowtype span{font-weight:400;font-size:.85em;opacity:.7}
+.viz-root .nowval{font-size:1.9rem;font-weight:800;margin-top:6px;line-height:1.1}
+.viz-root .nowval small{font-size:.8rem;font-weight:400;opacity:.7}
+.viz-root .nowsub{font-size:.82rem;opacity:.7}
+.viz-root .nowbar{position:relative;height:10px;margin:14px 0 4px;background:var(--grid);border-radius:5px}
+.viz-root .nowbar i{position:absolute;top:0;bottom:0;background:var(--c);opacity:.45;border-radius:5px;min-width:3px}
+.viz-root .nowbar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid var(--surface-2)}
+.viz-root .nowrange{display:flex;justify-content:space-between;font-size:.8rem;opacity:.75;font-variant-numeric:tabular-nums}
+.viz-root .nowkeyline{grid-column:1/-1;margin:0}
+@media (max-width:560px){.viz-root .nowcards{grid-template-columns:1fr}}
 </style></head>
 <body data-record="run.json"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
@@ -118,7 +133,8 @@ html.framed .viz-root h1{display:none}
 <div class="controls"><label>Cell type <select id="sumtype"></select></label><label>Front <select id="sumfront"></select></label></div>
 <div class="front" id="summary"></div>
 <h2>Fluxes and stores now</h2>
-<div class="scroll"><table id="nowtab"></table></div>
+<div class="controls"><label>Look up <select id="nowkey"></select></label></div>
+<div class="nowcards" id="nowtab"></div>
 <h2>Over the run</h2>
 <p class="sub">Shaded bands are dark periods. Tap a chart to jump the grid to that time.</p>
 <div class="controls"><label>Charts <select id="chartset"></select></label><label>Show <select id="chartone"></select></label></div>
@@ -269,14 +285,27 @@ zoomSel.addEventListener('change',()=>{setView();drawGrid();});
 addEventListener('resize',()=>{drawGrid();drawCursor();});
 
 // ---------- fluxes now ----------
-function drawNowTable(){const c=F[cur].cells;if(!c){$('nowtab').innerHTML='';return;}
-  const cols=Object.keys(c).filter(k=>k.startsWith('flux:')||k.startsWith('store:')||k==='growth_rate'||k==='alpha');
-  let h='<tr><th>per cell, this frame</th>'+R.cell_types.map(t=>`<th>${t} mean</th><th>${t} range</th>`).join('')+'</tr>';
-  cols.forEach(k=>{h+=`<tr><td>${k.replace('flux:','').replace('store:','store ')}${k.startsWith('flux:')?' <small>mmol/gDW/h</small>':k.startsWith('store:')?' <small>mmol/gDW</small>':k==='growth_rate'?' <small>1/h</small>':''}</td>`;
-    R.cell_types.forEach((t,ti)=>{const v=c[k].filter((x,i)=>c.type[i]===ti&&x!==null);
-      if(!v.length){h+='<td>–</td><td>–</td>';return;}const m=v.reduce((a,b)=>a+b,0)/v.length;
-      h+=`<td>${fmt(m)}</td><td>${fmt(Math.min(...v))} to ${fmt(Math.max(...v))}</td>`;});h+='</tr>';});
-  $('nowtab').innerHTML=h;}
+const NOWNAMES={alpha:'Growth weight (alpha)',growth_rate:'Growth rate','flux:EX_biomass':'Biomass made','flux:EX_glycogen':'Glycogen flux','flux:EX_cph':'Cyanophycin flux','flux:EX_co2':'CO2 exchange','flux:EX_o2':'O2 exchange','flux:EX_n2':'N2 exchange','flux:EX_nh3':'NH3 exchange','store:glycogen':'Glycogen store','store:cph':'Cyanophycin store'};
+function nowName(k){return NOWNAMES[k]||k.replace('flux:','').replace('store:','store ');}
+function nowUnit(k){return k.startsWith('flux:')?'mmol/gDW/h':k.startsWith('store:')?'mmol/gDW':k==='growth_rate'?'1/h':'';}
+function nowKeys(c){return Object.keys(c).filter(k=>k.startsWith('flux:')||k.startsWith('store:')||k==='growth_rate'||k==='alpha');}
+function drawNowTable(){const c=F[cur].cells,box=$('nowtab'),sel=$('nowkey');if(!c){box.innerHTML='';return;}
+  const keys=nowKeys(c);
+  if(sel.options.length!==keys.length){const keep=sel.value;sel.innerHTML=keys.map(k=>`<option value="${k}">${nowName(k)}</option>`).join('');
+    sel.value=keys.includes(keep)?keep:(keys.includes('growth_rate')?'growth_rate':keys[0]);}
+  const k=sel.value,u=nowUnit(k);
+  const per=R.cell_types.map((t,ti)=>{const v=c[k].filter((x,i)=>c.type[i]===ti&&x!==null);
+    return v.length?{t,ti,n:v.length,m:v.reduce((a,b)=>a+b,0)/v.length,lo:Math.min(...v),hi:Math.max(...v)}:{t,ti,n:0};});
+  const all=per.filter(p=>p.n);const lo=Math.min(...all.map(p=>p.lo)),hi=Math.max(...all.map(p=>p.hi)),span=(hi-lo)||1;
+  const pos=x=>(100*(x-lo)/span).toFixed(1)+'%';
+  box.innerHTML=per.map(p=>{if(!p.n)return `<div class="nowcard"><div class="nowtype">${p.t}</div><div class="nowval">–</div><div class="nowsub">no cells of this type now</div></div>`;
+    const col=CAT()[p.ti%CAT().length];
+    return `<div class="nowcard" style="--c:${col}"><div class="nowtype">${p.t} <span>${p.n} cells</span></div>
+<div class="nowval">${fmt(p.m)} <small>${u}</small></div><div class="nowsub">mean per cell</div>
+<div class="nowbar"><i style="left:${pos(p.lo)};width:calc(${pos(p.hi)} - ${pos(p.lo)})"></i><b style="left:${pos(p.m)}"></b></div>
+<div class="nowrange"><span>${fmt(p.lo)}</span><span>${fmt(p.hi)}</span></div></div>`;}).join('')+
+  `<p class="sub nowkeyline">${k.replace('flux:','').replace('store:','store ')}${u?', '+u:''}. The bar spans the lowest to highest cell of each type on one shared scale; the dot is the mean.</p>`;}
+$('nowkey').addEventListener('change',drawNowTable);
 
 // ---------- charts ----------
 const SM=R.series_meta, groups={};
