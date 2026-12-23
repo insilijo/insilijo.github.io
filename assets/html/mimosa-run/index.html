@@ -110,8 +110,30 @@ html.framed .viz-root h1{display:none}
 .viz-root .nowrange{display:flex;justify-content:space-between;font-size:.8rem;opacity:.75;font-variant-numeric:tabular-nums}
 .viz-root .nowkeyline{grid-column:1/-1;margin:0}
 @media (max-width:560px){.viz-root .nowcards{grid-template-columns:1fr}}
+
+/* ticker, cell card, filament links */
+.viz-root .ticker{background:var(--surface-2);border:1px solid var(--grid);border-top:3px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px}
+.viz-root .tl{display:grid;grid-template-columns:minmax(0,23em) 1fr;gap:14px;padding:3px 6px;border-radius:4px;transition:background .08s}
+.viz-root .tl code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;color:var(--text-primary)}
+.viz-root .tl span{color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.viz-root .tl.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.viz-root .tl.on span{color:var(--text-primary)}
+@media (max-width:560px){.viz-root .tl{grid-template-columns:1fr;gap:0}.viz-root .tl span{padding-left:1.2em}}
+.viz-root .cellcard{background:var(--surface-2);border:1px solid var(--grid);border-top:3px solid var(--c);border-radius:8px;padding:12px 14px}
+.viz-root .cellhead{display:flex;gap:8px;align-items:baseline}.viz-root .cellhead b{font-size:1.1rem}
+.viz-root .badge{background:var(--c);color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:700}
+.viz-root .pattern{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 10px}.viz-root .pc{width:12px;height:12px;border-radius:2px}
+.viz-root .cellcard .front{border:0;padding:0;margin:8px 0;background:none}
+.viz-root .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin:10px 0;font-size:13px}
+.viz-root .kv span{display:block;color:var(--text-secondary);font-size:12px}.viz-root .kv small{color:var(--text-secondary)}
+.viz-root .fluxhead{display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin:6px 0 4px}.viz-root .fluxhead b{color:var(--text-primary);font-size:12px}
+.viz-root .fx{display:grid;grid-template-columns:7.5em 1fr 5em;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}
+.viz-root .fxbar{position:relative;height:10px;background:var(--grid);border-radius:5px}
+.viz-root .fxbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-secondary)}
+.viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
+.viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
-<body data-record="run.json"><div class="viz-root">
+<body data-record="run.json?v=20261223b"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>MiMoSA, recapitulated: one Trichodesmium run</h1>
 <p class="sub">The published MiMoSA model, rebuilt and run for 24 hours: 12 h light then 12 h dark at 100 uE/m2/s, 0.1 h steps, a frame every 0.5 h.</p>
@@ -123,12 +145,15 @@ html.framed .viz-root h1{display:none}
 <div class="now" id="now"></div>
 <div class="controls"><label>Field <select id="field"></select></label>
 <label>Cells <select id="colour"></select></label>
-<label>View <select id="zoom"><option value="cells">zoom to cells</option><option value="all">whole grid</option></select></label></div>
+<label>View <select id="zoom"><option value="cells">zoom to cells</option><option value="all">whole grid</option><option value="follow">follow the picked cell</option></select></label></div>
 <canvas id="grid" aria-label="grid with cells and the selected field"></canvas>
 <div class="legend" id="clegend"></div><div class="legend" id="flegend"></div>
 <p class="sub">Depth runs down from the surface at the top. Each square is a cell at its recorded position. Tap a cell for its values and its front at this frame.</p>
 </div>
 <div class="side"><div id="cell"><p class="sub">No cell picked. Tap a cell on the grid or a dot on a front.</p></div></div></div>
+<h2>What the model is doing</h2>
+<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame covers five steps of 0.1 h. Press Play to step through it.</p>
+<div class="ticker" id="ticker"></div>
 <h2>Pareto fronts now</h2>
 <div class="controls"><label>Cell type <select id="sumtype"></select></label><label>Front <select id="sumfront"></select></label></div>
 <div class="front" id="summary"></div>
@@ -175,7 +200,11 @@ F.forEach(fr=>{if(!fr.cells)return;fr.cells.x_um.forEach((x,i)=>{const y=fr.cell
   bbox=[Math.min(bbox[0],x),Math.min(bbox[1],y),Math.max(bbox[2],x),Math.max(bbox[3],y)];});});
 const cv=$('grid'), ctx=cv.getContext('2d');
 let view=[0,0,W,H], drawn=[];
-function setView(){if(zoomSel.value==='cells'&&isFinite(bbox[0])){const pad=Math.max(R.grid.dx_um*0.6,30);
+function setView(){if(zoomSel.value==='follow'&&sel!==null&&F[cur].cells){const c=F[cur].cells,i=c.id.indexOf(sel);
+  if(i>=0){const fil=c.filament[i];let xs=[],ys=[];c.id.forEach((_,j)=>{if(c.filament[j]===fil){xs.push(c.x_um[j]);ys.push(c.y_um[j]);}});
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.max(x1-x0,y1-y0)+260;
+    view=[(x0+x1)/2-s/2,(y0+y1)/2-s/2,s,s];return;}}
+  if(zoomSel.value!=='all'&&isFinite(bbox[0])){const pad=Math.max(R.grid.dx_um*0.6,30);
   let x0=bbox[0]-pad,y0=bbox[1]-pad,x1=bbox[2]+pad,y1=bbox[3]+pad;const s=Math.max(x1-x0,y1-y0);
   const cx=(x0+x1)/2,cy=(y0+y1)/2;view=[cx-s/2,cy-s/2,s,s];}else view=[0,0,W,H];}
 function grey(t){return dark()?`hsl(192 28% ${(15+22*t).toFixed(1)}%)`:`hsl(190 32% ${(98-30*t).toFixed(1)}%)`;}
@@ -203,6 +232,11 @@ function drawGrid(){
   const c=fr.cells, col=colourSel.value, n=c.x_um.length, L=10, sz=Math.max(3,Math.min(14,L*k));
   if(col!=='type'&&!cr[col])cr[col]=crange(col);
   const tc=TC();
+  if(c.filament&&c.position){const byF={};for(let i=0;i<n;i++)(byF[c.filament[i]]=byF[c.filament[i]]||[]).push(i);
+    ctx.strokeStyle=dark()?'rgba(232,232,232,.55)':'rgba(26,26,26,.45)';ctx.lineWidth=Math.max(1,sz*0.3);
+    Object.values(byF).forEach(ix=>{ix.sort((a,b)=>c.position[a]-c.position[b]);
+      for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])>3*L)continue;
+        ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}});}
   for(let i=0;i<n;i++){const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
     if(col==='type')fill=tc[c.type[i]]||'#888';
     else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
@@ -246,20 +280,30 @@ function frontSVG(fr,pts,opts){opts=opts||{};
   return d.firstChild;}
 function pointOf(c,i){const o=objOf(c.type[i]);const fx=c['flux:'+o[0]],fy=c['flux:'+o[1]];
   return {x:fx?fx[i]:null,y:fy?fy[i]:null,id:c.id[i],t:c.type[i],i};}
-function pick(i){sel=F[cur].cells.id[i];cellInfo(i);drawGrid();drawSummary();}
-function cellInfo(i){const c=F[cur].cells, rows=Object.keys(c).filter(k=>k!=='front').map(k=>`<tr><td>${k}</td><td>${
-   k==='type'?R.cell_types[c[k][i]]:(typeof c[k][i]==='string'?c[k][i]:fmt(c[k][i]))}</td></tr>`).join('');
-  const box=$('cell');
-  box.innerHTML=`<table><tr><th>cell ${c.id[i]} at ${fmt(F[cur].t_h)} h</th><th></th></tr>${rows}</table>`;
+function pick(i){sel=F[cur].cells.id[i];cellInfo(i);if(zoomSel.value==='follow')setView();drawGrid();drawSummary();}
+const FLUXNAME={EX_biomass:'biomass made',EX_glycogen:'glycogen',EX_cph:'cyanophycin',EX_co2:'CO2',EX_o2:'O2',EX_n2:'N2',EX_nh3:'NH3'};
+function cellInfo(i){const c=F[cur].cells, box=$('cell'), ti=c.type[i], col=TC()[ti]||'#888';
+  const fil=c.filament?c.filament[i]:null, mates=fil===null?[]:c.id.map((_,j)=>j).filter(j=>c.filament[j]===fil).sort((a,b)=>c.position[a]-c.position[b]);
+  const k=mates.indexOf(i), n=mates.length, where=n<=1?'on its own':(k===0||k===n-1?'at an end, so it can divide':'inside the filament, so it cannot divide');
+  const pattern=mates.map(j=>`<span class="pc" style="background:${TC()[c.type[j]]};${j===i?'outline:2px solid var(--text-primary);outline-offset:1px':''}"></span>`).join('');
+  let h=`<div class="cellcard" style="--c:${col}"><div class="cellhead"><b>Cell ${c.id[i]}</b><span class="badge">${R.cell_types[ti]}</span><span class="sub">${fmt(F[cur].t_h)} h</span></div>
+<p class="sub">Cell ${k+1} of ${n} in its filament, ${where}.</p><div class="pattern">${pattern}</div>`;
+  const kv=[['growth rate',c.growth_rate,'1/h'],['growth weight (alpha)',c.alpha,''],['Pareto efficiency',c.efficiency,''],['glycogen store',c['store:glycogen'],'mmol/gDW'],['cyanophycin store',c['store:cph'],'mmol/gDW'],['size',c.biomass_pg,'pg']]
+    .filter(r=>r[1]).map(r=>`<div><span>${r[0]}</span><b>${fmt(r[1][i])}</b> <small>${r[2]}</small></div>`).join('');
+  h+=`<div class="kv">${kv}</div>`;
+  const fx=Object.keys(c).filter(q=>q.startsWith('flux:')), vals=fx.map(q=>c[q][i]||0), m=Math.max(1e-12,...vals.map(Math.abs));
+  h+=`<div class="fluxes"><div class="fluxhead"><span>taken up</span><b>Fluxes, mmol/gDW/h</b><span>made or released</span></div>`+fx.map((q,j)=>{const v=vals[j],w=(50*Math.abs(v)/m).toFixed(1),nm=q.slice(5);
+    return `<div class="fx"><span class="fxn">${FLUXNAME[nm]||nm}</span><span class="fxbar"><i style="${v<0?`right:50%;width:${w}%`:`left:50%;width:${w}%`};background:${v<0?'var(--accent)':'var(--warm)'}"></i></span><span class="fxv">${fmt(v)}</span></div>`;}).join('')+`</div></div>`;
+  box.innerHTML=h;
   const fi=c.front?c.front[i]:null;
   const fd=document.createElement('div');fd.className='front';
-  if(fi===null||fi===undefined||!FR[fi]){fd.innerHTML='<p class="sub">No front: this cell did not solve this step (new, starving or dead).</p>';box.prepend(fd);return;}
+  if(fi===null||fi===undefined||!FR[fi]){fd.innerHTML='<p class="sub">No front: this cell did not solve this step (new, starving or dead).</p>';box.querySelector('.cellcard').insertBefore(fd,box.querySelector('.kv'));return;}
   const f=FR[fi], p=pointOf(c,i);
-  fd.innerHTML=`<b style="font-size:13px">Front this cell chose on (${f.regime})</b><p class="sub" style="margin:2px 0">${f.feasible?'Dot: where the cell sits. Dashed: the best of each objective alone.':'This front is infeasible.'}</p>`;
+  fd.innerHTML=`<b style="font-size:13px">The Pareto front it chose from</b><p class="sub" style="margin:2px 0">${f.feasible?'The dot is where the cell sits. Dashed lines: the best of each objective alone.':'This front is infeasible.'}</p>`;
   fd.appendChild(frontSVG([f],[p],{single:true}));
-  const cond=Object.entries(f.conditions||{}).map(([k,v])=>`<tr><td>${k}</td><td>${typeof v==='number'?fmt(v):v}</td></tr>`).join('');
+  const cond=Object.entries(f.conditions||{}).map(([q,v])=>`<tr><td>${q}</td><td>${typeof v==='number'?fmt(v):v}</td></tr>`).join('');
   fd.insertAdjacentHTML('beforeend',`<details><summary>What this front was built for</summary><table>${cond}<tr><td>front number</td><td>${fi}</td></tr></table></details>`);
-  box.prepend(fd);}
+  box.querySelector('.cellcard').insertBefore(fd,box.querySelector('.kv'));}
 function refreshSel(){if(sel===null)return;const c=F[cur].cells;if(!c)return;const i=c.id.indexOf(sel);
   if(i<0){$('cell').innerHTML=`<p class="sub">Cell ${sel} is not in this frame (not born yet, or gone).</p>`;return;}cellInfo(i);}
 cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
@@ -273,13 +317,30 @@ cv.addEventListener('mouseleave',hideTip);
 
 // ---------- frame control ----------
 const slider=$('t');slider.max=F.length-1;
-function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;const fr=F[cur];
+function frontsIn(c,ti){const u=new Set();c.type.forEach((t,j)=>{if(t===ti&&c.front&&c.front[j]!==null)u.add(c.front[j]);});return u.size;}
+let hl=-1;
+function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||{}, sp=pv.snapshot||{}, S=fr.series||{}, c=fr.cells;
+  const d=(k)=>cur?Math.round((sn[k]||0)-(sp[k]||0)):0, nf=sn.filaments, df=cur?(sn.filaments-sp.filaments):0;
+  const nT=t=>c?c.type.filter(v=>v===t).length:0, t1=fr.t_h, t0=cur?pv.t_h:0;
+  const L=[
+    [`for each step of 0.1 h`,`this frame: ${fmt(t0)} to ${fmt(t1)} h`],
+    [`  light ← surface light`,fr.light>0?`${fmt(fr.light)} uE/m2/s`:'dark'],
+    [`  filament.trade()`,`share glycogen and cyanophycin along ${nf} filaments`],
+    [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
+    [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
+    [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
+    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this frame`],
+    [`  filament.act()`,df>0?`break to expose diazocytes: ${df} new filaments`:'no break this frame'],
+    [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
+    [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
+  $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
+function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;const fr=F[cur];if(zoomSel.value==='follow')setView();drawTicker();
   $('now').textContent=`${fmt(fr.t_h)} h · step ${fr.step} · ${fr.light>0?'light '+fmt(fr.light)+' uE/m2/s':'dark'} · ${fr.cells?fr.cells.id.length:'?'} cells`;
   drawGrid();drawNowTable();drawCursor();refreshSel();drawSummary();}
 slider.addEventListener('input',()=>setFrame(+slider.value));
-$('play').addEventListener('click',()=>{if(playing){clearInterval(playing);playing=null;$('play').textContent='Play';return;}
+$('play').addEventListener('click',()=>{if(playing){clearInterval(playing);playing=null;hl=-1;drawTicker();$('play').textContent='Play';return;}
   if(cur>=F.length-1)setFrame(0);$('play').textContent='Pause';
-  playing=setInterval(()=>{if(cur>=F.length-1){clearInterval(playing);playing=null;$('play').textContent='Play';return;}setFrame(cur+1);},250);});
+  hl=0;playing=setInterval(()=>{hl++;if(hl>=10){if(cur>=F.length-1){clearInterval(playing);playing=null;hl=-1;$('play').textContent='Play';drawTicker();return;}hl=1;setFrame(cur+1);}else drawTicker();},55);});
 [fieldSel,colourSel].forEach(s=>s.addEventListener('change',drawGrid));
 zoomSel.addEventListener('change',()=>{setView();drawGrid();});
 addEventListener('resize',()=>{drawGrid();drawCursor();});

@@ -7,7 +7,7 @@
 <div class="run-dashboard">
   <iframe
     class="run-dashboard-frame"
-    src="{{ include.src | relative_url }}"
+    src="{{ include.src | relative_url }}?v={{ site.time | date: '%s' }}"
     title="{{ include.title | escape }}"
     loading="lazy"
     scrolling="no"
