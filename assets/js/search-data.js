@@ -516,7 +516,12 @@ ninja.data = [{
           section: "News",},{id: "news-forge-now-runs-multiomics-integration-across-assays-what-changed",
           title: 'Forge now runs multiomics integration across assays. What changed.',
           description: "",
-          section: "News",},{id: "projects-forge",
+          section: "News",},{id: "projects-a-filament-run-you-can-explore",
+          title: 'A filament run you can explore',
+          description: "Four simulated days of Trichodesmium filaments, cell by cell. Each cell decides how to split its metabolism between growing and storing, from what it can see around it.",
+          section: "Projects",handler: () => {
+              window.location.href = "/insilijo/insilijo.github.io/preview-mimosa-run/projects/filament-run/";
+            },},{id: "projects-forge",
           title: 'Forge',
           description: "An analysis platform for metabolomics and multiomics data, from public or uploaded data through QC, preprocessing, statistics, integration and pathway context.",
           section: "Projects",handler: () => {
