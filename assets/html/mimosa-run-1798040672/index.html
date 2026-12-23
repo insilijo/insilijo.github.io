@@ -113,7 +113,7 @@ html.framed .viz-root h1{display:none}
 
 /* ticker, cell card, filament links */
 .viz-root .ticker{background:var(--surface-2);border:1px solid var(--grid);border-top:3px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px}
-.viz-root .tl{display:grid;grid-template-columns:minmax(0,19em) 1fr;gap:12px;padding:3px 6px;border-radius:4px;transition:background .08s}
+.viz-root .tl{display:grid;grid-template-columns:minmax(0,23em) 1fr;gap:14px;padding:3px 6px;border-radius:4px;transition:background .08s}
 .viz-root .tl code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;color:var(--text-primary)}
 .viz-root .tl span{color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .viz-root .tl.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
@@ -133,11 +133,11 @@ html.framed .viz-root h1{display:none}
 .viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
 .viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
-<body data-record="run.json?v=20261223b"><div class="viz-root">
+<body data-record="run.json?v=20261223c"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>MiMoSA, recapitulated: one Trichodesmium run</h1>
-<p class="sub">The published MiMoSA model, rebuilt and run for 24 hours: 12 h light then 12 h dark at 100 uE/m2/s, 0.1 h steps, a frame every 0.5 h.</p>
-<div class="tiles"><div class='tile'><b>24</b><span>hours</span></div><div class='tile'><b>49</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>128</b><span>cells at end</span></div><div class='tile'><b>28</b><span>structures at end</span></div><div class='tile'><b>21.9%</b><span>DZ share at end</span></div><div class='tile'><b>0.417</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0121</b><span>cph g/gDW</span></div></div>
+<p class="sub">The published MiMoSA model, rebuilt and run for 24 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame for every 0.1 h step.</p>
+<div class="tiles"><div class='tile'><b>24</b><span>hours</span></div><div class='tile'><b>241</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>128</b><span>cells at end</span></div><div class='tile'><b>28</b><span>structures at end</span></div><div class='tile'><b>21.9%</b><span>DZ share at end</span></div><div class='tile'><b>0.417</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0121</b><span>cph g/gDW</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -152,7 +152,7 @@ html.framed .viz-root h1{display:none}
 </div>
 <div class="side"><div id="cell"><p class="sub">No cell picked. Tap a cell on the grid or a dot on a front.</p></div></div></div>
 <h2>What the model is doing</h2>
-<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame covers five steps of 0.1 h. Press Play to step through it.</p>
+<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame is one step of 0.1 h. Press Play to step through it.</p>
 <div class="ticker" id="ticker"></div>
 <h2>Pareto fronts now</h2>
 <div class="controls"><label>Cell type <select id="sumtype"></select></label><label>Front <select id="sumfront"></select></label></div>
@@ -199,6 +199,7 @@ let bbox=[Infinity,Infinity,-Infinity,-Infinity];
 F.forEach(fr=>{if(!fr.cells)return;fr.cells.x_um.forEach((x,i)=>{const y=fr.cells.y_um[i];
   bbox=[Math.min(bbox[0],x),Math.min(bbox[1],y),Math.max(bbox[2],x),Math.max(bbox[3],y)];});});
 const cv=$('grid'), ctx=cv.getContext('2d');
+function fieldsOf(i){for(let j=i;j>=0;j--)if(F[j].fields)return F[j].fields;return null;}
 let view=[0,0,W,H], drawn=[];
 function setView(){if(zoomSel.value==='follow'&&sel!==null&&F[cur].cells){const c=F[cur].cells,i=c.id.indexOf(sel);
   if(i>=0){const fil=c.filament[i];let xs=[],ys=[];c.id.forEach((_,j)=>{if(c.filament[j]===fil){xs.push(c.x_um[j]);ys.push(c.y_um[j]);}});
@@ -219,7 +220,8 @@ function drawGrid(){
   const [vx,vy,vs]=view, k=w/vs, X=x=>(x-vx)*k, Y=y=>(y-vy)*k;
   ctx.clearRect(0,0,w,h);
   const f=fieldSel.value;
-  if(f&&fr.fields){const [lo,hi]=frange[f], a=fr.fields[f], dx=R.grid.dx_um;
+  const FF=fieldsOf(cur);
+  if(f&&FF){const [lo,hi]=frange[f], a=FF[f], dx=R.grid.dx_um;
     for(let j=0;j<R.grid.ny;j++)for(let i=0;i<R.grid.nx;i++){const v=a[j][i];
       const t=hi>lo?(v-lo)/(hi-lo):0.15;ctx.fillStyle=grey(t);
       ctx.fillRect(Math.floor(X(i*dx)),Math.floor(Y(j*dx)),Math.ceil(dx*k)+1,Math.ceil(dx*k)+1);}
@@ -312,7 +314,7 @@ cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX
 cv.addEventListener('mousemove',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
   const k=cv.clientWidth/view[2], ux=view[0]+x/k, uy=view[1]+y/k, i=Math.floor(ux/R.grid.dx_um), j=Math.floor(uy/R.grid.dx_um);
   const f=fieldSel.value, fr=F[cur];
-  if(f&&fr.fields&&i>=0&&j>=0&&i<R.grid.nx&&j<R.grid.ny)showTip(ev,`${f} ${fmt(fr.fields[f][j][i])} uM\nvoxel (${i}, ${j}), depth ${fmt(uy)} um`);else hideTip();});
+  const FF=fieldsOf(cur);if(f&&FF&&i>=0&&j>=0&&i<R.grid.nx&&j<R.grid.ny)showTip(ev,`${f} ${fmt(FF[f][j][i])} uM\nvoxel (${i}, ${j}), depth ${fmt(uy)} um`);else hideTip();});
 cv.addEventListener('mouseleave',hideTip);
 
 // ---------- frame control ----------
@@ -323,14 +325,14 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
   const d=(k)=>cur?Math.round((sn[k]||0)-(sp[k]||0)):0, nf=sn.filaments, df=cur?(sn.filaments-sp.filaments):0;
   const nT=t=>c?c.type.filter(v=>v===t).length:0, t1=fr.t_h, t0=cur?pv.t_h:0;
   const L=[
-    [`for each step of 0.1 h`,`this frame: ${fmt(t0)} to ${fmt(t1)} h`],
+    [`for each step of 0.1 h`,`this step: ${fmt(t0)} to ${fmt(t1)} h`],
     [`  light ← surface light`,fr.light>0?`${fmt(fr.light)} uE/m2/s`:'dark'],
     [`  filament.trade()`,`share glycogen and cyanophycin along ${nf} filaments`],
     [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
-    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this frame`],
-    [`  filament.act()`,df>0?`break to expose diazocytes: ${df} new filaments`:'no break this frame'],
+    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this step`],
+    [`  filament.act()`,df>0?`break to expose diazocytes: ${df} new filaments`:'no break this step'],
     [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
@@ -340,7 +342,7 @@ function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;con
 slider.addEventListener('input',()=>setFrame(+slider.value));
 $('play').addEventListener('click',()=>{if(playing){clearInterval(playing);playing=null;hl=-1;drawTicker();$('play').textContent='Play';return;}
   if(cur>=F.length-1)setFrame(0);$('play').textContent='Pause';
-  hl=0;playing=setInterval(()=>{hl++;if(hl>=10){if(cur>=F.length-1){clearInterval(playing);playing=null;hl=-1;$('play').textContent='Play';drawTicker();return;}hl=1;setFrame(cur+1);}else drawTicker();},55);});
+  hl=0;playing=setInterval(()=>{hl++;if(hl>=10){if(cur>=F.length-1){clearInterval(playing);playing=null;hl=-1;$('play').textContent='Play';drawTicker();return;}hl=1;setFrame(cur+1);}else drawTicker();},25);});
 [fieldSel,colourSel].forEach(s=>s.addEventListener('change',drawGrid));
 zoomSel.addEventListener('change',()=>{setView();drawGrid();});
 addEventListener('resize',()=>{drawGrid();drawCursor();});
