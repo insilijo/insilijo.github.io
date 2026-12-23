@@ -133,11 +133,11 @@ html.framed .viz-root h1{display:none}
 .viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
 .viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
-<body data-record="run.json?v=20261223g"><div class="viz-root">
+<body data-record="run.json?v=20261223h"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>Four days of Trichodesmium filaments</h1>
 <p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
-<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>336</b><span>cells at end</span></div><div class='tile'><b>64</b><span>structures at end</span></div><div class='tile'><b>30.1%</b><span>DZ share at end</span></div><div class='tile'><b>0.44</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0874</b><span>cph g/gDW</span></div></div>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>307</b><span>cells at end</span></div><div class='tile'><b>51</b><span>structures at end</span></div><div class='tile'><b>33.6%</b><span>DZ share at end</span></div><div class='tile'><b>0.403</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0934</b><span>cph g/gDW</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -239,10 +239,13 @@ function drawGrid(){
     Object.values(byF).forEach(ix=>{ix.sort((a,b)=>c.position[a]-c.position[b]);
       for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])>3*L)continue;
         ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}});}
+  // every cell's margin first, then every fill, so no cell's margin paints
+  // over a neighbour (it left the last cell drawn in a filament looking darker)
+  ctx.fillStyle=getComputedStyle(cv).backgroundColor;
+  for(let i=0;i<n;i++)ctx.fillRect(X(c.x_um[i])-sz/2-1,Y(c.y_um[i])-sz/2-1,sz+2,sz+2);
   for(let i=0;i<n;i++){const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
     if(col==='type')fill=tc[c.type[i]]||'#888';
     else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
-    ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(x-sz/2-1,y-sz/2-1,sz+2,sz+2);
     ctx.fillStyle=fill;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);drawn.push([x,y,i]);
     if(sel!==null&&c.id[i]===sel){ctx.strokeStyle=dark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;}}
   const lg=$('clegend');
@@ -332,7 +335,7 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
     [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this frame`],
-    [`  filament.act()`,df>0?`break at the biggest cell: ${df} new filaments`:'no break this frame'],
+    [`  filament.act()`,df>0?`short of N, break beside the diazocytes: ${df} new filaments`:'no break this frame'],
     [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
