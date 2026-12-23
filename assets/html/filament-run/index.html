@@ -239,10 +239,13 @@ function drawGrid(){
     Object.values(byF).forEach(ix=>{ix.sort((a,b)=>c.position[a]-c.position[b]);
       for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])>3*L)continue;
         ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}});}
+  // every cell's margin first, then every fill, so no cell's margin paints
+  // over a neighbour (it left the last cell drawn in a filament looking darker)
+  ctx.fillStyle=getComputedStyle(cv).backgroundColor;
+  for(let i=0;i<n;i++)ctx.fillRect(X(c.x_um[i])-sz/2-1,Y(c.y_um[i])-sz/2-1,sz+2,sz+2);
   for(let i=0;i<n;i++){const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
     if(col==='type')fill=tc[c.type[i]]||'#888';
     else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
-    ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(x-sz/2-1,y-sz/2-1,sz+2,sz+2);
     ctx.fillStyle=fill;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);drawn.push([x,y,i]);
     if(sel!==null&&c.id[i]===sel){ctx.strokeStyle=dark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;}}
   const lg=$('clegend');
