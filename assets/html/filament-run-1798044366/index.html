@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiMoSA, recapitulated: one Trichodesmium run</title>
+<title>A filament run you can explore: four days of Trichodesmium</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 .viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f5f5f5;--text-primary:#191919;
@@ -133,11 +133,11 @@ html.framed .viz-root h1{display:none}
 .viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
 .viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
-<body data-record="run.json?v=20261223c"><div class="viz-root">
+<body data-record="run.json?v=20261223f"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
-<h1>MiMoSA, recapitulated: one Trichodesmium run</h1>
-<p class="sub">The published MiMoSA model, rebuilt and run for 24 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame for every 0.1 h step.</p>
-<div class="tiles"><div class='tile'><b>24</b><span>hours</span></div><div class='tile'><b>241</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>128</b><span>cells at end</span></div><div class='tile'><b>28</b><span>structures at end</span></div><div class='tile'><b>21.9%</b><span>DZ share at end</span></div><div class='tile'><b>0.417</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0121</b><span>cph g/gDW</span></div></div>
+<h1>Four days of Trichodesmium filaments</h1>
+<p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>219</b><span>cells at end</span></div><div class='tile'><b>23</b><span>structures at end</span></div><div class='tile'><b>23.7%</b><span>DZ share at end</span></div><div class='tile'><b>0.454</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0669</b><span>cph g/gDW</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -152,7 +152,7 @@ html.framed .viz-root h1{display:none}
 </div>
 <div class="side"><div id="cell"><p class="sub">No cell picked. Tap a cell on the grid or a dot on a front.</p></div></div></div>
 <h2>What the model is doing</h2>
-<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame is one step of 0.1 h. Press Play to step through it.</p>
+<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame covers two steps of 0.1 h. Press Play to step through it.</p>
 <div class="ticker" id="ticker"></div>
 <h2>Pareto fronts now</h2>
 <div class="controls"><label>Cell type <select id="sumtype"></select></label><label>Front <select id="sumfront"></select></label></div>
@@ -325,14 +325,14 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
   const d=(k)=>cur?Math.round((sn[k]||0)-(sp[k]||0)):0, nf=sn.filaments, df=cur?(sn.filaments-sp.filaments):0;
   const nT=t=>c?c.type.filter(v=>v===t).length:0, t1=fr.t_h, t0=cur?pv.t_h:0;
   const L=[
-    [`for each step of 0.1 h`,`this step: ${fmt(t0)} to ${fmt(t1)} h`],
+    [`for each step of 0.1 h`,`this frame: ${fmt(t0)} to ${fmt(t1)} h`],
     [`  light ← surface light`,fr.light>0?`${fmt(fr.light)} uE/m2/s`:'dark'],
     [`  filament.trade()`,`share glycogen and cyanophycin along ${nf} filaments`],
     [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
-    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this step`],
-    [`  filament.act()`,df>0?`break to expose diazocytes: ${df} new filaments`:'no break this step'],
+    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this frame`],
+    [`  filament.act()`,df>0?`break where a filament flags it: ${df} new filaments`:'no break this frame'],
     [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
