@@ -1,0 +1,14 @@
+<!doctype html><title>check</title><body style="font:14px monospace;margin:10px"><pre id="o">running</pre><script>
+const o=document.getElementById('o'),out=[],z=ms=>new Promise(r=>setTimeout(r,ms)),FIG=['hero','f1','f2','f3','f4','f5','f6','f6c','f7','f7s','f7tab','f8'];
+async function run(page,W,theme){const f=document.createElement('iframe');f.style=`width:${W}px;height:900px;border:1px solid`;f.src=`projects/${page}/index.html`;document.body.append(f);await new Promise(r=>f.onload=r);
+ const w=f.contentWindow,d=w.document;let err=0;w.addEventListener('error',()=>err++);d.documentElement.setAttribute('data-theme',theme);await z(2500);
+ const fb=d.querySelector('.fb'),empty=()=>FIG.filter(i=>!d.getElementById(i)||!d.getElementById(i).innerHTML.trim()),start=empty(),by={};let bad=new Set,wide=0;
+ const chk=()=>{empty().forEach(x=>bad.add(x));wide=Math.max(wide,d.documentElement.scrollWidth-d.documentElement.clientWidth)};
+ const secs=[...fb.querySelectorAll('section')];const groups=[['hero',fb],...secs.map((s,i)=>['s'+(i+1),s])];
+ for(const [n,g] of groups){const own=()=>[...g.querySelectorAll('button')].filter(b=>n!=='hero'||!b.closest('section'));by[n]=0;for(let i=0;i<own().length;i++){own()[i].click();by[n]++;await z(15);chk()}}
+ let inp=0;for(const r of fb.querySelectorAll('input[type=range]')){for(const v of [r.min,r.max]){r.value=v;r.dispatchEvent(new w.Event('input',{bubbles:true}));inp++;await z(15);chk()}}
+ for(const s of fb.querySelectorAll('select'))for(const p of s.options){s.value=p.value;s.dispatchEvent(new w.Event('change',{bubbles:true}));inp++;await z(15);chk()}
+ const de=fb.querySelector('details');if(de){de.open=true;await z(50);chk()}
+ out.push(`${page} ${W}px ${theme}: buttons ${Object.values(by).reduce((a,b)=>a+b)} ${JSON.stringify(by)} inputs ${inp} | script errors ${err} | blank at load [${start}] | blank after presses [${[...bad]}] | page overflow ${wide}px`);o.textContent=out.join('\n');f.remove()}
+(async()=>{for(const a of [['filament-live',1280,'light'],['filament-run',1280,'light'],['filament-run',390,'light'],['filament-run',390,'dark']])await run(...a);out.push('finished');o.textContent=out.join('\n')})();
+</script>
