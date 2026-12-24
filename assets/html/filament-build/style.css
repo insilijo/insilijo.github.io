@@ -198,7 +198,8 @@ html[data-theme="dark"] .fb {
   color: #dfe9ec;
   min-height: 66px;
 }
-.fb pre.fb-code {
+.fb .fb-code {
+  white-space: pre;
   margin: 16px 0 0;
   background: var(--card);
   border: 1px solid var(--line);
@@ -212,13 +213,13 @@ html[data-theme="dark"] .fb {
     Consolas,
     monospace;
 }
-.fb pre.fb-code span {
+.fb .fb-code span {
   display: block;
   width: max-content;
   min-width: 100%;
   padding: 0 14px;
 }
-.fb pre.fb-code .on {
+.fb .fb-code .on {
   background: color-mix(in srgb, var(--warm) 20%, transparent);
 }
 /* controls */
