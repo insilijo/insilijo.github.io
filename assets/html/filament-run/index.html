@@ -132,16 +132,21 @@ html.framed .viz-root h1{display:none}
 .viz-root .fxbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-secondary)}
 .viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
 .viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
+.viz-root .gridwrap.expanded{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:12px 14px;
+ background:var(--surface-1);overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
+.viz-root .gridwrap.expanded canvas{width:min(100%,calc(100vh - 200px));min-width:240px;margin:0 auto;box-sizing:border-box}
+.viz-root .gridwrap.expanded .sub{display:none}
+.viz-root #expand{margin-left:auto}
 </style></head>
-<body data-record="run.json?v=20261223m"><div class="viz-root">
+<body data-record="run.json?v=20261224b"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>Four days of Trichodesmium filaments</h1>
 <p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
-<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>329</b><span>cells at end</span></div><div class='tile'><b>41</b><span>structures at end</span></div><div class='tile'><b>26.7%</b><span>DZ share at end</span></div><div class='tile'><b>0.456</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.0869</b><span>cph g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>296</b><span>cells at end</span></div><div class='tile'><b>43</b><span>structures at end</span></div><div class='tile'><b>29.4%</b><span>DZ share at end</span></div><div class='tile'><b>0.291</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.126</b><span>cph g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
-</div>
+<button id="expand" aria-pressed="false" title="Show the grid large (Esc closes)">Expand</button></div>
 <div class="now" id="now"></div>
 <div class="controls"><label>Field <select id="field"></select></label>
 <label>Cells <select id="colour"></select></label>
@@ -208,6 +213,11 @@ function setView(){if(zoomSel.value==='follow'&&sel!==null&&F[cur].cells){const 
   if(zoomSel.value!=='all'&&isFinite(bbox[0])){const pad=Math.max(R.grid.dx_um*0.6,30);
   let x0=bbox[0]-pad,y0=bbox[1]-pad,x1=bbox[2]+pad,y1=bbox[3]+pad;const s=Math.max(x1-x0,y1-y0);
   const cx=(x0+x1)/2,cy=(y0+y1)/2;view=[cx-s/2,cy-s/2,s,s];}else view=[0,0,W,H];}
+// the grid takes the run's light: day colours while lit, night colours in the dark
+const gdark=()=>!(F[cur]&&F[cur].light>0);
+const GBG=()=>gdark()?'#15191d':'#f8f7f2';
+const TCg=()=>gdark()?["#2698ba", "#ef7a55", "#e0b354"]:["#1a6b7c", "#d24e2a", "#c99a2e"];
+function ggrey(t){return gdark()?`hsl(205 30% ${(12+20*t).toFixed(1)}%)`:`hsl(48 40% ${(97-22*t).toFixed(1)}%)`;}
 function grey(t){return dark()?`hsl(192 28% ${(15+22*t).toFixed(1)}%)`:`hsl(190 32% ${(98-30*t).toFixed(1)}%)`;}
 function blue(t){const c=['#f3d9c9','#ecb795','#e39468','#d24e2a','#a93b1f','#7d2b16','#4f1b0e'];
   const k=Math.max(0,Math.min(c.length-1,Math.round(t*(c.length-1))));return c[k];}
@@ -218,36 +228,38 @@ function drawGrid(){
   const fr=F[cur], dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=w;
   cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   const [vx,vy,vs]=view, k=w/vs, X=x=>(x-vx)*k, Y=y=>(y-vy)*k;
-  ctx.clearRect(0,0,w,h);
+  ctx.clearRect(0,0,w,h);ctx.fillStyle=GBG();ctx.fillRect(0,0,w,h);
   const f=fieldSel.value;
   const FF=fieldsOf(cur);
   if(f&&FF){const [lo,hi]=frange[f], a=FF[f], dx=R.grid.dx_um;
     for(let j=0;j<R.grid.ny;j++)for(let i=0;i<R.grid.nx;i++){const v=a[j][i];
-      const t=hi>lo?(v-lo)/(hi-lo):0.15;ctx.fillStyle=grey(t);
+      const t=hi>lo?(v-lo)/(hi-lo):0.15;ctx.fillStyle=ggrey(t);
       ctx.fillRect(Math.floor(X(i*dx)),Math.floor(Y(j*dx)),Math.ceil(dx*k)+1,Math.ceil(dx*k)+1);}
-    $('flegend').innerHTML=hi>lo?`${f}: ${fmt(lo)}<span class="ramp" style="background:linear-gradient(90deg,${grey(0)},${grey(1)})"></span>${fmt(hi)} uM (scale fixed over the run)`
+    $('flegend').innerHTML=hi>lo?`${f}: ${fmt(lo)}<span class="ramp" style="background:linear-gradient(90deg,${ggrey(0)},${ggrey(1)})"></span>${fmt(hi)} uM (scale fixed over the run)`
       :`${f}: ${fmt(lo)} uM everywhere, at every frame`;}
   else $('flegend').textContent='';
-  ctx.strokeStyle=dark()?'#555':'#bbb';ctx.lineWidth=1;ctx.strokeRect(X(0),Y(0),W*k,H*k);
+  ctx.strokeStyle=gdark()?'#4a5560':'#c9c4b4';ctx.lineWidth=1;ctx.strokeRect(X(0),Y(0),W*k,H*k);
   drawn=[];
   if(!fr.cells)return;
   const c=fr.cells, col=colourSel.value, n=c.x_um.length, L=10, sz=Math.max(3,Math.min(14,L*k));
   if(col!=='type'&&!cr[col])cr[col]=crange(col);
-  const tc=TC();
+  const tc=TCg();
   if(c.filament&&c.position){const byF={};for(let i=0;i<n;i++)(byF[c.filament[i]]=byF[c.filament[i]]||[]).push(i);
-    ctx.strokeStyle=dark()?'rgba(232,232,232,.55)':'rgba(26,26,26,.45)';ctx.lineWidth=Math.max(1,sz*0.3);
+    ctx.strokeStyle=gdark()?'rgba(232,232,232,.55)':'rgba(26,26,26,.45)';ctx.lineWidth=Math.max(1,sz*0.3);
     Object.values(byF).forEach(ix=>{ix.sort((a,b)=>c.position[a]-c.position[b]);
       for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])>3*L)continue;
         ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}});}
   // every cell's margin first, then every fill, so no cell's margin paints
   // over a neighbour (it left the last cell drawn in a filament looking darker)
-  ctx.fillStyle=getComputedStyle(cv).backgroundColor;
+  ctx.fillStyle=GBG();
   for(let i=0;i<n;i++)ctx.fillRect(X(c.x_um[i])-sz/2-1,Y(c.y_um[i])-sz/2-1,sz+2,sz+2);
   for(let i=0;i<n;i++){const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
     if(col==='type')fill=tc[c.type[i]]||'#888';
     else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
     ctx.fillStyle=fill;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);drawn.push([x,y,i]);
-    if(sel!==null&&c.id[i]===sel){ctx.strokeStyle=dark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;}}
+    if(sel!==null&&c.id[i]===sel){ctx.strokeStyle=gdark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;}}
+  ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='top';
+  ctx.fillStyle=gdark()?'#c9d3dc':'#5a5446';ctx.fillText(gdark()?'night':'day',w-8,8);ctx.textAlign='left';
   const lg=$('clegend');
   if(col==='type')lg.innerHTML=R.cell_types.map((t,i)=>{const m=c.type.filter(v=>v===i).length;
     return `<span><span class="sw" style="background:${tc[i]}"></span>${t} ${m}</span>`;}).join('');
@@ -334,8 +346,8 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
     [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
-    [`  cell.update()`,`grow and store; end cells divide: ${d('divisions')} this frame`],
-    [`  filament.act()`,df>0?`short of N, break beside the diazocytes: ${df} new filaments`:'no break this frame'],
+    [`  cell.update()`,`grow and store; ends divide, diazocytes only at cut ends, which divide until a photoautotroph closes them: ${d('divisions')} this frame`],
+    [`  filament.act()`,df>0?`break at an overgrown cell or where short of N, leaving no piece half diazocytes: ${df} new filaments`:'no break this frame'],
     [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
@@ -349,6 +361,19 @@ $('play').addEventListener('click',()=>{if(playing){clearInterval(playing);playi
 [fieldSel,colourSel].forEach(s=>s.addEventListener('change',drawGrid));
 zoomSel.addEventListener('change',()=>{setView();drawGrid();});
 addEventListener('resize',()=>{drawGrid();drawCursor();});
+const gw=document.querySelector('.gridwrap'), xb=$('expand');
+function expand(on){gw.classList.toggle('expanded',on);xb.textContent=on?'Close':'Expand';xb.setAttribute('aria-pressed',on);
+  const fe=window.frameElement;           // on the site the grid sits in a frame: let the frame fill the screen
+  if(fe){const pw=fe.ownerDocument.defaultView;
+    if(on){fe.dataset.expanded='1';fe.dataset.h=fe.style.height;fe.dataset.y=pw.scrollY;
+      fe.style.cssText+=';position:fixed;inset:0;width:100%;height:100%;z-index:10000;border:0';
+      fe.ownerDocument.body.style.overflow='hidden';}
+    else{delete fe.dataset.expanded;['position','inset','width','z-index','border'].forEach(k=>fe.style.removeProperty(k));
+      fe.style.height=fe.dataset.h||'';fe.ownerDocument.body.style.overflow='';pw.scrollTo(0,+fe.dataset.y||0);}}
+  document.body.style.overflow=document.documentElement.style.overflow=on?'hidden':'';
+  setTimeout(()=>{setView&&setView();drawGrid();},30);}
+xb.addEventListener('click',()=>expand(!gw.classList.contains('expanded')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&gw.classList.contains('expanded'))expand(false);});
 
 // ---------- fluxes now ----------
 const NOWNAMES={alpha:'Growth weight (alpha)',growth_rate:'Growth rate','flux:EX_biomass':'Biomass made','flux:EX_glycogen':'Glycogen flux','flux:EX_cph':'Cyanophycin flux','flux:EX_co2':'CO2 exchange','flux:EX_o2':'O2 exchange','flux:EX_n2':'N2 exchange','flux:EX_nh3':'NH3 exchange','store:glycogen':'Glycogen store','store:cph':'Cyanophycin store'};
