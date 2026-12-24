@@ -246,7 +246,7 @@ function drawGrid(){
   const tc=TCg();
   // one filament at a time: its margin, its joining line, then its cells, so a
   // filament that touches or crosses another keeps a clear edge around it
-  const sel1=[], chains={}, m=Math.max(2,sz*0.35);
+  const sel1=[], chains={}, m=Math.max(1.5,sz*0.35), e=sz>5?1:0;
   for(let i=0;i<n;i++){const f=c.filament&&c.position?c.filament[i]:'c'+i;(chains[f]=chains[f]||[]).push(i);}
   Object.values(chains).forEach(ix=>{
     if(c.position)ix.sort((a,b)=>c.position[a]-c.position[b]);
@@ -259,7 +259,7 @@ function drawGrid(){
     ix.forEach(i=>{const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
       if(col==='type')fill=tc[c.type[i]]||'#888';
       else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
-      ctx.fillStyle=fill;ctx.fillRect(x-sz/2+.5,y-sz/2+.5,sz-1,sz-1);drawn.push([x,y,i]);
+      ctx.fillStyle=fill;ctx.fillRect(x-sz/2+e/2,y-sz/2+e/2,sz-e,sz-e);drawn.push([x,y,i]);
       if(sel!==null&&c.id[i]===sel)sel1.push([x,y]);});});
   sel1.forEach(([x,y])=>{ctx.strokeStyle=gdark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;});
   ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='top';
