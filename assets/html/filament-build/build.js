@@ -46,6 +46,12 @@
       n: "Nitrogen gas, the only nitrogen the chains start with outside their own stores.",
       f: () => (S.field = "n2"),
     },
+    {
+      t: "  light: {kind: depth, extinction_per_um: 2.625e-08}",
+      s: [2],
+      k: "li",
+      n: "Daylight fades with depth. Over a slice this thin it loses less than a hundredth of a percent.",
+    },
     { t: "  agents:", s: [2] },
     { t: "    - type: diffusion", s: [2] },
     { t: "    - type: surface_exchange", s: [2], k: "se", n: "The top row trades gas with the air each step." },
