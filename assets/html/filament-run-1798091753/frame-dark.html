@@ -1,0 +1,43 @@
+<!DOCTYPE html><html data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#1c1c1d;color:#e8e8e8;font-family:system-ui;margin:0 auto;max-width:900px;padding:16px}.run-dashboard-frame{width:100%;border:0}</style></head>
+<body><h1>Frame test</h1><p>Page text above the frame.</p>
+<div class="run-dashboard">
+  <iframe
+    class="run-dashboard-frame"
+    src="index.html"
+    title="filament run"
+    loading="lazy"
+    scrolling="no"
+  ></iframe>
+  <p class="run-dashboard-open"><a href="index.html" target="_blank" rel="noopener">Open it on its own page →</a></p>
+</div>
+<script>
+  (function () {
+    var frames = document.querySelectorAll(".run-dashboard-frame");
+    function theme() {
+      var t = document.documentElement.getAttribute("data-theme");
+      return t === "dark" ? "dark" : "light";
+    }
+    frames.forEach(function (f) {
+      function sync() {
+        var d = f.contentDocument;
+        if (!d || !d.documentElement) return;
+        if (f.dataset.expanded) return; // the grid is expanded to fill the screen
+        d.documentElement.setAttribute("data-theme", theme());
+        d.documentElement.classList.add("framed");
+        f.style.height = d.documentElement.scrollHeight + "px";
+      }
+      f.addEventListener("load", function () {
+        sync();
+        var d = f.contentDocument;
+        if (d && window.ResizeObserver) new ResizeObserver(sync).observe(d.body);
+      });
+      new MutationObserver(function () {
+        sync();
+        // the grid is a canvas, so redraw it in the new colours
+        if (f.contentWindow) f.contentWindow.dispatchEvent(new Event("resize"));
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    });
+  })();
+</script>
+<p>Page text below.</p></body></html>
