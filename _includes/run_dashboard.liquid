@@ -25,6 +25,7 @@
       function sync() {
         var d = f.contentDocument;
         if (!d || !d.documentElement) return;
+        if (f.dataset.expanded) return; // the grid is expanded to fill the screen
         d.documentElement.setAttribute("data-theme", theme());
         d.documentElement.classList.add("framed");
         f.style.height = d.documentElement.scrollHeight + "px";
