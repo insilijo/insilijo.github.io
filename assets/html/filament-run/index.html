@@ -142,7 +142,7 @@ html.framed .viz-root h1{display:none}
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>Four days of Trichodesmium filaments</h1>
 <p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
-<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>328</b><span>cells at end</span></div><div class='tile'><b>48</b><span>structures at end</span></div><div class='tile'><b>27.4%</b><span>DZ share at end</span></div><div class='tile'><b>0.338</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.116</b><span>cph g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>308</b><span>cells at end</span></div><div class='tile'><b>10</b><span>chains at end</span></div><div class='tile'><b>15.9%</b><span>DZ share at end</span></div><div class='tile'><b>0.617</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.010</b><span>cyanophycin g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -305,7 +305,7 @@ function pick(i){sel=F[cur].cells.id[i];cellInfo(i);if(zoomSel.value==='follow')
 const FLUXNAME={EX_biomass:'biomass made',EX_glycogen:'glycogen',EX_cph:'cyanophycin',EX_co2:'CO2',EX_o2:'O2',EX_n2:'N2',EX_nh3:'NH3'};
 function cellInfo(i){const c=F[cur].cells, box=$('cell'), ti=c.type[i], col=TC()[ti]||'#888';
   const fil=c.filament?c.filament[i]:null, mates=fil===null?[]:c.id.map((_,j)=>j).filter(j=>c.filament[j]===fil).sort((a,b)=>c.position[a]-c.position[b]);
-  const k=mates.indexOf(i), n=mates.length, where=n<=1?'on its own':(k===0||k===n-1?'at an end, so it can divide':'inside the filament, so it cannot divide');
+  const k=mates.indexOf(i), n=mates.length, where=n<=1?'on its own':(k===0||k===n-1?'at an end':'inside the filament');
   const pattern=mates.map(j=>`<span class="pc" style="background:${TC()[c.type[j]]};${j===i?'outline:2px solid var(--text-primary);outline-offset:1px':''}"></span>`).join('');
   let h=`<div class="cellcard" style="--c:${col}"><div class="cellhead"><b>Cell ${c.id[i]}</b><span class="badge">${R.cell_types[ti]}</span><span class="sub">${fmt(F[cur].t_h)} h</span></div>
 <p class="sub">Cell ${k+1} of ${n} in its filament, ${where}.</p><div class="pattern">${pattern}</div>`;
@@ -350,9 +350,8 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
     [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
-    [`  cell.update()`,`grow and store; ends divide, diazocytes only at cut ends, which divide until a photoautotroph closes them: ${d('divisions')} this frame`],
-    [`  filament.act()`,df>0?`break at an overgrown cell or where short of N, leaving no piece half diazocytes: ${df} new filaments`:'no break this frame'],
-    [`  filament.move()`,`${d('env_filament_moves')} glides, ${d('env_filament_turns')} turns`],
+    [`  cell.update()`,`grow and store; any cell at full size divides where it is and copies itself: ${d('divisions')} this frame`],
+    [`  filament.act()`,df>0?`break beside an overgrown cell: ${df} new filaments`:'no break this frame'],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
 function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;const fr=F[cur];if(zoomSel.value==='follow')setView();drawTicker();
@@ -361,7 +360,7 @@ function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;con
 slider.addEventListener('input',()=>setFrame(+slider.value));
 $('play').addEventListener('click',()=>{if(playing){clearInterval(playing);playing=null;hl=-1;drawTicker();$('play').textContent='Play';return;}
   if(cur>=F.length-1)setFrame(0);$('play').textContent='Pause';
-  hl=0;playing=setInterval(()=>{hl++;if(hl>=10){if(cur>=F.length-1){clearInterval(playing);playing=null;hl=-1;$('play').textContent='Play';drawTicker();return;}hl=1;setFrame(cur+1);}else drawTicker();},25);});
+  hl=0;playing=setInterval(()=>{hl++;if(hl>=9){if(cur>=F.length-1){clearInterval(playing);playing=null;hl=-1;$('play').textContent='Play';drawTicker();return;}hl=1;setFrame(cur+1);}else drawTicker();},25);});
 [fieldSel,colourSel].forEach(s=>s.addEventListener('change',drawGrid));
 zoomSel.addEventListener('change',()=>{setView();drawGrid();});
 addEventListener('resize',()=>{drawGrid();drawCursor();});

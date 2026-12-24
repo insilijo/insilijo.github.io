@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Check the division rule on a filament run record.
 
-A cell inside a filament can't divide unless the filament breaks there. A
-division inside an unbroken filament leaves new cells between two cells that
-were already in it, so this compares each frame with the one before and looks
-for new cells with old ones on both sides.
+A cell divides where it is and both halves keep its kind, so a filament that
+hasn't broken holds the same runs of each kind in the same order from one frame
+to the next, however long the runs get. This compares each filament with the one
+its cells came from and fails if a run appears or disappears without a break.
 
 Run from the repository root: python3 bin/check_filament_runs.py [run.json ...]
 """
@@ -14,35 +14,47 @@ import sys
 DASH = "assets/html/filament-run/run.json"
 
 
-def chains(frame):
+def filaments(frame):
     c, by = frame["cells"], {}
-    for f, p, i in zip(c["filament"], c["position"], c["id"]):
-        by.setdefault(f, []).append((p, i))
-    return [[i for _, i in sorted(v)] for v in by.values()]
+    for f, p, i, t in zip(c["filament"], c["position"], c["id"], c["type"]):
+        by.setdefault(f, []).append((p, i, t))
+    return {f: ([i for _, i, _ in sorted(v)], [t for _, _, t in sorted(v)]) for f, v in by.items()}
 
 
-def inner_divisions(run):
-    """(checked filament-frames, [(hour, filament)] with new cells between old ones)."""
-    seen, bad, old = 0, [], None
+def runs(types):
+    return [t for k, t in enumerate(types) if k == 0 or t != types[k - 1]]
+
+
+def check(run):
+    """(filament-frames checked, broken filaments, faults, shortest and longest at the end)."""
+    seen, broke, faults, old = 0, 0, [], None
     for frame in run["frames"]:
-        now = chains(frame)
+        now = filaments(frame)
         if old is not None:
-            for chain in now:
+            home = {i: f for f, (ids, _) in old.items() for i in ids}
+            parent = {f: next((home[i] for i in ids if i in home), None) for f, (ids, _) in now.items()}
+            for f, (_, types) in now.items():
+                if parent[f] is None or list(parent.values()).count(parent[f]) > 1:
+                    broke += 1
+                    continue
                 seen += 1
-                kept = [k for k, i in enumerate(chain) if i in old]
-                if kept and kept[-1] - kept[0] + 1 != len(kept):
-                    bad.append((frame["t_h"], chain))
-        old = {i for chain in now for i in chain}
-    return seen, bad
+                if runs(types) not in (runs(old[parent[f]][1]), runs(old[parent[f]][1])[::-1]):
+                    faults.append((frame["t_h"], f))
+        old = now
+    sizes = [len(ids) for ids, _ in old.values()]
+    return seen, broke, faults, min(sizes), max(sizes)
 
 
 def main(paths):
     failed = False
     for path in paths:
         with open(path) as f:
-            seen, bad = inner_divisions(json.load(f))
-        failed |= bool(bad)
-        print(f"{'FAIL' if bad else 'ok'}  {path}: {seen} filament-frames, {len(bad)} with a division inside")
+            seen, broke, faults, lo, hi = check(json.load(f))
+        failed |= bool(faults)
+        print(
+            f"{'FAIL' if faults else 'ok'}  {path}: {seen} filament-frames, {broke} skipped at a break, "
+            f"{len(faults)} with a new run and no break; {lo} to {hi} cells at the end"
+        )
     return int(failed)
 
 
