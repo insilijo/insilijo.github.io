@@ -62,7 +62,7 @@ html[data-theme="dark"] .fb {
 .fb h3 {
   font-size: 1rem;
   font-weight: 700;
-  margin: 0 0 6px;
+  margin: 0 0 8px !important;
 }
 .fb p {
   max-width: 68ch;
@@ -137,7 +137,7 @@ html[data-theme="dark"] .fb {
   overflow-x: auto;
   padding: 10px 0;
   font:
-    12.5px/1.75 ui-monospace,
+    12px/1.8 ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
@@ -150,6 +150,9 @@ html[data-theme="dark"] .fb {
   padding: 0 14px;
   white-space: pre;
   text-align: left;
+}
+.fb .yhead span {
+  color: #9db7bf;
 }
 .fb .ylines .dim {
   opacity: 0.55;

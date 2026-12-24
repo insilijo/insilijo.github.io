@@ -303,7 +303,10 @@
   function paint(t) {
     const m = t.match(/^(\s*(?:- )?)([\w]+:)?(.*?)(\s+#.*)?$/);
     return (
-      m[1] + (m[2] ? `<span class="k">${m[2]}</span>` : "") + `<span class="v">${esc(m[3])}</span>` + (m[4] ? `<span class="c">${m[4]}</span>` : "")
+      m[1].replace("-", '<span class="c">-</span>') +
+      (m[2] ? `<span class="k">${m[2]}</span>` : "") +
+      `<span class="v">${esc(m[3])}</span>` +
+      (m[4] ? `<span class="c">${m[4]}</span>` : "")
     );
   }
   const START = { 1: "PA", 2: "wP", 3: "ct", 4: "gs", 5: "dv", 6: "r3", 7: "r4", 8: "sd" };
@@ -730,7 +733,7 @@
   ];
   const CODE = [
     "every step, for each chain:",
-    "  a middle cell is past division size, or nitrogen is short?",
+    "  a middle cell is too big, or nitrogen is short?",
     "    cut there, if both pieces keep 3 cells",
     "    and stay under half nitrogen cells",
     "  for each cut end, divide:",
