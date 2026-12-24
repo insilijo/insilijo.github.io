@@ -222,6 +222,11 @@ html[data-theme="dark"] .fb {
 .fb .fb-code .on {
   background: color-mix(in srgb, var(--warm) 20%, transparent);
 }
+.fb .fb-key .gapkey {
+  width: 30px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--pa) 36%, transparent 36% 64%, var(--pa) 64%);
+}
 /* controls */
 .fb .fb-row {
   display: flex;

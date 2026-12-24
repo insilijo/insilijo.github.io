@@ -142,7 +142,7 @@ html.framed .viz-root h1{display:none}
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>Four days of Trichodesmium filaments</h1>
 <p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
-<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>296</b><span>cells at end</span></div><div class='tile'><b>43</b><span>structures at end</span></div><div class='tile'><b>29.4%</b><span>DZ share at end</span></div><div class='tile'><b>0.291</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.126</b><span>cph g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>120</b><span>cells at start</span></div><div class='tile'><b>328</b><span>cells at end</span></div><div class='tile'><b>48</b><span>structures at end</span></div><div class='tile'><b>27.4%</b><span>DZ share at end</span></div><div class='tile'><b>0.338</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.116</b><span>cph g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -153,7 +153,7 @@ html.framed .viz-root h1{display:none}
 <label>View <select id="zoom"><option value="cells">zoom to cells</option><option value="all">whole grid</option><option value="follow">follow the picked cell</option></select></label></div>
 <canvas id="grid" aria-label="grid with cells and the selected field"></canvas>
 <div class="legend" id="clegend"></div><div class="legend" id="flegend"></div>
-<p class="sub">Depth runs down from the surface at the top. Each square is a cell at its recorded position. Tap a cell for its values and its front at this frame.</p>
+<p class="sub">Depth runs down from the surface at the top. Each square is a cell at its recorded position. Joined squares are one filament, and a filament that touches or crosses another has a clear edge around it. Tap a cell for its values and its front at this frame.</p>
 </div>
 <div class="side"><div id="cell"><p class="sub">No cell picked. Tap a cell on the grid or a dot on a front.</p></div></div></div>
 <h2>What the model is doing</h2>
@@ -244,20 +244,24 @@ function drawGrid(){
   const c=fr.cells, col=colourSel.value, n=c.x_um.length, L=10, sz=Math.max(3,Math.min(14,L*k));
   if(col!=='type'&&!cr[col])cr[col]=crange(col);
   const tc=TCg();
-  if(c.filament&&c.position){const byF={};for(let i=0;i<n;i++)(byF[c.filament[i]]=byF[c.filament[i]]||[]).push(i);
+  // one filament at a time: its margin, its joining line, then its cells, so a
+  // filament that touches or crosses another keeps a clear edge around it
+  const sel1=[], chains={}, m=Math.max(1.5,sz*0.35), e=sz>5?1:0;
+  for(let i=0;i<n;i++){const f=c.filament&&c.position?c.filament[i]:'c'+i;(chains[f]=chains[f]||[]).push(i);}
+  Object.values(chains).forEach(ix=>{
+    if(c.position)ix.sort((a,b)=>c.position[a]-c.position[b]);
+    const near=(a,b)=>Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])<=3*L;
+    ctx.fillStyle=GBG();
+    ix.forEach(i=>ctx.fillRect(X(c.x_um[i])-sz/2-m,Y(c.y_um[i])-sz/2-m,sz+2*m,sz+2*m));
     ctx.strokeStyle=gdark()?'rgba(232,232,232,.55)':'rgba(26,26,26,.45)';ctx.lineWidth=Math.max(1,sz*0.3);
-    Object.values(byF).forEach(ix=>{ix.sort((a,b)=>c.position[a]-c.position[b]);
-      for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(Math.hypot(c.x_um[a]-c.x_um[b],c.y_um[a]-c.y_um[b])>3*L)continue;
-        ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}});}
-  // every cell's margin first, then every fill, so no cell's margin paints
-  // over a neighbour (it left the last cell drawn in a filament looking darker)
-  ctx.fillStyle=GBG();
-  for(let i=0;i<n;i++)ctx.fillRect(X(c.x_um[i])-sz/2-1,Y(c.y_um[i])-sz/2-1,sz+2,sz+2);
-  for(let i=0;i<n;i++){const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
-    if(col==='type')fill=tc[c.type[i]]||'#888';
-    else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
-    ctx.fillStyle=fill;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);drawn.push([x,y,i]);
-    if(sel!==null&&c.id[i]===sel){ctx.strokeStyle=gdark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;}}
+    for(let q=1;q<ix.length;q++){const a=ix[q-1],b=ix[q];if(!near(a,b))continue;
+      ctx.beginPath();ctx.moveTo(X(c.x_um[a]),Y(c.y_um[a]));ctx.lineTo(X(c.x_um[b]),Y(c.y_um[b]));ctx.stroke();}
+    ix.forEach(i=>{const x=X(c.x_um[i]),y=Y(c.y_um[i]);let fill;
+      if(col==='type')fill=tc[c.type[i]]||'#888';
+      else{const v=c[col][i],[lo,hi]=cr[col];fill=v===null?'#888':blue(hi>lo?(v-lo)/(hi-lo):0.5);}
+      ctx.fillStyle=fill;ctx.fillRect(x-sz/2+e/2,y-sz/2+e/2,sz-e,sz-e);drawn.push([x,y,i]);
+      if(sel!==null&&c.id[i]===sel)sel1.push([x,y]);});});
+  sel1.forEach(([x,y])=>{ctx.strokeStyle=gdark()?'#fff':'#000';ctx.lineWidth=2;ctx.strokeRect(x-sz/2-3,y-sz/2-3,sz+6,sz+6);ctx.lineWidth=1;});
   ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='top';
   ctx.fillStyle=gdark()?'#c9d3dc':'#5a5446';ctx.fillText(gdark()?'night':'day',w-8,8);ctx.textAlign='left';
   const lg=$('clegend');

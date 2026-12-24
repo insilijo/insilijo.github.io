@@ -2,7 +2,7 @@
 // Reads data.json, a trimmed record of the runs shown on the page.
 {
   const $ = (i) => document.getElementById(i),
-    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 0, stage: 0, run: 4, line: {} };
+    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 4, line: {} };
   let D = null;
   const draws = {};
   const F1 = { glycogen: 0, cph: 1, co2: 2, o2: 3, n2: 4, nh3: 5 };
@@ -189,6 +189,12 @@
       s: [2],
       k: "lb",
       n: "Curves are worked out ahead of time for set light levels, and a cell looks up the nearest one below.",
+    },
+    {
+      t: "  light_tolerance_rel: 0.001",
+      s: [2],
+      k: "lt",
+      n: "The surface light is 100, but just under the surface it reads 99.99, and rounding down would use the curve for 50. This closes that gap. An earlier version of this page ran without it.",
     },
     { t: "strategy:", s: [2] },
     {
@@ -398,14 +404,26 @@
   };
   const sq = (x, y, w, h) => `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
   // ---- hero: one starting chain, hour by hour
+  // a chain is one tinted bar with its cells on it, and the bare space between two bars is a break
+  const GAP = 2.2,
+    span = (r) => r.replaceAll(" ", "").length + GAP * (r.split(" ").length - 1),
+    widest = (a) => Math.max(...a.map((o) => Math.max(...o.split("/").map(span))));
+  const place = (r) => {
+    let x = 0;
+    return r.split(" ").map((c) => {
+      const q = { x, c };
+      x += c.length + GAP;
+      return q;
+    });
+  };
   draws.hero = () => {
     const w = W("hero"),
       k = +$("hsel").value,
       cols = D.tap.map((r) => r.split("/")[k]),
       n = cols.length,
       cw = w / n,
-      mx = Math.max(...cols.map((c) => c.length)),
-      H = w < 500 ? 330 : 400,
+      mx = Math.max(...cols.map(span)),
+      H = w < 500 ? 360 : 430,
       u = Math.min(11, H / (mx + 2)),
       p = { P0: "", D0: "", P1: "", D1: "" };
     let s = `<rect width="${w}" height="${H}" rx="6" fill="var(--day)"/>`;
@@ -413,10 +431,10 @@
       s += `<rect x="${((d * 24 + 13) * cw).toFixed(1)}" width="${(12 * cw).toFixed(1)}" height="${H}" fill="var(--night)"/>`;
     cols.forEach((c, h) => {
       const ni = h > 0 && (h - 0.01) % 24 >= 12 ? 1 : 0,
-        y0 = (H - c.length * u) / 2;
-      [...c].forEach((q, i) => {
-        if (q !== " ") p[q.toUpperCase() + ni] += sq(h * cw, y0 + i * u, cw + 0.3, u - 1);
-      });
+        y0 = (H - span(c) * u) / 2;
+      place(c).forEach((f) =>
+        [...f.c].forEach((q, i) => (p[q.toUpperCase() + ni] += sq(h * cw, y0 + (f.x + i) * u, cw + 0.3, i < f.c.length - 1 ? u + 0.2 : u))),
+      );
     });
     s += `<g class="grow"><path d="${p.P0}" fill="var(--pa)"/><path d="${p.D0}" fill="var(--dz)"/><path d="${p.P1}" fill="#3aa6c4"/><path d="${p.D1}" fill="#ff8f6b"/></g>`;
     const old = $("hero").querySelector(".grow");
@@ -578,7 +596,10 @@
   };
   // ---- 3 chain
   const FN = {
-    EX_glycogen: ["Glycogen", "Carbon cells bank it, and the two nitrogen cells burn it."],
+    EX_glycogen: [
+      "Glycogen",
+      "Carbon cells bank it, and the two nitrogen cells burn it. One carbon cell makes none because its store is already full.",
+    ],
     EX_cph: ["Cyanophycin", "The two nitrogen cells make it, and all ten carbon cells take some."],
     EX_n2: ["Nitrogen gas", "Only the two in the middle touch it."],
     EX_co2: ["CO₂", "Carbon cells take it in, and the nitrogen cells breathe it back out."],
@@ -637,14 +658,28 @@
     }
     let s = `<rect width="${w}" height="${w}" fill="var(--card)"/>`;
     Object.entries(lv).forEach(([t, d]) => (s += `<path d="${d}" fill="color-mix(in srgb,#6f8f3f ${((t / 24) * 62).toFixed(0)}%,var(--card))"/>`));
-    const p = ["", ""];
-    E.cells[i].forEach(([x, y, t]) => (p[t] += sq((x / 250) * w - 1.6, (y / 250) * w - 1.6, 3.4, 3.4)));
-    s += `<path d="${p[0]}" fill="var(--pa)"/><path d="${p[1]}" fill="var(--dz)"/><rect width="${w}" height="${w}" fill="none" stroke="var(--line)"/><text x="8" y="18" style="font-weight:700">air above</text>`;
+    const ch = [];
+    E.cells[i].forEach((c) => {
+      if (c[2] > 1) ch.push([]);
+      ch.at(-1).push(c);
+    });
+    ch.forEach((c) => {
+      let h = "";
+      const p = ["", ""];
+      c.forEach(([x, y, t]) => {
+        x = (x / 250) * w;
+        y = (y / 250) * w;
+        h += sq(x - 3, y - 3, 6.2, 6.2);
+        p[t % 2] += sq(x - 1.6, y - 1.6, 3.4, 3.4);
+      });
+      s += `<path d="${h}" fill="var(--card)"/><path d="${p[0]}" fill="var(--pa)"/><path d="${p[1]}" fill="var(--dz)"/>`;
+    });
+    s += `<rect width="${w}" height="${w}" fill="none" stroke="var(--line)"/><text x="8" y="18" style="font-weight:700">air above</text>`;
     put("f4", w, w, s);
     $("f4").style.width = w + "px";
     $("f4").style.marginInline = "auto";
     $("f4n").textContent =
-      `Greener is more ${FL[S.field]}. The deepest fifth averages ${deep < 10 && deep > 0 ? deep.toFixed(1) : Math.round(deep).toLocaleString("en-US")} µM. Each dot is a cell.`;
+      `Greener is more ${FL[S.field]}. The deepest fifth averages ${deep < 10 && deep > 0 ? deep.toFixed(1) : Math.round(deep).toLocaleString("en-US")} µM. Each dot is a cell, and a chain on top of another has a pale edge.`;
     seg(
       "f4t",
       [
@@ -659,22 +694,28 @@
     );
   };
   // ---- racks
+  const blocks = (c) => (c.toUpperCase().match(/D+/g) || []).length;
   function rack(id, rows, cols, rh) {
     const w = W(id),
-      u = Math.min(15, (w - 26) / cols),
+      u = Math.min(15, (w - 30) / cols),
       p = { P: "", D: "", p: "", d: "" };
     let s = "",
-      ring = "";
+      ring = "",
+      bar = "";
     rows.split("/").forEach((r, k) => {
       const y = k * rh + rh / 2;
       s += `<text class="s" x="0" y="${y + 4}">${k + 1}</text>`;
-      [...r].forEach((q, i) => {
-        if (q === " ") return;
-        const big = q === "p" || q === "d",
-          h = big ? rh - 3 : rh * 0.5;
-        p[q] += sq(26 + i * u, y - h / 2, u - 1, h);
-        if (q.toUpperCase() === "D" && ((r[i - 1] ?? " ") === " " || (r[i + 1] ?? " ") === " "))
-          ring += `<rect x="${(26 + i * u - 1.5).toFixed(1)}" y="${y - rh * 0.25 - 2.5}" width="${(u + 2).toFixed(1)}" height="${rh * 0.5 + 5}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+      place(r).forEach((f) => {
+        const x0 = 26 + f.x * u,
+          L = f.c.length;
+        bar += `<rect x="${(x0 - 2.5).toFixed(1)}" y="${(y - rh * 0.25 - 3).toFixed(1)}" width="${(L * u + 4).toFixed(1)}" height="${(rh * 0.5 + 6).toFixed(1)}" rx="4"/>`;
+        [...f.c].forEach((q, i) => {
+          const big = q === "p" || q === "d",
+            h = big ? rh - 3 : rh * 0.5;
+          p[q] += sq(x0 + i * u, y - h / 2, u - 1, h);
+          if (q.toUpperCase() === "D" && (!i || i === L - 1))
+            ring += `<rect x="${(x0 + i * u - 1.5).toFixed(1)}" y="${y - rh * 0.25 - 2.5}" width="${(u + 2).toFixed(1)}" height="${rh * 0.5 + 5}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+        });
       });
     });
     put(
@@ -682,6 +723,7 @@
       w,
       rh * 10,
       s +
+        `<g fill="var(--ink)" opacity=".2">${bar}</g>` +
         `<path d="${p.P}" fill="var(--pa)"/><path d="${p.D}" fill="var(--dz)"/><path d="${p.p}" fill="var(--pa2)"/><path d="${p.d}" fill="var(--dz2)"/>` +
         ring,
     );
@@ -691,6 +733,7 @@
       up = c.map((x) => x.toUpperCase());
     return {
       n: c.length,
+      mixed: up.filter((x) => blocks(x) > 1).length,
       closed: up.filter((x) => x.includes("D") && x[0] === "P" && x.at(-1) === "P").length,
       stuck: (o.match(/[pd]/g) || []).length,
       cells: up.join("").length,
@@ -699,15 +742,15 @@
   draws.f5 = () => {
     const o = D.grow[S.grow][P.f5p.i],
       q = stat(o);
-    rack("f5", o, 19, 24);
+    rack("f5", o, widest([D.grow[0].at(-1), D.grow[1].at(-1)]), 24);
     $("f5n").textContent = S.grow
       ? `${q.n} chains, ${q.closed} with their nitrogen cells closed in on both sides. A chain that ends in a nitrogen cell is bare.`
-      : `${q.cells} cells in ${q.n} chains. Nothing breaks, and orange cells are scattered through the teal.`;
+      : `This is the problem the step fixes. Nothing breaks, and ${q.mixed} of ${q.n} chains have nitrogen cells in more than one place.`;
     seg(
       "f5t",
       [
-        [0, "Any cell divides"],
-        [1, "Only the ends"],
+        [0, "Any cell divides (the problem)"],
+        [1, "Only the ends (the fix)"],
       ],
       () => S.grow,
       (v) => {
@@ -718,16 +761,20 @@
   };
   // ---- 6 one break
   const ST = [
-    ["Hour 53.4.", "Two middle cells are far past division size. Only ends can divide, so they're stuck.", [1]],
-    ["The cut.", "The chain breaks beside the bigger one, at 3,086 pg. Neither piece is half nitrogen cells, so the cut is allowed.", [2, 3]],
+    ["Hour 24.0.", "Two middle cells are past division size. Only ends can divide, so they're stuck.", [1]],
     [
-      "Hour 53.6.",
-      "The right piece has nitrogen cells already, so its cut end splits into two carbon cells and it's closed. The left piece has none, so its cut end makes them.",
-      [4, 5, 6],
+      "The cut.",
+      "Breaking beside the bigger one would leave a piece that's half nitrogen cells, so that cut isn't allowed. The chain breaks beside the other one, at 1,817 pg.",
+      [2, 3],
     ],
     [
-      "Hour 53.8.",
-      "The next cell on the left is a carbon cell. Both pieces are closed, and one chain of 10 is now two chains with 14 cells. The other big cell is still stuck.",
+      "Hour 24.2.",
+      "The right piece has nitrogen cells already, so its cut end splits into two carbon cells and it's closed. The left piece has none, so its cut end makes one.",
+      [4, 5, 7],
+    ],
+    [
+      "Hour 24.4.",
+      "The next cell on the left is a carbon cell. Both pieces are closed, and one chain of 10 is now two chains with 13 cells. The biggest cell is still stuck.",
       [7],
     ],
   ];
@@ -772,26 +819,26 @@
   };
   // ---- 7 the five runs
   const RN = [
-    ["Starting rules", "33 of 41 chains end in a bare nitrogen cell. The cap on nitrogen cells doesn't close anything by itself."],
-    ["Close the cut ends", "Every cut end closes now. But ends that were never cut keep making new nitrogen cells, and 20 chains are still bare."],
+    ["Starting rules", "28 of 38 chains end in a bare nitrogen cell. The cap on nitrogen cells doesn't close anything by itself."],
+    ["Close the cut ends", "Every cut end closes now. But ends that were never cut keep making new nitrogen cells, and 14 chains are still bare."],
     [
       "Nitrogen cells only at cuts",
-      "All 20 chains are closed. But nothing breaks after the first 1.2 hours, so 87 middle cells sit past division size with nowhere to go.",
+      "All 23 chains are closed. But only 3 breaks happen after the first 1.2 hours, so 91 middle cells sit past division size with nowhere to go.",
     ],
     [
       "Break at oversized cells",
-      "Now big cells trigger breaks, 64 of them, and only 18 are stuck. But some cuts land badly: 8 chains have no nitrogen cells and 18 are half or more.",
+      "Now big cells trigger breaks too, 63 breaks in all, and only 18 cells are stuck. But some cuts land badly: 4 chains have no nitrogen cells and 11 are half or more.",
     ],
     [
       "Keep every piece balanced",
-      "A cut can't leave a piece half nitrogen cells, and a piece with none makes one. All 43 chains close. The guard blocks a lot of cuts, though, so 56 cells are stuck.",
+      "A cut can't leave a piece half nitrogen cells, and a piece with none makes one. All 48 chains close. The guard blocks a lot of cuts, though, so 47 cells are stuck.",
     ],
   ];
   draws.f7 = () => {
     const r = D.runs[S.run],
       i = P.f7p.i,
       q = stat(r.rows[i]);
-    rack("f7", r.rows[i], 62, 22);
+    rack("f7", r.rows[i], (D.wide ??= Math.max(...D.runs.map((q) => widest(q.rows)))), 22);
     $("f7s").innerHTML =
       `<div><b>${q.closed} of ${q.n}</b><span>chains closed on both sides</span></div><div><b>${q.stuck}</b><span>middle cells too big, stuck</span></div><div><b>${r.breaks[i]}</b><span>breaks so far</span></div>`;
     $("f7n").innerHTML = `<b>${RN[S.run][0]}.</b> ${RN[S.run][1]}`;
@@ -844,7 +891,7 @@
     .forEach(
       (e) =>
         (e.innerHTML =
-          '<span><i style="background:var(--pa)"></i>carbon</span><span><i style="background:var(--dz)"></i>nitrogen</span><span><i style="background:var(--pa2);height:17px;vertical-align:-4px"></i>too big, can\'t divide</span><span><i style="background:var(--dz);outline:2px solid var(--ink);outline-offset:1px"></i>bare end</span>'),
+          '<span><i style="background:var(--pa)"></i>carbon</span><span><i style="background:var(--dz)"></i>nitrogen</span><span><i class="gapkey"></i>a gap is a break</span><span><i style="background:var(--pa2);height:17px;vertical-align:-4px"></i>too big, can\'t divide</span><span><i style="background:var(--dz);outline:2px solid var(--ink);outline-offset:1px"></i>bare end</span>'),
     );
   fetch(document.querySelector(".fb").dataset.src)
     .then((r) => r.json())

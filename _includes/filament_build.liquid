@@ -24,10 +24,10 @@
 <p>Ten carbon cells, two nitrogen cells in the middle. Stores spread along the chain by diffusion, so each kind lives on what the other makes.</p>
 <div class="fb-pair"><div class="yaml" data-step="3"></div><div class="fb-card"><div class="fb-row" id="f3t"></div><svg id="f3" role="img" aria-label="What each of the twelve cells makes or uses"></svg><p class="fb-cap" id="f3n"></p></div></div></section>
 <section id="s4"><h2>4. Put the chains in water</h2>
-<p>The water is a 2.5 mm slice, open to the air at the top. If nitrogen gas only gets in at the surface, the chains use it faster than it diffuses down, and by hour 84 the deep water has none. The published model refills the gases everywhere, so the runs below do too.</p>
+<p>The water is a 2.5 mm slice, open to the air at the top. If nitrogen gas only gets in at the surface, the chains use it faster than it diffuses down, and by hour 84 the deep water has almost none. The published model refills the gases everywhere, so the runs below do too.</p>
 <div class="fb-pair"><div class="yaml" data-step="4"></div><div class="fb-card"><div class="fb-row" id="f4t"></div><div class="fb-row" id="f4p"></div><svg id="f4" role="img" aria-label="Map of the water slice with one dissolved gas and every cell"></svg><p class="fb-cap" id="f4n"></p></div></div></section>
 <section id="s5"><h2>5. Decide who gets to divide</h2>
-<p>Let any cell divide and nitrogen cells turn up all along the chain. In the published model only the ends divide, which keeps the middle in order. But then a middle cell can only divide once a break turns it into an end, and a break leaves the chain open there.</p>
+<p>An unbroken chain should hold its nitrogen cells in one block. Let any cell divide and they turn up all along it instead. In the published model only the ends divide, which keeps the block together. But then a middle cell can only divide once a break turns it into an end, and a break leaves the chain open there.</p>
 <div class="fb-pair"><div class="yaml" data-step="5"></div><div class="fb-card"><div class="fb-row" id="f5t"></div><div class="fb-row" id="f5p"></div><svg id="f5" role="img" aria-label="Every chain in the run, one row per starting chain"></svg><div class="fb-key rk"></div><p class="fb-cap" id="f5n"></p></div></div></section>
 <section id="s6"><h2>6. Break it, then heal the ends</h2>
 <p>Here's one break from the finished run. Press a stage to see which rule is acting.</p>
@@ -37,14 +37,15 @@
 <div class="fb-pair"><div class="yaml" data-step="7"></div><div class="fb-card"><div class="fb-nums" id="f7s"></div><div class="fb-row" id="f7p"></div><svg id="f7" role="img" aria-label="Every chain in the selected run, one row per starting chain"></svg><div class="fb-key rk"></div><p class="fb-cap" id="f7n" style="color:var(--ink)"></p></div></div>
 <div class="fb-scroll"><table id="f7tab"></table></div></section>
 <section id="s8"><h2>8. Run it, then check it</h2>
-<p>Four days, one random seed. The chains grow at 0.283 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. It isn't a clean test, though, because the rate that refills carbon in the water was fitted to that same number early on.</p>
+<p>First, the shape. An unbroken chain should hold its nitrogen cells in one block, and a second block should only turn up across a break. Nothing in the rules forbids a second one outright, so I check every chain at all 481 saved moments. That's 13,965 of them in this run, and none has a second block.</p>
+<p>Then the numbers, over four days and one random seed. The chains grow at 0.284 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. It isn't a clean test, though, because the rate that refills carbon in the water was fitted to that same number early on.</p>
 <div class="fb-pair"><div class="yaml" data-step="8"></div><div class="fb-card"><svg id="f8" role="img" aria-label="Biomass over four days against the measured growth range"></svg><p class="fb-cap">Biomass without stores, relative to the start. The climbs are days and the flat stretches are nights.</p></div></div>
 <div class="fb-two"><div class="fb-card"><h3>I wrote these in</h3><ul><li>Only end cells divide.</li><li>Where a chain breaks.</li><li>A cut end keeps dividing until a carbon cell closes it. So the tidy closed blocks are a rule at work, not a discovery.</li><li>Oxygen and nitrogen gas stay at air level everywhere.</li></ul></div>
-<div class="fb-card"><h3>The metabolism decides these</h3><ul><li>How much each cell grows and stores, hour by hour.</li><li>When a chain runs short of nitrogen, which set off 11 of the 33 breaks.</li><li>Which cells outgrow their place, which set off the other 22.</li><li>Whether a healing end adds another nitrogen cell.</li></ul></div></div>
+<div class="fb-card"><h3>The metabolism decides these</h3><ul><li>How much each cell grows and stores, hour by hour.</li><li>When a chain runs short of nitrogen, which set off the first 10 of the 38 breaks.</li><li>Which cells outgrow their place, which set off the other 28.</li><li>Whether a healing end adds another nitrogen cell.</li></ul></div></div>
 <div class="fb-card" style="margin-top:16px"><h3>Still wrong</h3><ul>
-<li>56 middle cells finish past division size with no way to divide.</li>
-<li>The light is set to 100, but the lookup rounds down, so every lit cell used the trade-off drawn for 50. That needs a rerun.</li>
-<li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 46% of it, and it comes from the published growth rule.</li>
+<li>47 middle cells finish past division size with no way to divide.</li>
+<li>Some carbon cells hold more glycogen than the cap allows, up to twice as much, because sharing along the chain carries them past it.</li>
+<li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 47% of it, and it comes from the published growth rule.</li>
 <li>The published model covered a single 12-hour light period. Days two to four are past anything it was checked against.</li></ul></div>
 <details><summary>The main settings, all in one place</summary><div class="yaml" data-step="0" style="margin-top:8px"></div></details>
 <p style="margin-top:24px">Swap the genome, the strategy or the water and the same file describes a different organism.</p>
