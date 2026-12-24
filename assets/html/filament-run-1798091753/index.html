@@ -364,11 +364,12 @@ addEventListener('resize',()=>{drawGrid();drawCursor();});
 const gw=document.querySelector('.gridwrap'), xb=$('expand');
 function expand(on){gw.classList.toggle('expanded',on);xb.textContent=on?'Close':'Expand';xb.setAttribute('aria-pressed',on);
   const fe=window.frameElement;           // on the site the grid sits in a frame: let the frame fill the screen
-  if(fe){if(on){fe.dataset.expanded='1';fe.dataset.h=fe.style.height;
-      fe.style.cssText+=';position:fixed;inset:0;width:100vw;height:100vh;z-index:10000;border:0';
+  if(fe){const pw=fe.ownerDocument.defaultView;
+    if(on){fe.dataset.expanded='1';fe.dataset.h=fe.style.height;fe.dataset.y=pw.scrollY;
+      fe.style.cssText+=';position:fixed;inset:0;width:100%;height:100%;z-index:10000;border:0';
       fe.ownerDocument.body.style.overflow='hidden';}
     else{delete fe.dataset.expanded;['position','inset','width','z-index','border'].forEach(k=>fe.style.removeProperty(k));
-      fe.style.height=fe.dataset.h||'';fe.ownerDocument.body.style.overflow='';}}
+      fe.style.height=fe.dataset.h||'';fe.ownerDocument.body.style.overflow='';pw.scrollTo(0,+fe.dataset.y||0);}}
   document.body.style.overflow=on?'hidden':'';
   setTimeout(()=>{setView&&setView();drawGrid();},30);}
 xb.addEventListener('click',()=>expand(!gw.classList.contains('expanded')));
