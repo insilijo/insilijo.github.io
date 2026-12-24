@@ -619,7 +619,7 @@
     let mean = 0,
       deep = 0;
     for (let q = 0; q < 625; q++) {
-      const v = typeof a === "string" ? f.lo + ((a.charCodeAt(q) - 48) / 47) * (f.hi - f.lo) : a;
+      const v = typeof a === "string" ? f.lo + (((a[q] === "~" ? 92 : a.charCodeAt(q)) - 48) / 47) * (f.hi - f.lo) : a;
       mean += v / 625;
       if (q >= 500) deep += v / 125;
       const t = Math.round((v / hi) * 24);
