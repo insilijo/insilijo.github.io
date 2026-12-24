@@ -164,6 +164,16 @@
       n: "No cut may leave a piece that is half or more nitrogen cells. This and seed_bare_pieces went in together.",
       f: flip(4),
     },
+    {
+      t: g("    arrangement: null", "    arrangement: {kind: one_block, cell_type: DZ}"),
+      d: "    arrangement: {kind: one_block, cell_type: DZ}",
+      s: [5],
+      k: "ar",
+      n: g(
+        "The one-block rule is off in this run, so the problem can show. With it on, the same run keeps one block in every chain.",
+        "A new cell can't start a second block of nitrogen cells. It stays the kind its mother was. The five runs in step 7 come out the same with this on or off.",
+      ),
+    },
     { t: "  division:", s: [5] },
     { t: "    rule: size_quantile", s: [5] },
     { t: "    z: 1.645", s: [5], k: "z", n: "Division size is the 95th percentile of cell mass, 1,762 pg." },
@@ -745,7 +755,7 @@
     rack("f5", o, widest([D.grow[0].at(-1), D.grow[1].at(-1)]), 24);
     $("f5n").textContent = S.grow
       ? `${q.n} chains, ${q.closed} with their nitrogen cells closed in on both sides. A chain that ends in a nitrogen cell is bare.`
-      : `This is the problem the step fixes. Nothing breaks, and ${q.mixed} of ${q.n} chains have nitrogen cells in more than one place.`;
+      : `This is the problem the step fixes, run with the one-block rule off. Nothing breaks, and ${q.mixed} of ${q.n} chains have nitrogen cells in more than one place.`;
     seg(
       "f5t",
       [
