@@ -392,6 +392,7 @@ html[data-theme="dark"] .fb {
 }
 .fb .kinds b {
   display: block;
+  font-weight: 700;
   font-size: 15px;
   margin-top: 4px;
 }
