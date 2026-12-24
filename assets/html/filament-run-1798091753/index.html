@@ -133,8 +133,8 @@ html.framed .viz-root h1{display:none}
 .viz-root .fxbar i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:2px}
 .viz-root .fxv{text-align:right;font-variant-numeric:tabular-nums}
 .viz-root .gridwrap.expanded{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:12px 14px;
- background:var(--surface-1);overflow:auto;box-sizing:border-box}
-.viz-root .gridwrap.expanded canvas{width:min(100%,calc(100vh - 200px));min-width:240px;margin:0 auto}
+ background:var(--surface-1);overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
+.viz-root .gridwrap.expanded canvas{width:min(100%,calc(100vh - 200px));min-width:240px;margin:0 auto;box-sizing:border-box}
 .viz-root .gridwrap.expanded .sub{display:none}
 .viz-root #expand{margin-left:auto}
 </style></head>
