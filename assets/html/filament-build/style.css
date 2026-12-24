@@ -363,6 +363,56 @@ html[data-theme="dark"] .fb {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.fb .kinds {
+  display: grid;
+  gap: 8px;
+}
+.fb .kinds button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.fb .kinds button.on {
+  border-color: var(--warm);
+  box-shadow: inset 3px 0 0 var(--warm);
+}
+.fb .kinds span {
+  font-size: 14px;
+  line-height: 1.4;
+  align-self: start;
+}
+.fb .kinds b {
+  display: block;
+  font-size: 15px;
+  margin-top: 4px;
+}
+.fb .kinds svg {
+  width: 120px;
+  max-width: 100%;
+}
+.fb .kinds i {
+  height: 2px;
+  background: var(--soft);
+  position: relative;
+}
+.fb .kinds i:after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -5px;
+  border: 6px solid transparent;
+  border-left-color: var(--soft);
+  border-right: 0;
+}
 .fb .fb-film {
   display: grid;
   gap: 8px;
