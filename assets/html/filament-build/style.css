@@ -1,0 +1,422 @@
+/* Styles for the "How to build a filament" walkthrough. Everything is scoped to .fb. */
+.fb {
+  color-scheme: light;
+  --bg: #fafaf8;
+  --card: #fff;
+  --ink: #1a1a1a;
+  --soft: #62625f;
+  --line: rgba(0, 0, 0, 0.12);
+  --acc: #1a6b7c;
+  --warm: #d24e2a;
+  --pa: #1a6b7c;
+  --dz: #d24e2a;
+  --pa2: #0b3640;
+  --dz2: #7d2b16;
+  --day: #f3f1e8;
+  --night: #15262d;
+  --on: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+html[data-theme="dark"] .fb {
+  color-scheme: dark;
+  --bg: #1c1c1d;
+  --card: #212529;
+  --ink: #e8e8e8;
+  --soft: #a5a5a5;
+  --line: #424246;
+  --acc: #3fb0d1;
+  --warm: #ef7a55;
+  --pa: #2698ba;
+  --dz: #ef7a55;
+  --pa2: #a5e3f5;
+  --dz2: #ffd0bf;
+  --day: #34383a;
+  --night: #0f171b;
+  --on: #1c1c1d;
+}
+.fb * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.fb h2 {
+  font-size: clamp(1.45rem, 3.2vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+  padding-top: 14px;
+  position: relative;
+}
+.fb h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--warm);
+}
+.fb h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.fb p {
+  max-width: 68ch;
+  margin: 0 0 12px;
+}
+.fb .fb-lead {
+  font-size: 1.12rem;
+}
+.fb section {
+  margin-top: 64px;
+}
+.fb .fb-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .fb .fb-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fb section {
+    margin-top: 52px;
+  }
+}
+.fb .fb-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.fb .fb-cap {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+  margin: 10px 0 0;
+  max-width: none;
+}
+.fb svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.fb svg text {
+  font:
+    500 13px Inter,
+    system-ui,
+    sans-serif;
+  fill: var(--ink);
+}
+.fb svg .s {
+  fill: var(--soft);
+}
+/* settings */
+.fb .yaml {
+  background: #10262e;
+  color: #dfe9ec;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fb .yhead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #9db7bf;
+  padding: 9px 14px;
+  border-bottom: 1px solid #24424c;
+}
+.fb .ylines {
+  overflow-x: auto;
+  padding: 10px 0;
+  font:
+    12.5px/1.75 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.fb .ylines > * {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 14px;
+  white-space: pre;
+  text-align: left;
+}
+.fb .ylines .dim {
+  opacity: 0.55;
+}
+.fb .ylines button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  padding-left: 11px;
+  cursor: pointer;
+}
+.fb .ylines button .v,
+.fb .ylines button .k {
+  text-decoration: underline dotted #6f97a3;
+  text-underline-offset: 4px;
+}
+.fb .ylines button:hover {
+  background: #1a3944;
+}
+.fb .ylines button.on {
+  background: #1f4653;
+  border-left-color: #ef7a55;
+}
+.fb .ylines button.off {
+  opacity: 0.5;
+}
+.fb .k {
+  color: #8fd0e0;
+}
+.fb .v {
+  color: #ffc3a8;
+}
+.fb .c {
+  color: #8aa3ab;
+}
+.fb .fb-note {
+  border-top: 1px solid #24424c;
+  padding: 10px 14px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dfe9ec;
+  min-height: 66px;
+}
+.fb pre.fb-code {
+  margin: 16px 0 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 0;
+  overflow-x: auto;
+  font:
+    12.5px/1.75 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.fb pre.fb-code span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 14px;
+}
+.fb pre.fb-code .on {
+  background: color-mix(in srgb, var(--warm) 20%, transparent);
+}
+/* controls */
+.fb .fb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.fb .fb-btn {
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fb .fb-btn[aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--bg);
+}
+.fb .fb-btn.go {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: var(--on);
+  min-width: 76px;
+}
+.fb input[type="range"] {
+  flex: 1 1 130px;
+  height: 32px;
+  accent-color: var(--acc);
+}
+.fb .fb-hr {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  min-width: 9.5em;
+}
+.fb :focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 2px;
+}
+.fb .fb-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 10px;
+}
+.fb .fb-key i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.fb .fb-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+.fb .fb-nums b {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(1.25rem, 5vw, 1.55rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.fb .fb-nums span {
+  font-size: 13px;
+  line-height: 1.35;
+  display: block;
+  color: var(--soft);
+}
+.fb .fb-scroll {
+  overflow-x: auto;
+}
+@media (max-width: 480px) {
+  .fb th,
+  .fb td {
+    padding-inline: 5px !important;
+  }
+}
+.fb table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.fb th,
+.fb td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+.fb td {
+  white-space: nowrap;
+}
+.fb th:first-child,
+.fb td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+.fb th {
+  font-weight: 600;
+  color: var(--soft);
+}
+.fb tr.on td {
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+}
+.fb td button {
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--acc);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fb .fb-film {
+  display: grid;
+  gap: 8px;
+}
+.fb .fb-film button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.fb .fb-film button.on {
+  border-color: var(--warm);
+  box-shadow: inset 3px 0 0 var(--warm);
+}
+.fb .fb-film span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fb .fb-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 620px) {
+  .fb .fb-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.fb ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.fb li {
+  margin: 0 0 7px;
+}
+.fb details {
+  margin-top: 18px;
+}
+.fb summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--acc);
+  padding: 8px 0;
+}
+.fb a {
+  color: var(--acc);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb .grow {
+    animation: fb-grow 6s linear both;
+  }
+}
+@keyframes fb-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
