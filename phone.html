@@ -1,0 +1,4 @@
+<!doctype html><title>phone</title><body style="margin:0;background:#888;display:flex;gap:10px"><script>
+const q=new URLSearchParams(location.hash.slice(1)),t=q.get('t');
+for(const y of (q.get('y')||'0').split(',')){const f=document.createElement('iframe');f.src='projects/filament-run/index.html';f.style='width:390px;height:940px;border:0;flex:none';document.body.append(f);f.onload=()=>{const w=f.contentWindow;if(t){w.document.documentElement.setAttribute('data-theme',t)}setTimeout(()=>w.scrollTo({top:+y,behavior:'instant'}),2500)}}
+</script>
