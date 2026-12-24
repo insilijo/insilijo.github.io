@@ -8,226 +8,59 @@
   const F1 = { glycogen: 0, cph: 1, co2: 2, o2: 3, n2: 4, nh3: 5 };
   // ---- the settings: t text, s steps that show it, k id, n note, f act on press, on lit?, off dimmed?, w in the whole file
   const L = [
-    { t: "cells:", s: [1, 3, 5, 6, 7] },
-    { t: "  types:", s: [1] },
+    { t: "environment:", s: [1, 2] },
     {
-      t: "    PA:                    # fixes carbon",
-      s: [1],
-      k: "PA",
-      n: "PA is a photoautotroph, a plain photosynthetic cell. It has light, but it needs its nitrogen from someone else.",
-      f: () => (S.type = "PA"),
+      t: "  kind: ocean",
+      s: [1, 2],
+      k: "ek",
+      n1: "Blank, it's a grid, whatever is dissolved in it, and how that spreads. An ocean adds daylight that fades with depth, air across the top, and gases held at air level.",
+      n: "This is what makes it an ocean: daylight that fades with depth, though hardly at all over 2.5 mm, air across the top, and gases held at air level. A flask would be another kind, with rules of its own.",
     },
-    { t: "      genome: iTri101", s: [1] },
-    {
-      t: "      produces: EX_glycogen",
-      s: [1],
-      k: "PAg",
-      n: "Its store is glycogen, a sugar reserve. Whatever it banks, its neighbors can use.",
-      f: () => (S.type = "PA"),
-      a: "glycogen",
-    },
-    {
-      t: "      consumes: EX_cph",
-      s: [1],
-      k: "PAc",
-      n: "cph is cyanophycin, the nitrogen store that the other kind makes.",
-      f: () => (S.type = "PA"),
-      a: "cph",
-    },
-    {
-      t: "    DZ:                    # fixes nitrogen",
-      s: [1],
-      k: "DZ",
-      n: "DZ is a diazocyte. It pulls nitrogen gas out of the water, and burns oxygen to protect the enzyme that does it.",
-      f: () => (S.type = "DZ"),
-    },
-    { t: "      genome: iTri101", s: [1] },
-    { t: "      produces: EX_cph", s: [1], k: "DZc", n: "It banks fixed nitrogen as cyanophycin.", f: () => (S.type = "DZ"), a: "cph" },
-    {
-      t: "      consumes: EX_glycogen",
-      s: [1],
-      k: "DZg",
-      n: "It gets its carbon and energy from the glycogen its neighbors make.",
-      f: () => (S.type = "DZ"),
-      a: "glycogen",
-    },
-    { t: "  topology:", s: [3, 5, 6, 7] },
-    { t: "    kind: filament", s: [3] },
-    { t: "    n_filaments: 10", s: [3], k: "nf", n: "Ten of these chains go in the water, 120 cells in all." },
-    { t: "    cells_per_filament: 12", s: [3], k: "cf", n: "Twelve cells to a chain, as the published code seeds them." },
-    { t: "    seeding:", s: [3] },
-    { t: "      pattern: central_block", s: [3] },
-    { t: "      count: 2", s: [3], k: "ct", n: "Two nitrogen cells, side by side in the middle." },
-    { t: "    store_sharing:", s: [3] },
-    {
-      t: "      kind: free_diffusion",
-      s: [3],
-      k: "ss",
-      n: "Stores move along the chain on their own, no pumps. A chain nearly evens out within one step.",
-    },
-    { t: "      diffusivity_um2_per_s:", s: [3] },
-    {
-      t: "        EX_glycogen: 488",
-      s: [3],
-      k: "dg",
-      n: "How fast glycogen spreads. Press to see who makes it and who uses it.",
-      f: () => (S.flux = "EX_glycogen"),
-    },
-    {
-      t: "        EX_cph: 1307",
-      s: [3],
-      k: "dc",
-      n: "How fast cyanophycin spreads, more than twice as fast as glycogen.",
-      f: () => (S.flux = "EX_cph"),
-    },
-    { t: "    division:", s: [5, 7] },
-    {
-      t: () => (S.grow ? "      kind: anywhere" : "      kind: ends_only"),
-      s: [5],
-      w: 0,
-      k: "dv",
-      n: () =>
-        S.grow
-          ? "Any cell past division size splits where it is. Press to go back to the ends only."
-          : "Only the two end cells may divide, and the new cell goes on the outside.",
-      f: () => (S.grow = 1 - S.grow),
-    },
-    {
-      t: () => "      kind: " + ["in_place", "ends_only", "anywhere", "anywhere"][S.run],
-      d: "      kind: anywhere",
-      s: [7],
-      k: "r1",
-      n: () =>
-        [
-          "Any cell can split, and the chain's needs pick what the new cell is.",
-          "Only the two end cells may split.",
-          "Any cell can split, and the new cell is a copy.",
-          "Any cell can split, and the new cell is a copy.",
-        ][S.run] + " Press for the next rule.",
-      f: () => (S.run = S.run > 1 ? 0 : S.run + 1),
-    },
-    { t: "    split:", s: [5, 6, 7] },
-    {
-      t: "      kind: break_at_biggest",
-      s: [5, 6],
-      k: "bb",
-      n: "A chain breaks beside its biggest middle cell if that cell is past division size and still hasn't split. A chain of six or fewer never breaks.",
-    },
-    {
-      t: () => (S.run ? "      kind: break_at_biggest" : "      kind: longest_filler_run"),
-      w: 0,
-      s: [7],
-      k: "sp",
-      n: () => (S.run ? "A chain breaks beside a middle cell that has outgrown its size." : "Chains only break past 100 cells, so none break here."),
-    },
-    { t: "      min_piece: 2", s: [5, 6], k: "mp", n: "Neither piece of a break can be a single cell." },
-    { t: "  division:", s: [5, 7] },
-    { t: "    rule: size_quantile", s: [5] },
-    { t: "    z: 1.645", s: [5], k: "z", n: "Division size is the 95th percentile of cell mass, 1,762 pg." },
-    {
-      t: () => "    store_heavy: " + (S.run < 3),
-      d: "    store_heavy: false",
-      s: [7],
-      k: "sh",
-      n: () =>
-        S.run < 3
-          ? "A cell stuffed with stores divides however small it is. Press to turn that off."
-          : "Only a full-size cell divides, however much it has stored.",
-      f: () => (S.run = S.run < 3 ? 3 : 2),
-    },
-    { t: "  differentiation:", s: [6] },
-    {
-      t: "    rule: nitrogen_carbon_need",
-      s: [6],
-      k: "df",
-      n: "Picks what a new cell at a cut end is. It fixes nitrogen when the chain is making less nitrogen than carbon, each measured against what growth needs.",
-    },
-    { t: "genomes:", s: [1] },
-    { t: "  iTri101:", s: [1] },
-    {
-      t: "    network: iTery101_adj",
-      s: [1],
-      k: "net",
-      n: "The adjusted network that shipped with the published model. Every cell solves its own copy of it.",
-    },
-    { t: "fronts:", s: [2] },
-    { t: "  n_points: 21", s: [2], k: "np", n: "Fix growth at 21 levels, find the most storage possible at each one, and join the dots." },
-    {
-      t: "  light_bins: [0, 12.5, 25, 50, 100, 200]",
-      s: [2],
-      k: "lb",
-      n: "Curves are worked out ahead of time for set light levels, and a cell looks up the nearest one below.",
-    },
-    {
-      t: "  light_tolerance_rel: 0.001",
-      s: [2],
-      k: "lt",
-      n: "The surface light is 100, but just under the surface it reads 99.99, and rounding down would use the curve for 50. This closes that gap. An earlier version of this page ran without it.",
-    },
-    { t: "strategy:", s: [2] },
-    {
-      t: "  kind: held_objective",
-      s: [2],
-      k: "ho",
-      n: "The weights stay fixed for the whole run. They came from matching the published model to culture data, so they're fitted.",
-    },
-    { t: "  objective:", s: [2] },
-    {
-      t: () => `    PA: {growth: ${(S.w.PA / 100).toFixed(2)}, storage: ${(1 - S.w.PA / 100).toFixed(2)}}`,
-      d: "    PA: {growth: 0.08, storage: 0.92}",
-      s: [2],
-      k: "wP",
-      n: "Carbon cells lean hard toward storing. Drag the slider to change it.",
-      f: () => (S.type = "PA"),
-    },
-    {
-      t: () => `    DZ: {growth: ${(S.w.DZ / 100).toFixed(2)}, storage: ${(1 - S.w.DZ / 100).toFixed(2)}}`,
-      d: "    DZ: {growth: 0.06, storage: 0.94}",
-      s: [2],
-      k: "wD",
-      n: "Nitrogen cells lean a little further.",
-      f: () => (S.type = "DZ"),
-    },
-    { t: "environment:", s: [4] },
-    { t: "  grid: {nx: 25, ny: 25, dx_um: 100}", s: [4], k: "gr", n: "25 by 25 squares, each 0.1 mm across. A chain can span a few." },
-    { t: "  fields:", s: [4] },
+    { t: "  grid: {nx: 25, ny: 25, dx_um: 100}", s: [2], k: "gr", n: "25 by 25 squares, each 0.1 mm across. A chain can span a few." },
+    { t: "  fields:", s: [2] },
     {
       t: "    co2: {initial_uM: 2502.3, diffusivity_um2_s: 1900}",
-      s: [4],
+      s: [2],
       k: "co2",
       n: "Dissolved carbon. Press to map it.",
       f: () => (S.field = "co2"),
     },
     {
       t: "    o2:  {initial_uM: 210, diffusivity_um2_s: 2100}",
-      s: [4],
+      s: [2],
       k: "o2",
       n: "Oxygen, which the carbon cells make and the nitrogen cells have to get rid of.",
       f: () => (S.field = "o2"),
     },
     {
       t: "    nh3: {initial_uM: 0, diffusivity_um2_s: 1600}",
-      s: [4],
+      s: [2],
       k: "nh3",
       n: "Ammonia that leaks out of the cells.",
       f: () => (S.field = "nh3"),
     },
     {
       t: "    n2:  {initial_uM: 480, diffusivity_um2_s: 1900}",
-      s: [4],
+      s: [2],
       k: "n2",
       n: "Nitrogen gas, the only nitrogen the chains start with outside their own stores.",
       f: () => (S.field = "n2"),
     },
-    { t: "  agents:", s: [4] },
-    { t: "    - type: diffusion", s: [4] },
-    { t: "    - type: surface_exchange", s: [4], k: "se", n: "The top row trades gas with the air each step." },
-    { t: "      edge: top", s: [4] },
-    { t: "    - type: gas_saturation", s: [4] },
+    {
+      t: "  light: {kind: depth, extinction_per_um: 2.625e-08}",
+      s: [2],
+      k: "li",
+      n: "Daylight fades with depth. Over a slice this thin it loses less than a hundredth of a percent.",
+    },
+    { t: "  agents:", s: [2] },
+    { t: "    - type: diffusion", s: [2] },
+    { t: "    - type: surface_exchange", s: [2], k: "se", n: "The top row trades gas with the air each step." },
+    { t: "      edge: top", s: [2] },
+    { t: "    - type: gas_saturation", s: [2] },
     {
       t: () => (S.gas ? "      equilibrium_uM: {o2: 210}" : "      equilibrium_uM: {o2: 210, n2: 480}"),
       d: "      equilibrium_uM: {o2: 210, n2: 480}",
-      s: [4],
+      s: [2],
       k: "gs",
       n: () =>
         S.gas
@@ -241,7 +74,7 @@
     {
       t: () => (S.gas ? "      direction: vent" : "      direction: both"),
       d: "      direction: both",
-      s: [4],
+      s: [2],
       k: "gd",
       n: () =>
         S.gas
@@ -252,24 +85,212 @@
         S.field = "n2";
       },
     },
-    { t: "    - type: gas_saturation", s: [4] },
-    { t: "      equilibrium_uM: {co2: 2502.3}", s: [4] },
+    { t: "    - type: gas_saturation", s: [2] },
+    { t: "      equilibrium_uM: {co2: 2502.3}", s: [2] },
     {
       t: "      rate_per_step: 0.05",
-      s: [4],
+      s: [2],
       k: "cr",
       n: "Dissolved carbon refills slowly. This rate was fitted so that growth matched cultures.",
       f: () => (S.field = "co2"),
     },
-    { t: "simulation:", s: [8] },
-    { t: "  dt_h: 0.1", s: [8], k: "dt", n: "Six minutes a step, 960 steps in all." },
-    { t: "  hours: 96", s: [8] },
-    { t: "  seed: 0", s: [8], k: "sd", n: "One seed. Two others, run for three days, gave chains of 16 to 29 cells." },
-    { t: "  light_schedule:", s: [8] },
-    { t: "    kind: square", s: [8] },
-    { t: "    surface: 100           # uE/m2/s", s: [8] },
-    { t: "    photoperiod_h: 12", s: [8], k: "pp", n: "Twelve hours on, twelve off." },
-    { t: "    period_h: 24", s: [8] },
+    { t: "cells:", s: [1, 3, 5, 6, 7, 8] },
+    { t: "  types:", s: [1, 3] },
+    {
+      t: "    PA:                    # fixes carbon",
+      s: [1, 3],
+      k: "PA",
+      n1: "Blank, a cell has a mass, stores and a metabolism to solve. PA says which stores this kind makes and eats, and which reactions are open.",
+      n: "PA is a photoautotroph, a plain photosynthetic cell. It has light, but it needs its nitrogen from someone else.",
+      f: () => (S.type = "PA"),
+    },
+    { t: "      genome: iTri101", s: [3] },
+    {
+      t: "      produces: EX_glycogen",
+      s: [3],
+      k: "PAg",
+      n: "Its store is glycogen, a sugar reserve. Whatever it banks, its neighbors can use.",
+      f: () => (S.type = "PA"),
+      a: "glycogen",
+    },
+    {
+      t: "      consumes: EX_cph",
+      s: [3],
+      k: "PAc",
+      n: "cph is cyanophycin, the nitrogen store that the other kind makes.",
+      f: () => (S.type = "PA"),
+      a: "cph",
+    },
+    {
+      t: "    DZ:                    # fixes nitrogen",
+      s: [1, 3],
+      k: "DZ",
+      n1: "The second kind of cell, built on the same blank one.",
+      n: "DZ is a diazocyte. It pulls nitrogen gas out of the water, and burns oxygen to protect the enzyme that does it.",
+      f: () => (S.type = "DZ"),
+    },
+    { t: "      genome: iTri101", s: [3] },
+    { t: "      produces: EX_cph", s: [3], k: "DZc", n: "It banks fixed nitrogen as cyanophycin.", f: () => (S.type = "DZ"), a: "cph" },
+    {
+      t: "      consumes: EX_glycogen",
+      s: [3],
+      k: "DZg",
+      n: "It gets its carbon and energy from the glycogen its neighbors make.",
+      f: () => (S.type = "DZ"),
+      a: "glycogen",
+    },
+    { t: "  topology:", s: [1, 5, 6, 7, 8] },
+    {
+      t: "    kind: filament",
+      s: [1, 5],
+      k: "gk",
+      n1: "Blank, a group knows who is in it, and a group can sit inside another group. A filament adds an order along the chain, sharing with the cells next door, dividing in place, and breaking.",
+      n: "A filament is one kind of group. It puts its cells in order and brings three rules: sharing, below, then dividing and breaking in the next two steps.",
+    },
+    { t: "    n_filaments: 10", s: [5], k: "nf", n: "Ten of these chains go in the water, 120 cells in all." },
+    { t: "    cells_per_filament: 12", s: [5], k: "cf", n: "Twelve cells to a chain, as the published code seeds them." },
+    { t: "    seeding:", s: [5] },
+    { t: "      pattern: central_block", s: [5] },
+    { t: "      count: 2", s: [5], k: "ct", n: "Two nitrogen cells, side by side in the middle." },
+    { t: "    store_sharing:", s: [5] },
+    {
+      t: "      kind: free_diffusion",
+      s: [5],
+      k: "ss",
+      n: "Stores move along the chain on their own, no pumps. A chain nearly evens out within one step.",
+    },
+    { t: "      diffusivity_um2_per_s:", s: [5] },
+    {
+      t: "        EX_glycogen: 488",
+      s: [5],
+      k: "dg",
+      n: "How fast glycogen spreads. Press to see who makes it and who uses it.",
+      f: () => (S.flux = "EX_glycogen"),
+    },
+    {
+      t: "        EX_cph: 1307",
+      s: [5],
+      k: "dc",
+      n: "How fast cyanophycin spreads, more than twice as fast as glycogen.",
+      f: () => (S.flux = "EX_cph"),
+    },
+    { t: "    division:", s: [6, 8] },
+    {
+      t: () => (S.grow ? "      kind: anywhere" : "      kind: ends_only"),
+      s: [6],
+      w: 0,
+      k: "dv",
+      n: () =>
+        S.grow
+          ? "Any cell past division size splits where it is. Press to go back to the ends only."
+          : "Only the two end cells may divide, and the new cell goes on the outside.",
+      f: () => (S.grow = 1 - S.grow),
+    },
+    {
+      t: () => "      kind: " + ["in_place", "ends_only", "anywhere", "anywhere"][S.run],
+      d: "      kind: anywhere",
+      s: [8],
+      k: "r1",
+      n: () =>
+        [
+          "Any cell can split, and the chain's needs pick what the new cell is.",
+          "Only the two end cells may split.",
+          "Any cell can split, and the new cell is a copy.",
+          "Any cell can split, and the new cell is a copy.",
+        ][S.run] + " Press for the next rule.",
+      f: () => (S.run = S.run > 1 ? 0 : S.run + 1),
+    },
+    { t: "    split:", s: [6, 7, 8] },
+    {
+      t: "      kind: break_at_biggest",
+      s: [6, 7],
+      k: "bb",
+      n: "A chain breaks beside its biggest middle cell if that cell is past division size and still hasn't split. A chain of six or fewer never breaks.",
+    },
+    {
+      t: () => (S.run ? "      kind: break_at_biggest" : "      kind: longest_filler_run"),
+      w: 0,
+      s: [8],
+      k: "sp",
+      n: () => (S.run ? "A chain breaks beside a middle cell that has outgrown its size." : "Chains only break past 100 cells, so none break here."),
+    },
+    { t: "      min_piece: 2", s: [6, 7], k: "mp", n: "Neither piece of a break can be a single cell." },
+    { t: "  division:", s: [6, 8] },
+    { t: "    rule: size_quantile", s: [6] },
+    { t: "    z: 1.645", s: [6], k: "z", n: "Division size is the 95th percentile of cell mass, 1,762 pg." },
+    {
+      t: () => "    store_heavy: " + (S.run < 3),
+      d: "    store_heavy: false",
+      s: [8],
+      k: "sh",
+      n: () =>
+        S.run < 3
+          ? "A cell stuffed with stores divides however small it is. Press to turn that off."
+          : "Only a full-size cell divides, however much it has stored.",
+      f: () => (S.run = S.run < 3 ? 3 : 2),
+    },
+    { t: "  differentiation:", s: [7] },
+    {
+      t: "    rule: nitrogen_carbon_need",
+      s: [7],
+      k: "df",
+      n: "Picks what a new cell at a cut end is. It fixes nitrogen when the chain is making less nitrogen than carbon, each measured against what growth needs.",
+    },
+    { t: "genomes:", s: [3] },
+    { t: "  iTri101:", s: [3] },
+    {
+      t: "    network: iTery101_adj",
+      s: [3],
+      k: "net",
+      n: "The adjusted network that shipped with the published model. Every cell solves its own copy of it.",
+    },
+    { t: "fronts:", s: [4] },
+    { t: "  n_points: 21", s: [4], k: "np", n: "Fix growth at 21 levels, find the most storage possible at each one, and join the dots." },
+    {
+      t: "  light_bins: [0, 12.5, 25, 50, 100, 200]",
+      s: [4],
+      k: "lb",
+      n: "Curves are worked out ahead of time for set light levels, and a cell looks up the nearest one below.",
+    },
+    {
+      t: "  light_tolerance_rel: 0.001",
+      s: [4],
+      k: "lt",
+      n: "The surface light is 100, but just under the surface it reads 99.99, and rounding down would use the curve for 50. This closes that gap. An earlier version of this page ran without it.",
+    },
+    { t: "strategy:", s: [4] },
+    {
+      t: "  kind: held_objective",
+      s: [4],
+      k: "ho",
+      n: "The weights stay fixed for the whole run. They came from matching the published model to culture data, so they're fitted.",
+    },
+    { t: "  objective:", s: [4] },
+    {
+      t: () => `    PA: {growth: ${(S.w.PA / 100).toFixed(2)}, storage: ${(1 - S.w.PA / 100).toFixed(2)}}`,
+      d: "    PA: {growth: 0.08, storage: 0.92}",
+      s: [4],
+      k: "wP",
+      n: "Carbon cells lean hard toward storing. Drag the slider to change it.",
+      f: () => (S.type = "PA"),
+    },
+    {
+      t: () => `    DZ: {growth: ${(S.w.DZ / 100).toFixed(2)}, storage: ${(1 - S.w.DZ / 100).toFixed(2)}}`,
+      d: "    DZ: {growth: 0.06, storage: 0.94}",
+      s: [4],
+      k: "wD",
+      n: "Nitrogen cells lean a little further.",
+      f: () => (S.type = "DZ"),
+    },
+    { t: "simulation:", s: [9] },
+    { t: "  dt_h: 0.1", s: [9], k: "dt", n: "Six minutes a step, 960 steps in all." },
+    { t: "  hours: 96", s: [9] },
+    { t: "  seed: 0", s: [9], k: "sd", n: "One seed. Two others, run for three days, gave chains of 16 to 29 cells." },
+    { t: "  light_schedule:", s: [9] },
+    { t: "    kind: square", s: [9] },
+    { t: "    surface: 100           # uE/m2/s", s: [9] },
+    { t: "    photoperiod_h: 12", s: [9], k: "pp", n: "Twelve hours on, twelve off." },
+    { t: "    period_h: 24", s: [9] },
   ];
   const val = (x) => (typeof x === "function" ? x() : x),
     esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -282,7 +303,7 @@
       (m[4] ? `<span class="c">${m[4]}</span>` : "")
     );
   }
-  const START = { 1: "PA", 2: "wP", 3: "ct", 4: "gs", 5: "dv", 6: "bb", 7: "sh", 8: "sd" };
+  const START = { 1: "ek", 2: "gs", 3: "PA", 4: "wP", 5: "ct", 6: "dv", 7: "bb", 8: "sh", 9: "sd" };
   function yaml() {
     document.querySelectorAll(".yaml").forEach((el) => {
       const st = +el.dataset.step,
@@ -292,23 +313,25 @@
         fo = document.activeElement?.dataset?.k,
         had = el.contains(document.activeElement);
       el.innerHTML =
-        `<div class="yhead"><span>settings</span><span>${st ? "block " + st + " of 8" : "the finished run"}</span></div><div class="ylines">` +
+        `<div class="yhead"><span>settings</span><span>${st ? "block " + st + " of 9" : "the finished run"}</span></div><div class="ylines">` +
         ls
           .map((l) => {
             const t = st ? val(l.t) : l.d || (l.r ? val(l.t).replace("false", "true") : val(l.t));
             if (!st || !l.k) return `<div class="${st && !l.k && /:$/.test(t) ? "dim" : ""}">${paint(t)}</div>`;
-            return `<button type="button" data-k="${l.k}" class="${l.k === cur ? "on" : ""}${st === 7 && l.r && S.run < l.r ? " off" : ""}"${st === 7 && l.r ? ` aria-pressed="${S.run >= l.r}"` : ""}>${paint(st === 6 && l.r ? t.replace("false", "true") : t)}</button>`;
+            return `<button type="button" data-k="${l.k}" class="${l.k === cur ? "on" : ""}${st === 8 && l.r && S.run < l.r ? " off" : ""}"${st === 8 && l.r ? ` aria-pressed="${S.run >= l.r}"` : ""}>${paint(st === 7 && l.r ? t.replace("false", "true") : t)}</button>`;
           })
           .join("") +
         "</div>" +
-        (st ? `<div class="fb-note" aria-live="polite">${val(L.find((l) => l.k === cur && l.s.includes(st)).n)}</div>` : "");
+        (st
+          ? `<div class="fb-note" aria-live="polite">${val(((q) => (st === 1 && q.n1) || q.n)(L.find((l) => l.k === cur && l.s.includes(st))))}</div>`
+          : "");
       el.querySelector(".ylines").scrollLeft = sx;
       el.querySelectorAll("button").forEach(
         (b) =>
           (b.onclick = () => {
             const l = L.find((q) => q.k === b.dataset.k && q.s.includes(st));
             S.line[st] = l.k;
-            if (l.f && st !== 6) l.f();
+            if (l.f && st !== 7 && st > 1) l.f();
             all();
           }),
       );
@@ -413,10 +436,60 @@
     const e = cols[n - 1].split(" ");
     $("hcap").textContent = `12 cells become ${e.join("").length}, ${e.length > 1 ? `in ${e.length} chains` : "still in one chain"}`;
   };
-  // ---- 1 cells
+  // ---- the blank parts and the kinds this page picks
+  const KN = [
+    ["ek", "Somewhere to be", "a grid, what's dissolved in it, how it spreads", "An ocean", "fading daylight, air on top, gases at air level"],
+    ["gk", "A group", "who's in it, and groups inside groups", "A filament", "an order, sharing next door, dividing, breaking"],
+    ["PA", "A cell", "a mass, stores, a metabolism to solve", "Two kinds of cell", "one fixes carbon, one fixes nitrogen"],
+  ];
+  const pic = (r, k) => {
+    const b = (x, y, c, z = 11) => `<rect x="${x}" y="${y}" width="${z}" height="${z}" rx="2" fill="${c}"/>`,
+      o = 'none" stroke="var(--soft)" stroke-width="1.5';
+    let s = "";
+    if (!r) {
+      for (let y = 0; y < 4; y++)
+        for (let x = 0; x < 9; x++)
+          s += `<rect x="${6 + x * 12}" y="${6 + y * 12}" width="12" height="12" fill="${k ? `color-mix(in srgb,#3aa6c4 ${18 + y * 18}%,var(--card))` : "none"}" stroke="var(--line)"/>`;
+      if (k)
+        s += '<path d="M6 6q6.75-7 13.5 0t13.5 0 13.5 0 13.5 0 13.5 0 13.5 0 13.5 0 13.5 0" fill="none" stroke="var(--acc)" stroke-width="2.5"/>';
+    } else if (r === 1) {
+      if (k) for (let i = 0; i < 8; i++) s += b(8 + i * 13, 24, i === 3 || i === 4 ? "var(--dz)" : "var(--pa)");
+      else
+        s =
+          `<rect x="6" y="5" width="108" height="50" rx="14" fill="none" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 4"/>` +
+          [
+            [20, 14],
+            [48, 32],
+            [60, 12],
+            [88, 26],
+            [30, 36],
+            [80, 42],
+          ]
+            .map(([x, y]) => b(x, y - 2, o))
+            .join("");
+    } else s = k ? b(28, 17, "var(--pa)", 26) + b(66, 17, "var(--dz)", 26) : b(47, 17, o, 26);
+    return `<svg viewBox="0 0 120 60" aria-hidden="true">${s}</svg>`;
+  };
+  draws.f0 = () => {
+    const c = S.line[1] ?? START[1],
+      on = c === "DZ" ? "PA" : c;
+    $("f0").innerHTML = KN.map(
+      ([k, a, b, d, e], r) =>
+        `<button type="button" class="${k === on ? "on" : ""}" aria-pressed="${k === on}"><span>${pic(r, 0)}<b>${a}</b>${b}</span><i aria-hidden="true"></i><span>${pic(r, 1)}<b>${d}</b>${e}</span></button>`,
+    ).join("");
+    [...$("f0").children].forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          S.line[1] = KN[i][0];
+          all();
+          $("f0").children[i].focus({ preventScroll: true });
+        }),
+    );
+  };
+  // ---- cells
   draws.f1 = () => {
     const w = W("f1"),
-      a = L.find((l) => l.k === (S.line[1] ?? "PA"))?.a;
+      a = L.find((l) => l.k === (S.line[3] ?? "PA"))?.a;
     let s = "";
     [
       [
@@ -479,12 +552,12 @@
       .forEach(
         (q) =>
           (q.onclick = () => {
-            S.type = S.line[1] = q.dataset.t;
+            S.type = S.line[3] = q.dataset.t;
             all();
           }),
       );
   };
-  // ---- 2 trade-off
+  // ---- trade-off
   function meet(p, k) {
     for (let i = 1; i < p.length; i++) {
       const [a, b] = p[i - 1],
@@ -537,7 +610,7 @@
       () => S.type,
       (v) => {
         S.type = v;
-        S.line[2] = v === "PA" ? "wP" : "wD";
+        S.line[4] = v === "PA" ? "wP" : "wD";
       },
     );
     if (t === "PA") {
@@ -559,11 +632,11 @@
   };
   $("f2w").oninput = (e) => {
     S.w[S.type] = +e.target.value;
-    S.line[2] = S.type === "PA" ? "wP" : "wD";
+    S.line[4] = S.type === "PA" ? "wP" : "wD";
     yaml();
     draws.f2();
   };
-  // ---- 3 chain
+  // ---- chain
   const FN = {
     EX_glycogen: [
       "Glycogen",
@@ -605,7 +678,7 @@
       (x) => (S.flux = x),
     );
   };
-  // ---- 4 water
+  // ---- water
   const FL = { n2: "nitrogen gas", o2: "oxygen", nh3: "ammonia", co2: "dissolved carbon" };
   draws.f4 = () => {
     const w = Math.min(W("f4"), 460),
@@ -658,7 +731,7 @@
       () => S.gas,
       (v) => {
         S.gas = v;
-        S.line[4] = "gs";
+        S.line[2] = "gs";
       },
     );
   };
@@ -722,11 +795,11 @@
       () => S.grow,
       (v) => {
         S.grow = v;
-        S.line[5] = "dv";
+        S.line[6] = "dv";
       },
     );
   };
-  // ---- 6 one break
+  // ---- one break
   const ST = [
     ["Hour 3.2.", "Two middle cells reach full size in the same step. Only the ends can divide in this run, so they're stuck.", [1]],
     ["The cut.", "The chain breaks beside one of them, which leaves it at an end.", [2, 3]],
@@ -779,7 +852,7 @@
     );
     $("f6c").innerHTML = CODE.map((c, i) => `<span class="${ST[S.stage][2].includes(i) ? "on" : ""}">${c}</span>`).join("");
   };
-  // ---- 7 the four tries
+  // ---- the four tries
   const RN = [
     [
       "Any cell, typed by need",
@@ -813,13 +886,13 @@
       (b, j) =>
         (b.onclick = () => {
           S.run = j;
-          S.line[7] = j === 3 ? "sh" : "r1";
+          S.line[8] = j === 3 ? "sh" : "r1";
           all();
           $("f7tab").querySelectorAll("button")[j].focus({ preventScroll: true });
         }),
     );
   };
-  // ---- 8 growth
+  // ---- growth
   draws.f8 = () => {
     const w = W("f8"),
       H = 280,
@@ -839,10 +912,10 @@
     s += `<path d="M${e(0.297).join("L")}L${e(0.245).reverse().join("L")}z" fill="var(--warm)" opacity=".28"/><path d="M${b.map((v, h) => X(h).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--pa)" stroke-width="3"/><text x="${X(63)}" y="${Y(2.92)}" text-anchor="end" style="font-weight:700">this run</text><text x="${w - 6}" y="${Y(1.6)}" text-anchor="end" style="font-weight:700">measured range</text><line x1="${X(76)}" x2="${X(76)}" y1="${Y(1.74)}" y2="${Y(2.2)}" stroke="var(--ink)"/>`;
     put("f8", w, H, s);
   };
-  const figs = ["hero", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8"];
+  const figs = ["hero", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8"];
   function all() {
     yaml();
-    ["f1", "f2", "f3", "f4", "f5", "f6", "f7"].forEach((k) => draws[k]());
+    ["f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7"].forEach((k) => draws[k]());
   }
   document
     .querySelectorAll(".rk")
