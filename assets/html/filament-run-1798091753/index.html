@@ -370,7 +370,7 @@ function expand(on){gw.classList.toggle('expanded',on);xb.textContent=on?'Close'
       fe.ownerDocument.body.style.overflow='hidden';}
     else{delete fe.dataset.expanded;['position','inset','width','z-index','border'].forEach(k=>fe.style.removeProperty(k));
       fe.style.height=fe.dataset.h||'';fe.ownerDocument.body.style.overflow='';pw.scrollTo(0,+fe.dataset.y||0);}}
-  document.body.style.overflow=on?'hidden':'';
+  document.body.style.overflow=document.documentElement.style.overflow=on?'hidden':'';
   setTimeout(()=>{setView&&setView();drawGrid();},30);}
 xb.addEventListener('click',()=>expand(!gw.classList.contains('expanded')));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gw.classList.contains('expanded'))expand(false);});
