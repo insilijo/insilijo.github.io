@@ -1,15 +1,19 @@
 ---
 layout: page
-title: A filament run you can explore
-description: Four simulated days of Trichodesmium filaments, cell by cell. Each cell decides how to split its metabolism between growing and storing, from what it can see around it.
+title: How to build a filament
+description: A model of Trichodesmium, put together one block of settings at a time, then run for four simulated days.
 importance: 2
 img: assets/img/projects/abm/run_thumb.png
 category: science
 ---
 
-{% include run_dashboard.liquid src="assets/html/filament-run/index.html" title="Four days of Trichodesmium filaments, cell by cell: the grid, what the model is doing each step, each cell's Pareto front and fluxes, and charts over the run" %}
+{% include filament_build.liquid %}
+
+## Explore the finished run {#explore}
 
 This is a rebuild of [MiMoSA](/projects/mimosa/), the framework from my PhD, as an extensible framework for physics-controlled cell systems: the same cells, now built from parts that can be swapped out, so the next organism or community needs new parts rather than a new model.
+
+{% include run_dashboard.liquid src="assets/html/filament-run/index.html" title="Four days of Trichodesmium filaments, cell by cell: the grid, what the model is doing each step, each cell's Pareto front and fluxes, and charts over the run" %}
 
 **What you are looking at.** _Trichodesmium_ fixes carbon and nitrogen in the same filament at the same time. Teal cells fix carbon and store it as glycogen; orange cells fix nitrogen and store it as cyanophycin. The two trade along the filament. Every six simulated minutes, each cell solves its own genome-scale metabolism for the light, gas and stores it can reach, and picks its point on the trade-off between growing and storing.
 

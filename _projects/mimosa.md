@@ -28,7 +28,7 @@ Every time step, each cell leaks what it cannot hold, updates its state, re-solv
 
 Applied to the oxygen problem, the simulations point to high Mehler-reaction flux keeping cells microaerobic along the filament, so nitrogenase can work beside photosynthesis, with nitrogenase inhibition best described as competitive with oxygen.
 
-**MiMoSA, recapitulated.**{:.lead-in} I rebuilt MiMoSA from the published model and its code. [A filament run you can explore](/projects/filament-run/) plays four days of the rebuild cell by cell: tap a cell to see the Pareto front it chose from and its fluxes at that moment.
+**MiMoSA, recapitulated.**{:.lead-in} I rebuilt MiMoSA from the published model and its code. [How to build a filament](/projects/filament-run/) puts the rebuild together one block of settings at a time, then plays four days of it cell by cell: tap a cell to see the Pareto front it chose from and its fluxes at that moment.
 
 **Papers**{:.lead-in}
 

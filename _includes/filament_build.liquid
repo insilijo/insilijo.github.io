@@ -1,0 +1,53 @@
+{% comment %}
+  "How to build a filament": eight settings blocks, each beside the piece of the
+  model it makes. Styles, script and run data are in assets/html/filament-build/.
+{% endcomment %}
+{% assign build = "assets/html/filament-build/" | relative_url %}
+<link rel="stylesheet" href="{{ build }}style.css?v={{ site.time | date: '%s' }}">
+<div class="fb" data-src="{{ build }}data.json?v={{ site.time | date: '%s' }}">
+<p class="fb-lead"><i>Trichodesmium</i> grows as a chain of cells that fixes carbon and nitrogen at the same time, with no wall between the two jobs. This is how I build one in a computer: one settings file, a block at a time, with the piece each block makes running next to it.</p>
+<div class="fb-card" style="margin-top:20px">
+<div class="fb-row"><button class="fb-btn go" id="hplay">Replay</button><label class="fb-hr" for="hsel" style="min-width:0">Starting chain</label><select id="hsel" class="fb-btn"></select></div>
+<svg id="hero" role="img" aria-label="One starting chain of 12 cells over four days, growing and breaking into several chains"></svg>
+<div class="fb-key"><span><i style="background:var(--pa)"></i>fixes carbon</span><span><i style="background:var(--dz)"></i>fixes nitrogen</span><span id="hcap"></span></div>
+</div>
+<p class="fb-cap">Where we'll end up. Each column is one hour, read top to bottom along the chain. A gap is a break, and dark bands are night.</p>
+<section id="s1"><h2>1. Make two kinds of cell</h2>
+<p>Both kinds start from the same genome-scale metabolism, with different reactions open. What sets them apart is what each one makes and what it eats. Press an underlined setting to see what it does.</p>
+<div class="fb-pair"><div class="yaml" data-step="1"></div><div class="fb-card"><svg id="f1" role="img" aria-label="The two cell types with what each takes in and gives out"></svg><p class="fb-cap">Average exchange at hour 6 of the finished run, in mmol per gram dry weight per hour. Most of the carbon comes in as bicarbonate, which the run doesn't save cell by cell.</p></div></div></section>
+<section id="s2"><h2>2. Give each cell a choice</h2>
+<p>A cell can't max out growth and storage at once. Solving its metabolism at 21 levels of growth draws the trade-off, and two weights pick where on it the cell sits. Drag the weight.</p>
+<div class="fb-pair"><div class="yaml" data-step="2"></div><div class="fb-card"><div class="fb-row" id="f2t"></div>
+<div class="fb-row"><label class="fb-hr" for="f2w" id="f2l"></label><input type="range" id="f2w" min="2" max="60" value="8"></div>
+<svg id="f2" role="img" aria-label="Trade-off between growth and storage, with the point the weights pick"></svg><div class="fb-row" id="f2c" style="margin:10px 0 0"></div><p class="fb-cap" id="f2n"></p></div></div></section>
+<section id="s3"><h2>3. Join twelve in a chain</h2>
+<p>Ten carbon cells, two nitrogen cells in the middle. Stores spread along the chain by diffusion, so each kind lives on what the other makes.</p>
+<div class="fb-pair"><div class="yaml" data-step="3"></div><div class="fb-card"><div class="fb-row" id="f3t"></div><svg id="f3" role="img" aria-label="What each of the twelve cells makes or uses"></svg><p class="fb-cap" id="f3n"></p></div></div></section>
+<section id="s4"><h2>4. Put the chains in water</h2>
+<p>The water is a 2.5 mm slice, open to the air at the top. If nitrogen gas only gets in at the surface, the chains use it faster than it diffuses down, and by hour 84 the deep water has none. The published model refills the gases everywhere, so the runs below do too.</p>
+<div class="fb-pair"><div class="yaml" data-step="4"></div><div class="fb-card"><div class="fb-row" id="f4t"></div><div class="fb-row" id="f4p"></div><svg id="f4" role="img" aria-label="Map of the water slice with one dissolved gas and every cell"></svg><p class="fb-cap" id="f4n"></p></div></div></section>
+<section id="s5"><h2>5. Decide who gets to divide</h2>
+<p>Let any cell divide and nitrogen cells turn up all along the chain. In the published model only the ends divide, which keeps the middle in order. But then a middle cell can only divide once a break turns it into an end, and a break leaves the chain open there.</p>
+<div class="fb-pair"><div class="yaml" data-step="5"></div><div class="fb-card"><div class="fb-row" id="f5t"></div><div class="fb-row" id="f5p"></div><svg id="f5" role="img" aria-label="Every chain in the run, one row per starting chain"></svg><div class="fb-key rk"></div><p class="fb-cap" id="f5n"></p></div></div></section>
+<section id="s6"><h2>6. Break it, then heal the ends</h2>
+<p>Here's one break from the finished run. Press a stage to see which rule is acting.</p>
+<div class="fb-pair"><div><div class="yaml" data-step="6"></div><pre class="fb-code" id="f6c"></pre></div><div class="fb-card"><div class="fb-film" id="f6"></div><p class="fb-cap">Each square's area is the cell's mass. The run saves every second step, so the cut itself is drawn from the rule.</p></div></div></section>
+<section id="s7"><h2>7. Fix one thing, break another</h2>
+<p>Each rule went in because of something that looked wrong in the run before it. Switch them on in order and watch the bare orange ends and the stuck cells.</p>
+<div class="fb-pair"><div class="yaml" data-step="7"></div><div class="fb-card"><div class="fb-nums" id="f7s"></div><div class="fb-row" id="f7p"></div><svg id="f7" role="img" aria-label="Every chain in the selected run, one row per starting chain"></svg><div class="fb-key rk"></div><p class="fb-cap" id="f7n" style="color:var(--ink)"></p></div></div>
+<div class="fb-scroll"><table id="f7tab"></table></div></section>
+<section id="s8"><h2>8. Run it, then check it</h2>
+<p>Four days, one random seed. The chains grow at 0.283 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. It isn't a clean test, though, because the rate that refills carbon in the water was fitted to that same number early on.</p>
+<div class="fb-pair"><div class="yaml" data-step="8"></div><div class="fb-card"><svg id="f8" role="img" aria-label="Biomass over four days against the measured growth range"></svg><p class="fb-cap">Biomass without stores, relative to the start. The climbs are days and the flat stretches are nights.</p></div></div>
+<div class="fb-two"><div class="fb-card"><h3>I wrote these in</h3><ul><li>Only end cells divide.</li><li>Where a chain breaks.</li><li>A cut end keeps dividing until a carbon cell closes it. So the tidy closed blocks are a rule at work, not a discovery.</li><li>Oxygen and nitrogen gas stay at air level everywhere.</li></ul></div>
+<div class="fb-card"><h3>The metabolism decides these</h3><ul><li>How much each cell grows and stores, hour by hour.</li><li>When a chain runs short of nitrogen, which set off 11 of the 33 breaks.</li><li>Which cells outgrow their place, which set off the other 22.</li><li>Whether a healing end adds another nitrogen cell.</li></ul></div></div>
+<div class="fb-card" style="margin-top:16px"><h3>Still wrong</h3><ul>
+<li>56 middle cells finish past division size with no way to divide.</li>
+<li>The light is set to 100, but the lookup rounds down, so every lit cell used the trade-off drawn for 50. That needs a rerun.</li>
+<li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 46% of it, and it comes from the published growth rule.</li>
+<li>The published model covered a single 12-hour light period. Days two to four are past anything it was checked against.</li></ul></div>
+<details><summary>The main settings, all in one place</summary><div class="yaml" data-step="0" style="margin-top:8px"></div></details>
+<p style="margin-top:24px">Swap the genome, the strategy or the water and the same file describes a different organism.</p>
+</section>
+</div>
+<script defer src="{{ build }}build.js?v={{ site.time | date: '%s' }}"></script>
