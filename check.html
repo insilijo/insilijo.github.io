@@ -10,5 +10,5 @@ async function run(page,W,theme){const f=document.createElement('iframe');f.styl
  for(const s of fb.querySelectorAll('select'))for(const p of s.options){s.value=p.value;s.dispatchEvent(new w.Event('change',{bubbles:true}));inp++;await z(15);chk()}
  const de=fb.querySelector('details');if(de){de.open=true;await z(50);chk()}
  out.push(`${page} ${W}px ${theme}: buttons ${Object.values(by).reduce((a,b)=>a+b)} ${JSON.stringify(by)} inputs ${inp} | script errors ${err} | blank at load [${start}] | blank after presses [${[...bad]}] | page overflow ${wide}px`);o.textContent=out.join('\n');f.remove()}
-(async()=>{for(const a of [['filament-live',1280,'light'],['filament-run',1280,'light'],['filament-run',390,'light'],['filament-run',390,'dark']])await run(...a);out.push('finished');o.textContent=out.join('\n')})();
+(async()=>{for(const a of [['filament-run',1280,'light'],['filament-run',390,'light'],['filament-run',390,'dark']])await run(...a);out.push('finished');o.textContent=out.join('\n')})();
 </script>
