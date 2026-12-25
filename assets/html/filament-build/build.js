@@ -317,7 +317,12 @@
     { t: "simulation:", s: [9] },
     { t: "  dt_h: 0.1", s: [9], k: "dt", n: "Six minutes a step, 960 steps in all." },
     { t: "  hours: 96", s: [9] },
-    { t: "  seed: 0", s: [9], k: "sd", n: "One seed. Five others, run for three days, gave 47 to 47 chains, half of them about 5 cells or shorter." },
+    {
+      t: "  seed: 0",
+      s: [9],
+      k: "sd",
+      n: "One seed. Five others, run for three days, gave 37 to 51 chains, with about half of them 5 cells or shorter.",
+    },
     { t: "  light_schedule:", s: [9] },
     { t: "    kind: square", s: [9] },
     { t: "    surface: 100           # uE/m2/s", s: [9] },
