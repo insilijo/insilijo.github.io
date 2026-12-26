@@ -145,7 +145,7 @@
       t: "      store_cost: {EX_cph: 0.0001}",
       s: [4],
       k: "sP",
-      n: "Often a cell can reach the same point several ways. It picks the one that takes least of its partner's store. The paper behind the published model does this in a second solve. Here a tiny cost does it in one, too small to move the curve.",
+      n: "Often a cell can reach the same point several ways. It picks the one that takes least of its partner's store. My 2023 paper solves each cell a second time for storage. Here a tiny cost does that step in the same solve, too small to move the curve.",
       f: () => (S.type = "PA"),
     },
     {
@@ -342,7 +342,7 @@
       n: () =>
         S.run < 6
           ? "Left out, a cell with several equally good ways to live takes whichever the solver lands on first. Press to put it in."
-          : "With growth and its own store settled, a cell takes as little of its partner's store as it can. The paper behind the published model does this in a second solve.",
+          : "With growth and its own store settled, a cell takes as little of its partner's store as it can. My 2023 paper solves each cell a second time for storage, and this is how that step works here.",
       f: () => (S.run = S.run < 6 ? 6 : 5),
     },
     {
@@ -354,7 +354,7 @@
       n: () =>
         S.run < 6
           ? "Left out, a cell with several equally good ways to live takes whichever the solver lands on first. Press to put it in."
-          : "With growth and its own store settled, a cell takes as little of its partner's store as it can. The paper behind the published model does this in a second solve.",
+          : "With growth and its own store settled, a cell takes as little of its partner's store as it can. My 2023 paper solves each cell a second time for storage, and this is how that step works here.",
       f: () => (S.run = S.run < 6 ? 6 : 5),
     },
     { t: "genomes:", s: [3] },
