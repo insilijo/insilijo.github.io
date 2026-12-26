@@ -32,7 +32,7 @@
 <p>The shared part of the model is somewhere to be, a group, and a cell. None of the three is an ocean, a chain or a nitrogen fixer until you say so. The blocks below pick a kind for each, and a kind brings its own rules. Leave out the water or the group and the model stops and asks for it.</p>
 <div class="fb-pair"><div class="yaml" data-step="1"></div><div class="fb-card"><div class="kinds" id="f0"></div><p class="fb-cap">Left, the blank part. Right, the kind this page picks.</p></div></div></section>
 <section id="s2"><h2>2. Make it an ocean</h2>
-<p>This ocean is a 2.5 mm slice, open to the air at the top. The finished chains are already in the picture, because water only gets interesting once something is eating from it. If nitrogen gas only gets in at the surface, they use it faster than it diffuses down, and by hour 84 the deep water is down to about 50 µM from 480. The published model refills the gases everywhere, so the runs below do too.</p>
+<p>This ocean is a 2.5 mm slice, open to the air at the top. The finished chains are already in the picture, because water only gets interesting once something is eating from it. If nitrogen gas only gets in at the surface, they use it faster than it diffuses down, and by hour 84 the deep water is down to about 30 µM from 480. The published model refills the gases everywhere, so the runs below do too.</p>
 <div class="fb-pair"><div class="yaml" data-step="2"></div><div class="fb-card"><div class="fb-row" id="f4t"></div><div class="fb-row" id="f4p"></div><svg id="f4" role="img" aria-label="Map of the water slice with one dissolved gas and every cell"></svg><p class="fb-cap" id="f4n"></p></div></div></section>
 <section id="s3"><h2>3. Make two kinds of cell</h2>
 <p>Both kinds start from the same genome-scale metabolism, with different reactions open. What sets them apart is what each one makes and what it eats. Press an underlined setting to see what it does.</p>
@@ -63,19 +63,20 @@
 <p class="fb-cap">Grams of store per gram of cell. The bold line is the try you picked, the thin ones are the others, and the band is the measured amount, two standard errors either side.</p>
 <div class="fb-scroll"><table id="f7tab"></table></div></section>
 <section id="s9"><h2>9. Run it, then check it</h2>
-<p>First, who divides. I logged all 162 divisions as they happened, over all 960 steps. Every one was at the end of a chain. 130 of those cells were below full size, because the published rule draws the size at random.</p>
-<p>Then the numbers, over four days and one random seed. The chains grow at 0.279 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. Both stores stay inside their measured ranges from early on day two, nights included. It isn't a clean test, though, because the rate that refills carbon in the water was fitted to that same number early on.</p>
+<p>First, who divides. I logged all 162 divisions as they happened, over all 960 steps. Every one was at the end of a chain. 129 of those cells were below full size, because the published rule draws the size at random.</p>
+<p>Then the numbers, over four days and one random seed. The chains grow at 0.280 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. Both stores stay inside their measured ranges from early on day two, nights included. It isn't a clean test, though, because the rate that refills carbon in the water was fitted to that same number early on.</p>
 <div class="fb-pair"><div class="yaml" data-step="9"></div><div class="fb-card"><svg id="f8" role="img" aria-label="Biomass over four days against the measured growth range"></svg><p class="fb-cap">Biomass without stores, relative to the start. The climbs are days and the flat stretches are nights.</p></div></div>
 <div class="fb-two"><div class="fb-card"><h3>I wrote these in</h3><ul><li>Who divides, how big is big enough, when a chain breaks, and what a new cell becomes. All four are the published code's rules.</li><li>That no cell grows, stores or fixes nitrogen in the dark. It lives off its stores until morning. That one is mine, and <a href="https://doi.org/10.1126/science.1064082">real chains only fix nitrogen by day</a>.</li><li>The ocean's gases. Oxygen and nitrogen stay at air level everywhere.</li></ul></div>
-<div class="fb-card"><h3>The metabolism decides these</h3><ul><li>How much each cell grows and stores by day, and what it burns at night.</li><li>Which chains run short of nitrogen cells and start a new block at a cut.</li><li>How the mix drifts. Nitrogen cells start at 27% and end at 34%.</li></ul></div></div>
+<div class="fb-card"><h3>The metabolism decides these</h3><ul><li>How much each cell grows and stores by day, and what it burns at night.</li><li>Which chains run short of nitrogen cells and start a new block at a cut.</li><li>How the mix drifts. Nitrogen cells start at 27% and end at 31%.</li></ul></div></div>
 <div class="fb-card" style="margin-top:16px"><h3>Still wrong</h3><ul>
-<li>The chains are too short. Half have four cells or fewer, and cultures average about 57.</li>
-<li>27 of the 64 chains are one carbon cell that snapped off. The published rule never lets a lone cell divide, so it just keeps getting bigger.</li>
-<li>Nitrogen cells end at 34% of the total. The range to hit is 15 to 30%.</li>
+<li>The chains are too short. Half have five cells or fewer, and cultures average about 57.</li>
+<li>26 of the 61 chains are one carbon cell that snapped off. The published rule never lets a lone cell divide, so it just keeps getting bigger.</li>
+<li>Nitrogen cells end at 31% of the total, a little over the measured 15 to 30%.</li>
 <li>Real chains gather into colonies, and nothing here does yet. There's a published rule to start from. <a href="https://doi.org/10.1126/science.adf2753">Chains glide, and turn back when they start to lose touch with a neighbor</a>.</li>
-<li>Some cells hold up to 1.9 times the glycogen cap, because sharing along the chain carries them past it. The cap is my own addition. The published runs had none, but without it glycogen climbs to 0.64 by the last dusk.</li>
-<li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 52% of it, and it comes from the published growth rule.</li>
-<li>The published model covered a single 12-hour light period. Days two to four are past anything it was checked against.</li></ul></div>
+<li>Some cells hold up to 1.7 times the glycogen cap. A full cell stops making more, but its neighbors can still share some into it. The cap is my own addition. The published runs had none.</li>
+<li>Growth keeps slowing. Carried on for a week, it falls from 0.31 to 0.20 a day while the glycogen holds steady, and I don't know why yet.</li>
+<li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 53% of it, and it comes from the published growth rule.</li>
+<li>The published model covered a single 12-hour light period. Everything after that is past anything it was checked against.</li></ul></div>
 <details><summary>The main settings, all in one place</summary><div class="yaml" data-step="0" style="margin-top:8px"></div></details>
 <p style="margin-top:24px">Swap the cells, the group or the water and the same blank parts describe a different organism.</p>
 </section>
