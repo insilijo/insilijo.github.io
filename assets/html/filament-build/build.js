@@ -170,7 +170,7 @@
       t: "    kind: filament",
       s: [1, 5],
       k: "gk",
-      n1: "Blank, a group knows who is in it, and a group can sit inside another group. A filament adds an order along the chain, sharing with the cells next door, dividing at the ends, and breaking.",
+      n1: "Blank, a group knows who is in it, and a group can sit inside another group. A filament adds an order along the chain, sharing with the cells next door, dividing, and breaking.",
       n: "A filament is one kind of group. It puts its cells in order and brings three rules: sharing, below, then dividing and breaking in the next two steps.",
     },
     { t: "    n_filaments: 10", s: [5], k: "nf", n: "Ten of these chains go in the water, 150 cells in all." },
@@ -247,7 +247,7 @@
       n: () =>
         S.grow
           ? "A chain breaks beside a middle cell that is past full size and couldn't split. Here they all can, so nothing breaks."
-          : "The published breaking rule. The next step shows one break.",
+          : "The published breaking rule. A chain can break beside a middle cell that has outgrown its size.",
     },
     {
       t: "      kind: break_at_biggest",
