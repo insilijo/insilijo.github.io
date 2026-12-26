@@ -290,6 +290,16 @@
       k: "lt",
       n: "The surface light is 100, but just under the surface it reads 99.99, and rounding down would use the curve for 50. This closes that gap. An earlier version of this page ran without it.",
     },
+    {
+      t: "  growth_edge: true",
+      s: [4],
+      k: "ge",
+      n: "A cell short of nitrogen hits its top growth early. It stops on the edge under the curve, where storage is still in step with growth, instead of storing all it can. All the runs here have it.",
+      f: () => {
+        S.type = "PA";
+        S.cap = 0;
+      },
+    },
     { t: "strategy:", s: [4] },
     {
       t: "  kind: held_objective",
@@ -321,7 +331,7 @@
       t: "  seed: 0",
       s: [9],
       k: "sd",
-      n: "One seed. Five others, run for three days, gave 37 to 51 chains, with about half of them 5 cells or shorter.",
+      n: "One seed. Five others, run for three days, gave 34 to 50 chains, with about half of them 5 cells or shorter.",
     },
     { t: "  light_schedule:", s: [9] },
     { t: "    kind: square", s: [9] },
@@ -604,7 +614,8 @@
         return [a + f * (c - a), b + f * (d - b)];
       }
     }
-    return p[p.length - 1];
+    const e = p[p.length - 1];
+    return [e[0], k * e[0]];
   }
   draws.f2 = () => {
     const w = W("f2"),
@@ -631,13 +642,13 @@
         if (i !== S.cap)
           s += `<path d="M${o.p.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" opacity=".22" stroke-width="1.5"/>`;
       });
-    s += `<path d="M${X(0)} ${Y(0)}L${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}L${X(0)} ${Y(0)}z" fill="${col}" opacity=".1"/><path d="M${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="var(--warm)" stroke="var(--card)" stroke-width="2.5"/>`;
+    s += `<path d="M${X(0)} ${Y(0)}L${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}L${X(f.at(-1)[0])} ${Y(0)}L${X(0)} ${Y(0)}z" fill="${col}" opacity=".1"/><path d="M${X(f.at(-1)[0])} ${Y(f.at(-1)[1])}V${Y(0)}" stroke="${col}" stroke-width="3" stroke-dasharray="2 4"/><path d="M${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="var(--warm)" stroke="var(--card)" stroke-width="2.5"/>`;
     put("f2", w, H, s);
     const base = t === "PA" ? 8 : 6;
     $("f2w").value = S.w[t];
     $("f2l").textContent = `Growth weight ${wt.toFixed(2)}`;
     $("f2n").textContent =
-      `The cell grows at ${q[0].toFixed(3)} per hour and stores ${q[1].toFixed(2)} mmol per gram per hour. ${S.w[t] === base ? "This is the weight the runs use." : `The runs use ${(base / 100).toFixed(2)}, and this one hasn't been run.`}`;
+      `The cell grows at ${q[0].toFixed(3)} per hour and stores ${q[1].toFixed(2)} mmol per gram per hour. ${q[0] === f.at(-1)[0] ? "With this little nitrogen it can't grow any faster, so it stores only what matches that growth. " : ""}${S.w[t] === base ? "This is the weight the runs use." : `The runs use ${(base / 100).toFixed(2)}, and this one hasn't been run.`}`;
     seg(
       "f2t",
       [
@@ -962,17 +973,14 @@
   };
   // ---- the four tries
   const RN = [
-    [
-      "Any cell can divide",
-      "Chains grow to about 33 cells and none of them breaks, so no new nitrogen cells ever start. Glycogen piles up past the measured range and cyanophycin runs out.",
-    ],
+    ["Any cell can divide", "Chains grow to about 31 cells and none of them breaks, so no new nitrogen cells ever start and cyanophycin runs out."],
     [
       "Only the ends",
-      "The published rules. Chains break 52 times and start new nitrogen cells at the cuts, and both stores come back. The chains get short, though.",
+      "The published rules. Chains break 53 times and start new nitrogen cells at the cuts, and by day four cyanophycin is just back in range. The chains get short, though.",
     ],
     [
       "Short cells solve again",
-      "A cell short of oxygen no longer slows everything it does by the same amount. Growth goes up, and cyanophycin a little. Glycogen still doesn't burn at night.",
+      "A cell short of oxygen no longer slows everything it does by the same amount. Growth and cyanophycin go up. Glycogen still doesn't burn at night, and slips under its range on day four.",
     ],
     [
       "Rest at night",
