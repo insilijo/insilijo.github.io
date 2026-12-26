@@ -2,7 +2,7 @@
 // Reads data.json, a trimmed record of the runs shown on the page.
 {
   const $ = (i) => document.getElementById(i),
-    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 0, stage: 0, run: 3, line: {} };
+    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 0, stage: 0, run: 3, line: {} };
   const BAND = { gly: [0.367, 0.543], cph: [0.068, 0.12] };
   let D = null;
   const draws = {};
@@ -106,11 +106,11 @@
       n: "Dissolved carbon refills slowly. This rate was fitted so that growth matched cultures.",
       f: () => (S.field = "co2"),
     },
-    { t: "cells:", s: [1, 3, 5, 6, 7, 8] },
-    { t: "  types:", s: [1, 3] },
+    { t: "cells:", s: [1, 3, 4, 5, 6, 7, 8] },
+    { t: "  types:", s: [1, 3, 4] },
     {
       t: "    PA:                    # fixes carbon",
-      s: [1, 3],
+      s: [1, 3, 4],
       k: "PA",
       n1: "Blank, a cell has a mass, stores and a metabolism to solve. PA says which stores this kind makes and eats, and which reactions are open.",
       n: "PA is a photoautotroph, a plain photosynthetic cell. It has light, but it needs its nitrogen from someone else.",
@@ -134,8 +134,15 @@
       a: "cph",
     },
     {
+      t: "      flux_max: {EX_biomass: 0.0251}",
+      s: [4],
+      k: "gP",
+      n: "The growth cap, from the published code. No cell grows faster than the rate the model was trained to. That's the flat top of the curve. It also means the growth rate can't test the model anymore.",
+      f: () => (S.type = "PA"),
+    },
+    {
       t: "    DZ:                    # fixes nitrogen",
-      s: [1, 3],
+      s: [1, 3, 4],
       k: "DZ",
       n1: "The second kind of cell, built on the same blank one.",
       n: "DZ is a diazocyte. It pulls nitrogen gas out of the water, and burns oxygen to protect the enzyme that does it.",
@@ -150,6 +157,13 @@
       n: "It gets its carbon and energy from the glycogen its neighbors make.",
       f: () => (S.type = "DZ"),
       a: "glycogen",
+    },
+    {
+      t: "      flux_max: {EX_biomass: 0.0241}",
+      s: [4],
+      k: "gD",
+      n: "A nitrogen cell's cap is a little lower than a carbon cell's. Where its curve leaves the flat top, storage starts to cost it growth.",
+      f: () => (S.type = "DZ"),
     },
     { t: "  topology:", s: [1, 5, 6, 7, 8] },
     {
@@ -285,6 +299,14 @@
       n: "Curves are worked out ahead of time for set light levels, and a cell looks up the nearest one below.",
     },
     {
+      t: "  partner_bins: [0, 0.005, 0.01, 0.02, 0.04, 0.08,",
+      s: [4],
+      k: "pb",
+      n: "How much of the other kind's store a cell can eat, in mmol per gram per hour. A nitrogen cell may use its whole glycogen pool in a step, so the levels go past what it could ever use.",
+      f: () => (S.type = "DZ"),
+    },
+    { t: "    0.16, 0.32, 0.64, 1.28, 2.56, 5.12]", s: [4] },
+    {
       t: "  light_tolerance_rel: 0.001",
       s: [4],
       k: "lt",
@@ -331,7 +353,7 @@
       t: "  seed: 0",
       s: [9],
       k: "sd",
-      n: "One seed. Five others, run for three days, gave 34 to 50 chains, with about half of them 5 cells or shorter.",
+      n: "One seed. Five others, run for three days, gave 32 to 39 chains, with more than half of them 5 cells or shorter.",
     },
     { t: "  light_schedule:", s: [9] },
     { t: "    kind: square", s: [9] },
@@ -617,38 +639,63 @@
     const e = p[p.length - 1];
     return [e[0], k * e[0]];
   }
+  // rows of level buttons under the trade-off: [label, names, get, set]
+  const levels = (id, rows) => {
+    $(id).innerHTML = rows
+      .map(
+        ([label, names, get]) =>
+          `<div class="fb-row" style="margin:10px 0 0"><span class="fb-hr" style="min-width:0">${label}</span>${names.map((t, i) => `<button type="button" class="fb-btn" aria-pressed="${get() === i}">${t}</button>`).join("")}</div>`,
+      )
+      .join("");
+    const all_ = () => [...$(id).querySelectorAll("button")];
+    let n = 0;
+    rows.forEach(([, names, , set]) =>
+      names.forEach((_, i) => {
+        const k = n++;
+        all_()[k].onclick = () => {
+          set(i);
+          all();
+          all_()[k].focus({ preventScroll: true });
+        };
+      }),
+    );
+  };
   draws.f2 = () => {
     const w = W("f2"),
       t = S.type,
+      pa = t === "PA",
       wt = S.w[t] / 100,
-      fs = D.fronts[t],
-      f = fs[t === "PA" ? S.cap : 0].p,
+      fs = pa ? D.fronts.PA : D.fronts.DZ.slice(3 * S.short, 3 * S.short + 3),
+      at = pa ? S.cap : S.gly,
+      f = fs[at].p,
+      top = f.at(-1),
+      made = pa ? "glycogen" : "cyanophycin",
       H = 270,
       l = 46,
       b = 42,
-      X = (v) => l + (v / 0.085) * (w - l - 8),
-      Y = (v) => 12 + (1 - v / 0.68) * (H - b - 12),
-      col = t === "PA" ? "var(--pa)" : "var(--dz)";
+      X = (v) => l + (v / 0.55) * (w - l - 14),
+      Y = (v) => 24 + (1 - v / 0.026) * (H - b - 24),
+      col = pa ? "var(--pa)" : "var(--dz)",
+      line = (p) => "M" + p.map(([g, m]) => X(m) + " " + Y(g)).join("L");
     const q = meet(f, (1 - wt) / wt);
     let s = "";
-    [0, 0.2, 0.4, 0.6].forEach(
+    [0, 0.01, 0.02].forEach(
       (v) =>
-        (s += `<line x1="${l}" x2="${w - 8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="s" x="${l - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`),
+        (s += `<line x1="${l}" x2="${w - 14}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="s" x="${l - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`),
     );
-    [0, 0.02, 0.04, 0.06, 0.08].forEach((v) => (s += `<text class="s" x="${X(v)}" y="${H - 24}" text-anchor="middle">${v}</text>`));
-    s += `<text class="s" x="${(l + w) / 2}" y="${H - 4}" text-anchor="middle">growth, per hour</text><text x="${l + 6}" y="${10}" class="s">${t === "PA" ? "glycogen" : "cyanophycin"} stored</text>`;
-    if (t === "PA")
-      fs.forEach((o, i) => {
-        if (i !== S.cap)
-          s += `<path d="M${o.p.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" opacity=".22" stroke-width="1.5"/>`;
-      });
-    s += `<path d="M${X(0)} ${Y(0)}L${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}L${X(f.at(-1)[0])} ${Y(0)}L${X(0)} ${Y(0)}z" fill="${col}" opacity=".1"/><path d="M${X(f.at(-1)[0])} ${Y(f.at(-1)[1])}V${Y(0)}" stroke="${col}" stroke-width="3" stroke-dasharray="2 4"/><path d="M${f.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="var(--warm)" stroke="var(--card)" stroke-width="2.5"/>`;
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((v) => (s += `<text class="s" x="${X(v)}" y="${H - 24}" text-anchor="middle">${v}</text>`));
+    s += `<text class="s" x="${(l + w) / 2}" y="${H - 4}" text-anchor="middle">${made} made, mmol per gram per hour</text><text x="4" y="12" class="s">growth, per hour</text>`;
+    fs.forEach((o, i) => {
+      if (i !== at) s += `<path d="${line([...o.p, [o.p.at(-1)[0], 0]])}" fill="none" stroke="${col}" opacity=".25" stroke-width="1.5"/>`;
+    });
+    s += `<path d="${line([[0, 0], ...f, [top[0], 0]])}z" fill="${col}" opacity=".1"/><path d="${line([top, [top[0], 0]])}" stroke="${col}" stroke-width="3" stroke-dasharray="2 4"/><path d="${line(f)}" fill="none" stroke="${col}" stroke-width="3"/><path d="${line([[0, 0], q])}" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="${X(q[1])}" cy="${Y(q[0])}" r="8" fill="var(--warm)" stroke="var(--card)" stroke-width="2.5"/>`;
     put("f2", w, H, s);
-    const base = t === "PA" ? 8 : 6;
+    const base = pa ? 8 : 6,
+      capped = top[0] > 0.024;
     $("f2w").value = S.w[t];
     $("f2l").textContent = `Growth weight ${wt.toFixed(2)}`;
     $("f2n").textContent =
-      `The cell grows at ${q[0].toFixed(3)} per hour and stores ${q[1].toFixed(2)} mmol per gram per hour. ${q[0] === f.at(-1)[0] ? "With this little nitrogen it can't grow any faster, so it stores only what matches that growth. " : ""}${S.w[t] === base ? "This is the weight the runs use." : `The runs use ${(base / 100).toFixed(2)}, and this one hasn't been run.`}`;
+      `The cell grows at ${q[0].toFixed(3)} per hour and makes ${q[1].toFixed(2)} mmol of ${made} per gram per hour. ${q[0] === top[0] ? (capped ? "It's at the growth cap, on the flat top. " : "With this little nitrogen it can't grow any faster, so it stores only what matches that growth. ") : ""}${S.w[t] === base ? "This is the weight the runs use." : `The runs use ${(base / 100).toFixed(2)}, and this one hasn't been run.`}`;
     seg(
       "f2t",
       [
@@ -661,22 +708,15 @@
         S.line[4] = v === "PA" ? "wP" : "wD";
       },
     );
-    if (t === "PA") {
-      seg(
-        "f2c",
-        fs.map((o, i) => [i, o.cap]),
-        () => S.cap,
-        (v) => (S.cap = v),
-      );
-      $("f2c").insertAdjacentHTML("afterbegin", '<span class="fb-hr" style="min-width:0">Cyanophycin it can take</span>');
-      [...$("f2c").querySelectorAll("button")].forEach(
-        (e, i) =>
-          (e.onclick = () => {
-            S.cap = i;
-            all();
-          }),
-      );
-    } else $("f2c").innerHTML = "";
+    levels(
+      "f2c",
+      pa
+        ? [["Cyanophycin it can eat", fs.map((o) => o.cap), () => S.cap, (v) => (S.cap = v)]]
+        : [
+            ["Glycogen it can eat", fs.map((o, i) => o.gly + (i === 2 ? " or more" : "")), () => S.gly, (v) => (S.gly = v)],
+            ["Its square holds", ["More oxygen", "Less oxygen", "Little nitrogen gas"], () => S.short, (v) => (S.short = v)],
+          ],
+    );
   };
   $("f2w").oninput = (e) => {
     S.w[S.type] = +e.target.value;
@@ -688,11 +728,11 @@
   const FN = {
     EX_glycogen: [
       "Glycogen",
-      "Carbon cells bank it, and the four nitrogen cells burn it. One carbon cell makes none because its store is already full.",
+      "Carbon cells bank it, and the four nitrogen cells burn it. Two carbon cells make none because their stores are already full.",
     ],
     EX_cph: ["Cyanophycin", "The four nitrogen cells make it, and all eleven carbon cells take some."],
     EX_n2: ["Nitrogen gas", "Only the four in the middle touch it."],
-    EX_co2: ["CO₂", "Carbon cells take it in, and the nitrogen cells breathe it back out."],
+    EX_co2: ["CO₂", "Carbon cells take it in, and the nitrogen cells breathe it back out. So do the two carbon cells with full stores."],
   };
   draws.f3 = () => {
     const w = W("f3"),
@@ -973,18 +1013,18 @@
   };
   // ---- the four tries
   const RN = [
-    ["Any cell can divide", "Chains grow to about 31 cells and none of them breaks, so no new nitrogen cells ever start and cyanophycin runs out."],
+    ["Any cell can divide", "Chains grow to about 20 cells and none of them breaks, so no new nitrogen cells ever start. Cyanophycin is nearly gone by day two."],
     [
       "Only the ends",
-      "The published rules. Chains break 53 times and start new nitrogen cells at the cuts, and by day four cyanophycin is just back in range. The chains get short, though.",
+      "The published rules. Chains break 29 times and start new nitrogen cells at the cuts. Cyanophycin still nearly runs out, and growth is half what it should be.",
     ],
     [
       "Short cells solve again",
-      "A cell short of oxygen no longer slows everything it does by the same amount. Growth and cyanophycin go up. Glycogen still doesn't burn at night, and slips under its range on day four.",
+      "A cell short of oxygen no longer slows everything it does by the same amount. Growth and cyanophycin come up into range. But nothing rests at night, and glycogen sinks well under its range.",
     ],
     [
       "Rest at night",
-      "The finished run. Cells get enough oxygen in the dark to burn their stores, and nothing grows or fixes nitrogen until morning. Glycogen drops every night, both stores stay in range, and growth lands in the measured range. The price is more nitrogen cells and even shorter chains.",
+      "The finished run. Cells get enough oxygen in the dark to burn their stores, and nothing grows or fixes nitrogen until morning. Glycogen drops every night and is back in range by dusk. The price is too many nitrogen cells, so cyanophycin runs over its range, and growth ends up a hair under.",
     ],
   ];
   draws.f7 = () => {
@@ -1042,7 +1082,7 @@
     );
     [1, 2, 3, 4].forEach((d) => (s += `<text class="s" x="${X(d * 24 - 12)}" y="${H - 16}" text-anchor="middle">day ${d}</text>`));
     const e = (r) => b.map((_, h) => X(h).toFixed(1) + " " + Y(Math.exp((r * h) / 24)).toFixed(1));
-    s += `<path d="M${e(0.297).join("L")}L${e(0.245).reverse().join("L")}z" fill="var(--warm)" opacity=".28"/><path d="M${b.map((v, h) => X(h).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--pa)" stroke-width="3"/><text x="${X(63)}" y="${Y(2.92)}" text-anchor="end" style="font-weight:700">this run</text><text x="${w - 6}" y="${Y(1.6)}" text-anchor="end" style="font-weight:700">measured range</text><line x1="${X(76)}" x2="${X(76)}" y1="${Y(1.74)}" y2="${Y(2.2)}" stroke="var(--ink)"/>`;
+    s += `<path d="M${e(0.297).join("L")}L${e(0.245).reverse().join("L")}z" fill="var(--warm)" opacity=".28"/><path d="M${b.map((v, h) => X(h).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--pa)" stroke-width="3"/><text x="${X(63)}" y="${Y(2.3)}" text-anchor="end" style="font-weight:700">this run</text><text x="${w - 6}" y="${Y(1.6)}" text-anchor="end" style="font-weight:700">measured range</text><line x1="${X(76)}" x2="${X(76)}" y1="${Y(1.74)}" y2="${Y(2.2)}" stroke="var(--ink)"/>`;
     put("f8", w, H, s);
   };
   const figs = ["hero", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f6b", "f7", "f8"];
