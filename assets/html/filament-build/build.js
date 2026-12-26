@@ -748,7 +748,7 @@
       H = 270,
       l = 46,
       b = 42,
-      X = (v) => l + (v / 0.55) * (w - l - 14),
+      X = (v) => l + (v / (pa ? 0.45 : 0.82)) * (w - l - 14),
       Y = (v) => 24 + (1 - v / 0.026) * (H - b - 24),
       col = pa ? "var(--pa)" : "var(--dz)",
       line = (p) => "M" + p.map(([g, m]) => X(m) + " " + Y(g)).join("L");
@@ -758,7 +758,9 @@
       (v) =>
         (s += `<line x1="${l}" x2="${w - 14}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="s" x="${l - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`),
     );
-    [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((v) => (s += `<text class="s" x="${X(v)}" y="${H - 24}" text-anchor="middle">${v}</text>`));
+    (pa ? [0, 0.1, 0.2, 0.3, 0.4] : [0, 0.2, 0.4, 0.6, 0.8]).forEach(
+      (v) => (s += `<text class="s" x="${X(v)}" y="${H - 24}" text-anchor="middle">${v}</text>`),
+    );
     s += `<text class="s" x="${(l + w) / 2}" y="${H - 4}" text-anchor="middle">${made} made, mmol per gram per hour</text><text x="4" y="12" class="s">growth, per hour</text>`;
     fs.forEach((o, i) => {
       if (i !== at) s += `<path d="${line([...o.p, [o.p.at(-1)[0], 0]])}" fill="none" stroke="${col}" opacity=".25" stroke-width="1.5"/>`;
