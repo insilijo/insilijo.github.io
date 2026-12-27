@@ -185,7 +185,8 @@
     const c = chain();
     let i = c[5].indexOf(S.id);
     if (i < 0) {
-      i = [...c[1]].indexOf("~");
+      // start on a carbon cell a few places out, where the food is running thin
+      i = Math.min(c[0].length - 1, [...c[1]].indexOf("~") + 4);
       S.id = c[5][i];
     }
     const h = isH(c, i),
@@ -673,7 +674,7 @@
       Tr = [...D.tricho].map(Number),
       n = Math.max(A.length, Tr.length);
     const u = Math.max(w / n, w < 480 ? 7.2 : 0),
-      per = Math.floor(w / u);
+      per = Math.floor(w / u + 0.01);
     let s = "",
       y = 0;
     [
@@ -719,13 +720,14 @@
       const box = document.querySelector(".ab");
       let lw = box.clientWidth;
       if (window.ResizeObserver)
-        new ResizeObserver(() => {
-          if (box.clientWidth !== lw) {
+        new ResizeObserver(() =>
+          requestAnimationFrame(() => {
+            if (box.clientWidth === lw) return;
             lw = box.clientWidth;
             hero();
             rest.forEach((k) => draws[k]());
-          }
-        }).observe(box);
+          })
+        ).observe(box);
     })
     .catch((e) => {
       document.querySelector(".fb-lead").insertAdjacentHTML("afterend", "<p>The figures didn't load. Reload the page to try again.</p>");
