@@ -8,7 +8,8 @@
   let D = null,
     P = null;
   // hero frames: [mass, hours short, glutamine, sugar, flux row, id], one entry a cell; "~" marks a nitrogen cell
-  const lev = (s, i) => (s.charCodeAt(i) - 48) / 77,
+  // "!" stands for a backslash, which the site's JSON minifier can't read
+  const lev = (s, i) => ((s[i] === "!" ? 92 : s.charCodeAt(i)) - 48) / 77,
     isH = (c, i) => c[1][i] === "~",
     F = { growth: 0, suc: 1, gln: 2, glu: 3, dic: 4, co2: 5, o2: 6, n2: 7 },
     fx = (c, i, k) => D.hero.flux[c[4][i]][F[k]];
