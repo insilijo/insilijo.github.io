@@ -7,16 +7,22 @@
     draws = {};
   let D = null,
     P = null;
-  // hero frames: [mass, hours short, glutamine, sugar, flux row, id], one entry a cell; "~" marks a nitrogen cell
+  // hero frames: [mass, hours short (the upper half of its scale is a cell on its way), glutamine, sugar, flux row, id], one entry a cell; "~" marks a nitrogen cell
   // "!" stands for a backslash, which the site's JSON minifier can't read
   const lev = (s, i) => ((s[i] === "!" ? 92 : s.charCodeAt(i)) - 48) / 77,
     isH = (c, i) => c[1][i] === "~",
+    isT = (c, i) => !isH(c, i) && lev(c[1], i) > 0.515,
+    kind = (c, i) => (isH(c, i) ? 1 : isT(c, i) ? 2 : 0),
+    TURN = 3.5,
+    WORK = 6,
+    hours = (c, i) => ((q) => (q < 39.5 ? (q / 38) * TURN : TURN + ((q - 40) / 37) * (WORK - TURN)))(lev(c[1], i) * 77),
     F = { growth: 0, suc: 1, gln: 2, glu: 3, dic: 4, co2: 5, o2: 6, n2: 7 },
     fx = (c, i, k) => D.hero.flux[c[4][i]][F[k]];
   const mix = (a, b, t) => `color-mix(in srgb, var(${b}) ${Math.round(t * 100)}%, var(${a}))`,
-    hungry = (t) => mix("--pa", "--hun", t);
+    hungry = (t) => mix("--pa", "--hun", t),
+    WAY = mix("--hun", "--dz", 0.42);
   const BY = {
-    short: { t: "Hours short of nitrogen", a: "--pa", b: "--hun", lo: "fed", hi: "5 hours", v: (c, i) => lev(c[1], i), max: 5, u: "hours" },
+    short: { t: "Hours short of nitrogen", a: "--pa", b: "--hun", lo: "fed", hi: "3.5 hours", v: (c, i) => hours(c, i) / TURN },
     growth: {
       t: "Growth",
       a: "--card",
@@ -24,8 +30,6 @@
       lo: "none",
       hi: "0.2 per hour",
       v: (c, i) => fx(c, i, "growth") / 0.2008,
-      max: 0.2,
-      u: "per hour",
     },
     gln: {
       t: "Glutamine",
@@ -34,13 +38,15 @@
       lo: "none",
       hi: "0.05 mmol per gram",
       v: (c, i) => (lev(c[2], i) * 0.26) / 0.05,
-      max: 0.05,
-      u: "mmol per gram",
     },
-    suc: { t: "Sugar", a: "--card", b: "--pa", lo: "none", hi: "0.3 mmol per gram", v: (c, i) => lev(c[3], i), max: 0.3, u: "mmol per gram" },
+    suc: { t: "Sugar", a: "--card", b: "--pa", lo: "none", hi: "0.3 mmol per gram", v: (c, i) => lev(c[3], i) },
   };
   const shade = (c, i) =>
-    isH(c, i) ? "var(--dz)" : mix(BY[S.by].a, BY[S.by].b, Math.min(1, Math.max(S.by === "short" ? 0 : 0.06, BY[S.by].v(c, i))));
+    isH(c, i)
+      ? "var(--dz)"
+      : S.by === "short" && isT(c, i)
+        ? WAY
+        : mix(BY[S.by].a, BY[S.by].b, Math.min(1, Math.max(S.by === "short" ? 0 : 0.06, BY[S.by].v(c, i))));
   const W = (id) => Math.max(240, $(id).parentElement.clientWidth - 28),
     put = (id, w, h, s) => {
       const e = $(id);
@@ -65,14 +71,14 @@
   const hr = (h) => (h % 1 ? h.toFixed(1) : String(h));
 
   // ---- the chain as beads on a winding string
-  // a nitrogen cell: rounder, thick-walled, with a plug at each end
+  // H is 1 for a nitrogen cell (rounder, thick-walled, with a plug at each end), 2 for one on its way
   const bead = (x, y, a, rx, ry, fill, H, on, i) => {
     const t = `transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"`;
     return (
       `<g ${t}${i === undefined ? "" : ` data-i="${i}"`}>` +
       (on ? `<ellipse rx="${(rx + 4.5).toFixed(1)}" ry="${(ry + 4.5).toFixed(1)}" fill="none" stroke="var(--ring)" stroke-width="2.4"/>` : "") +
-      `<ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${fill}" stroke="${H ? "var(--dz2)" : "color-mix(in srgb, var(--ink) 34%, transparent)"}" stroke-width="${H ? Math.max(1.6, ry * 0.2).toFixed(1) : 1}"/>` +
-      (H
+      `<ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${fill}" stroke="${H === 1 ? "var(--dz2)" : H ? "var(--dz)" : "color-mix(in srgb, var(--ink) 34%, transparent)"}" stroke-width="${H ? Math.max(1.6, ry * 0.2).toFixed(1) : 1}"/>` +
+      (H === 1
         ? `<circle cx="${(-rx * 0.62).toFixed(1)}" r="${(ry * 0.17).toFixed(1)}" fill="var(--card)"/><circle cx="${(rx * 0.62).toFixed(1)}" r="${(ry * 0.17).toFixed(1)}" fill="var(--card)"/>`
         : "") +
       "</g>"
@@ -127,17 +133,18 @@
       const [x, y, a] = path.at(s + len[i] / 2),
         h = isH(c, i),
         on = c[5][i] === S.id,
-        b = bead(x, y, a, len[i] / 2 - 0.4, Math.min(h ? p * 0.56 : p * 0.46, 21), shade(c, i), h, on, i);
+        b = bead(x, y, a, len[i] / 2 - 0.4, Math.min(h ? p * 0.56 : p * 0.46, 21), shade(c, i), kind(c, i), on, i);
       s += len[i];
-      if (on || h) top += b;
+      if (on || kind(c, i)) top += b;
       else o += b;
     }
     put("beads", w, H, `<path d="${d}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>` + o + top);
-    const hs = [...c[1]].filter((q) => q === "~").length;
+    const hs = [...c[1]].filter((q) => q === "~").length,
+      ts = c[5].filter((_, i) => isT(c, i)).length;
     const both = D.hero.frames[P.i].map((q) => q[1]).join("");
     $("heroK").innerHTML =
-      `<span><i class="ab-ramp" style="--from:${S.by === "short" ? "var(--pa)" : mix(BY[S.by].a, BY[S.by].b, 0.06)};--to:var(${BY[S.by].b})"></i>${BY[S.by].lo} to ${BY[S.by].hi}</span><span><i style="background:var(--dz);border-radius:50%"></i>nitrogen cell</span>` +
-      `<span>This chain: <b style="color:var(--ink)">${n} cells, ${hs} fixing nitrogen</b>. Both chains: ${((100 * both.split("~").length - 100) / both.length).toFixed(1)}%</span>`;
+      `<span><i class="ab-ramp" style="--from:${S.by === "short" ? "var(--pa)" : mix(BY[S.by].a, BY[S.by].b, 0.06)};--to:var(${BY[S.by].b})"></i>${BY[S.by].lo} to ${BY[S.by].hi}</span><span><i style="background:var(--dz);border-radius:50%"></i>nitrogen cell</span><span><i style="background:${WAY};border:2px solid var(--dz);border-radius:50%"></i>on its way</span>` +
+      `<span>This chain: <b style="color:var(--ink)">${n} cells, ${hs} fixing nitrogen${ts ? `, ${ts} on ${ts > 1 ? "their" : "its"} way` : ""}</b>. Both chains: ${((100 * both.split("~").length - 100) / both.length).toFixed(1)}%</span>`;
     pick("beads");
   };
   const pick = (id) =>
@@ -162,7 +169,7 @@
       m = BY[S.by];
     let s = ln(0, b + 0.5, w, b + 0.5, 'stroke="var(--line)"');
     for (let i = 0; i < n; i++) {
-      const v = Math.min(1, m.v(c, i)),
+      const v = Math.min(1, S.by === "short" ? hours(c, i) / WORK : m.v(c, i)),
         x = x0 + i * u,
         on = c[5][i] === S.id;
       s += `<g data-i="${i}">` + rc(x, 0, u, H, 'fill="transparent"');
@@ -173,7 +180,7 @@
           b - 1.5 - v * 62,
           Math.max(0.8, u - Math.min(1.6, u * 0.2)),
           v * 62 + 1.5,
-          `fill="${S.by === "short" ? hungry(v) : "var(--pa)"}"`
+          `fill="${isT(c, i) ? WAY : S.by === "short" ? hungry(Math.min(1, m.v(c, i))) : "var(--pa)"}"`
         );
       if (on) s += `<path d="M${(x + u / 2 - 6).toFixed(1)} ${b + 18}h12l-6 -8z" fill="var(--ring)"/>`;
       s += "</g>";
@@ -186,22 +193,24 @@
     const c = chain();
     let i = c[5].indexOf(S.id);
     if (i < 0) {
-      // start on a carbon cell a few places out, where the food is running thin
-      i = Math.min(c[0].length - 1, [...c[1]].indexOf("~") + 4);
+      // start on a cell some way out, where the food runs thin
+      i = Math.min(c[0].length - 1, [...c[1]].indexOf("~") + 11);
       S.id = c[5][i];
     }
     const h = isH(c, i),
       n = c[0].length;
     let near = 1e9;
     for (let j = 0; j < n; j++) if (isH(c, j) && j !== i) near = Math.min(near, Math.abs(j - i));
-    $("face").innerHTML = bead(29, 29, 0, h ? 21 : 13 + 12 * lev(c[0], i), h ? 21 : 17, shade(c, i), h);
+    $("face").innerHTML = bead(29, 29, 0, h ? 21 : 13 + 12 * lev(c[0], i), h ? 21 : 17, shade(c, i), kind(c, i));
     const f = (k, d = 2) => Math.abs(fx(c, i, k)).toFixed(d),
       g = Math.max(0, fx(c, i, "growth")),
-      sh = lev(c[1], i) * 5;
+      sh = hours(c, i);
     $("cellT").innerHTML = P.i
       ? h
         ? `<b>Cell ${i + 1} of ${n} fixes nitrogen.</b> It takes in ${f("n2", 1)} N₂ and burns ${f("suc")} sugar to do it, and gives its neighbors ${f("gln", 1)} glutamine. It doesn't grow or divide.`
-        : `<b>Cell ${i + 1} of ${n} fixes carbon.</b> The nearest nitrogen cell is ${near === 1 ? "next door" : near + " cells away"}. ${g < 0.001 ? "Almost no glutamine reaches it, and it isn't growing." : `It gets ${f("gln", 1)} glutamine and grows at ${g.toFixed(2)} per hour.`} ${sh < 0.05 ? "It isn't short of nitrogen." : `It's been short of nitrogen for ${sh < 0.95 ? Math.max(1, Math.round(sh * 60)) + " minutes" : sh.toFixed(1) + " hours"}.`}`
+        : isT(c, i)
+          ? `<b>Cell ${i + 1} of ${n} is on its way.</b> It's been short of nitrogen for ${sh.toFixed(1)} hours and starts fixing at 6. Until then it lives like a carbon cell, but it can't divide and can't go back.`
+          : `<b>Cell ${i + 1} of ${n} fixes carbon.</b> The nearest nitrogen cell is ${near === 1 ? "next door" : near + " cells away"}. ${g < 0.001 ? "Almost no glutamine reaches it, and it isn't growing." : `It gets ${f("gln", 1)} glutamine and grows at ${g.toFixed(2)} per hour.`} ${sh < 0.05 ? "It isn't short of nitrogen." : `It's been short of nitrogen for ${sh < 0.95 ? Math.max(1, Math.round(sh * 60)) + " minutes" : sh.toFixed(1) + " hours"}.`}`
       : `<b>Cell ${i + 1} of ${n} ${h ? "fixes nitrogen" : "fixes carbon"}.</b> The run hasn't started. Press play or drag the slider.`;
     // its trade-off
     const w = innerWidth < 620 ? W("strip") : 190,
@@ -396,18 +405,10 @@
   draws.film = () => {
     const w = W("film"),
       B = D.births[S.birth],
-      back = [40, 30, 20, 10, 1, 0, -5],
-      rows = back.map((q) => {
-        const c = D.hero.frames[B.k - q][B.ch],
-          me = c[5].indexOf(B.id) >= 0 ? c[5].indexOf(B.id) : -1;
-        return { q, c };
-      }),
-      l = w < 480 ? 70 : 118,
-      cut = ({ c }) => {
-        const L = c[5].indexOf(B.L),
-          R = c[5].indexOf(B.R);
-        return [L, R];
-      },
+      on = B.w - B.k,
+      rows = [-30, -10, 0, 10, 20, on, on + 10].map((q) => ({ q, c: D.hero.frames[B.k + q][B.ch] })),
+      l = w < 480 ? 78 : 118,
+      cut = ({ c }) => [c[5].indexOf(B.L), c[5].indexOf(B.R)],
       wide = Math.max(...rows.map((r) => cut(r)[1] - cut(r)[0] + 1)),
       u = Math.min(30, (w - l - 4) / wide),
       rh = Math.max(34, u + 14);
@@ -416,35 +417,44 @@
       const [L, R] = cut(r),
         y = k * rh + rh / 2 + 4,
         n = R - L + 1,
-        x0 = l + (w - l - n * u) / 2;
+        x0 = l + (w - l - n * u) / 2,
+        big = r.q === 0 || r.q === on;
       s += T(
         0,
         y + 5,
-        r.q > 1 ? `${r.q / 10} h before` : r.q === 1 ? "just before" : r.q === 0 ? "turns" : "30 min on",
-        `class="${r.q ? "s" : ""}" style="${r.q ? "" : "font-weight:800;"}font-size:${w < 480 ? 11.5 : 13}px"`
+        r.q < 0
+          ? `${-r.q / 10} h before`
+          : r.q === 0
+            ? "starts to turn"
+            : r.q === on
+              ? "fixes nitrogen"
+              : r.q < on
+                ? `${r.q / 10} h in`
+                : "1 h later",
+        `class="${big ? "" : "s"}" style="${big ? "font-weight:800;" : ""}font-size:${w < 480 ? 10.5 : 13}px"`
       );
       for (let i = L; i <= R; i++) {
         const h = isH(r.c, i),
-          me = r.c[5][i] === B.id;
+          t = isT(r.c, i);
         s += bead(
           x0 + (i - L + 0.5) * u,
           y,
           0,
           u * (h ? 0.5 : 0.36 + 0.12 * lev(r.c[0], i)),
           h ? u * 0.52 : u * 0.42,
-          h ? "var(--dz)" : hungry(lev(r.c[1], i)),
-          h,
-          me && r.q <= 0
+          h ? "var(--dz)" : t ? WAY : hungry(Math.min(1, hours(r.c, i) / TURN)),
+          kind(r.c, i),
+          r.c[5][i] === B.id && r.q >= 0
         );
       }
     });
     put("film", w, rows.length * rh + 8, s);
     $("filmN").textContent =
-      `Hour ${(B.k / 10).toFixed(1)}. ${B.n} carbon cells sit between two nitrogen cells, and the yellowest have been short the longest. When one turns it resets its neighbors' clocks, which stands in for the signals a real one sends.`;
+      `Hour ${(B.k / 10).toFixed(1)}. ${B.n} carbon cells sit between two nitrogen cells, and the yellowest have been short the longest. When one starts to turn it resets its neighbors' clocks, which stands in for the signals a real one sends. It feeds nobody for another ${(on / 10).toFixed(1)} hours, so they go hungry again.`;
   };
 
   // ---- the runs
-  const px = (w) => (v) => 8 + (v / 15) * (w - 16);
+  const px = (w) => (v) => 8 + (v / 16) * (w - 16);
   draws.runs = () => {
     const el = $("runs"),
       rows = D.runs;
@@ -493,7 +503,7 @@
         T(w, 33, "nitrogen cells, hours 12 to 18", 'text-anchor="end" class="s"')
     );
     $("runsK").innerHTML =
-      '<span><i style="background:var(--dz);border-radius:50%"></i>now</span><span><i style="border:2px solid var(--soft);border-radius:50%"></i>before the light was fixed</span><span><i style="background:color-mix(in srgb,var(--warm) 20%,transparent);width:18px"></i>measured</span>';
+      '<span><i style="background:var(--dz);border-radius:50%"></i>now</span><span><i style="border:2px solid var(--soft);border-radius:50%"></i>with one 5-hour clock</span><span><i style="background:color-mix(in srgb,var(--warm) 20%,transparent);width:18px"></i>measured</span>';
   };
   const KX = (w) => (h) => 34 + (h / 18) * (w - 40);
   // each column a moment, each row a cell, lined up on the nitrogen cell the chain began with
@@ -513,18 +523,20 @@
       let i = 0;
       while (i < s.length) {
         let j = i;
-        const q = s[i] === "H" ? "H" : s[i] >> 1;
-        while (j < s.length && (s[j] === "H" ? "H" : s[j] >> 1) === q) j++;
+        const of = (z) => (z === "H" || z === "T" ? z : z >> 1),
+          q = of(s[i]);
+        while (j < s.length && of(s[j]) === q) j++;
         const y = y0 + (i - a) * u,
           h = (j - i) * u;
         p[q] =
           (p[q] || "") +
-          `M${X(k * r.step).toFixed(1)} ${(q === "H" ? y - Math.max(0, 1.3 - u / 2) : y).toFixed(1)}h${(cw + 0.3).toFixed(1)}v${(q === "H" ? Math.max(h, 2.6) : h + 0.15).toFixed(1)}h${(-cw - 0.3).toFixed(1)}z`;
+          `M${X(k * r.step).toFixed(1)} ${(q === "H" || q === "T" ? y - Math.max(0, 1.3 - u / 2) : y).toFixed(1)}h${(cw + 0.3).toFixed(1)}v${(q === "H" || q === "T" ? Math.max(h, 2.6) : h + 0.15).toFixed(1)}h${(-cw - 0.3).toFixed(1)}z`;
         i = j;
       }
     });
     let s = "";
     [0, 1, 2, 3, 4].forEach((q) => p[q] && (s += `<path d="${p[q]}" fill="${hungry(q / 4)}"/>`));
+    if (p.T) s += `<path d="${p.T}" fill="${WAY}"/>`;
     s += `<path d="${p.H}" fill="var(--dz)"/>`;
     if (r.hours < 18) s += T(X(r.hours) + 10, H / 2, "stopped at", 'class="s"') + T(X(r.hours) + 10, H / 2 + 16, `hour ${r.hours}`, 'class="s"');
     put("kymo", w, H, s);
@@ -535,12 +547,12 @@
     const w = W("share"),
       H = 150,
       X = KX(w),
-      top = 18,
+      top = 28,
       Y = (v) => 10 + (1 - v / top) * (H - 48);
     let s = rc(X(0), Y(BAND[1]), X(18) - X(0), Y(BAND[0]) - Y(BAND[1]), 'fill="var(--warm)" opacity=".2"');
-    [0, 5, 10, 15].forEach(
+    [0, 10, 20].forEach(
       (v) =>
-        (s += ln(X(0), Y(v), X(18), Y(v), 'stroke="var(--line)"') + T(X(0) - 7, Y(v) + 4, v + (v === 15 ? "%" : ""), 'text-anchor="end" class="s"'))
+        (s += ln(X(0), Y(v), X(18), Y(v), 'stroke="var(--line)"') + T(X(0) - 7, Y(v) + 4, v + (v === 20 ? "%" : ""), 'text-anchor="end" class="s"'))
     );
     [0, 6, 12, 18].forEach((h) => (s += T(X(h), H - 20, h === 18 ? "hour 18" : h, `text-anchor="${h === 18 ? "end" : "middle"}" class="s"`)));
     const line = (k) => {
@@ -556,6 +568,7 @@
   };
 
   // ---- what's wrong
+  const avg = (k) => D.seeds.reduce((a, q) => a + q[k], 0) / D.seeds.length;
   const bars = (id, rows, max, fmt) => {
     const w = W(id),
       l = w < 340 ? 88 : 108,
@@ -574,11 +587,11 @@
     bars(
       "w1",
       [
-        ["This run", 0.11, "var(--pa)"],
-        ["Measured", 0.18, "color-mix(in srgb, var(--warm) 45%, var(--card))"],
+        ["This run", avg(2), "var(--pa)"],
+        ["Measured", 3.8, "color-mix(in srgb, var(--warm) 45%, var(--card))"],
       ],
-      0.2,
-      (v) => v.toFixed(2) + "/h"
+      7,
+      (v) => v.toFixed(1) + " h"
     );
   draws.w2 = () => {
     const m = "color-mix(in srgb, var(--warm) 45%, var(--card))";
@@ -594,46 +607,99 @@
       (v) => String(v)
     );
   };
+  // four random starts, a dot each, against what was counted
   draws.w3 = () => {
     const w = W("w3"),
-      X = (h) => 74 + (h / 7) * (w - 84),
-      m = "color-mix(in srgb, var(--warm) 45%, var(--card))";
+      l = w < 340 ? 74 : 90,
+      X = (v) => l + (v / 15) * (w - l - 12);
     let s = "";
-    [0, 2, 4, 6].forEach(
-      (h) => (s += ln(X(h), 4, X(h), 108, 'stroke="var(--line)"') + T(X(h), 124, h === 6 ? "6 h" : h, 'text-anchor="middle" class="s"'))
+    [0, 5, 10, 15].forEach(
+      (v) =>
+        (s +=
+          ln(X(v), 4, X(v), 92, 'stroke="var(--line)"') +
+          T(X(v), 108, v + (v === 15 ? "%" : ""), `text-anchor="${v === 15 ? "end" : "middle"}" ${v === 15 ? 'dx="10"' : ""} class="s"`))
     );
-    s +=
-      T(0, 32, "Measured", 'style="font-size:13px"') +
-      rc(X(3), 18, X(4) - X(3), 20, `rx="4" fill="${m}"`) +
-      rc(X(5.5), 18, X(6.5) - X(5.5), 20, `rx="4" fill="${m}"`);
-    s += T(X(3.5), 54, "turning", 'text-anchor="middle" class="s"') + T(X(6), 54, "fixing", 'text-anchor="middle" class="s"');
-    s +=
-      T(0, 82, "This run", 'style="font-size:13px"') +
-      `<circle cx="${X(5)}" cy="78" r="8" fill="var(--pa)"/>` +
-      T(X(5), 102, "both", 'text-anchor="middle" class="s"');
-    put("w3", w, 130, s);
+    [
+      ["Fixing", 0, BAND, "var(--dz)", "var(--card)"],
+      ["On the way", 1, [2, 3], WAY, "var(--dz)"],
+    ].forEach(([t, k, [a, b], f, st], i) => {
+      const y = 26 + i * 44;
+      s += T(0, y + 5, t, 'style="font-size:13px"') + rc(X(a), y - 14, X(b) - X(a), 28, 'rx="4" fill="var(--warm)" opacity=".24"');
+      D.seeds.forEach(
+        (q, j) =>
+          (s += `<circle cx="${X(q[k]).toFixed(1)}" cy="${(y - 9 + j * 6).toFixed(1)}" r="4.6" fill="${f}" stroke="${st}" stroke-width="1.4"/>`)
+      );
+    });
+    put("w3", w, 114, s);
   };
-  // no hold on neighbors, hour 18: both chains wrapped
+  // the longest stretch on record, the moment before a cell starts to turn and the moment after
   draws.w4 = () => {
     const w = W("w4"),
-      rows = D.run.nohold.rows.at(-1).map((q) => q[0]);
+      B = D.births.reduce((a, b) => (b.n > a.n ? b : a)),
+      fr = [-1, 0].map((q) => D.hero.frames[B.k + q][B.ch]),
+      n = Math.max(...fr.map((c) => c[5].indexOf(B.R) - c[5].indexOf(B.L) + 1)),
+      u = Math.min(20, w / n);
+    let s = "";
+    fr.forEach((c, k) => {
+      const L = c[5].indexOf(B.L),
+        R = c[5].indexOf(B.R),
+        m = R - L + 1,
+        x0 = (w - m * u) / 2,
+        y = 34 + k * 62;
+      s += T(0, y - 16, k ? "Just after: every clock starts again" : "Just before", 'class="s" style="font-size:12.5px"');
+      for (let i = L; i <= R; i++) {
+        const h = isH(c, i);
+        s += bead(
+          x0 + (i - L + 0.5) * u,
+          y + 4,
+          0,
+          u * (h ? 0.5 : 0.46),
+          u * (h ? 0.62 : 0.52),
+          h ? "var(--dz)" : isT(c, i) ? WAY : hungry(Math.min(1, hours(c, i) / TURN)),
+          kind(c, i)
+        );
+      }
+      if (k) {
+        const a = x0 + u * 1.1,
+          b = x0 + (m - 1.1) * u;
+        s +=
+          `<path d="M${a.toFixed(1)} ${y + 20}v7H${b.toFixed(1)}v-7" fill="none" stroke="var(--soft)" stroke-width="1.5"/>` +
+          T((a + b) / 2, y + 44, `held off, all ${m - 2} cells`, 'text-anchor="middle" class="s" style="font-size:12.5px"');
+      }
+    });
+    put("w4", w, 146, s);
+  };
+  // no hold on neighbors, hour 18: both chains wrapped, touching nitrogen cells ringed
+  draws.clus = () => {
+    const w = W("clus"),
+      rows = D.run.nohold.rows.at(-1).map((q) => q[0]),
+      per = Math.min(Math.max(...rows.map((c) => c.length)), Math.floor(w / 8.2)),
+      u = w / per;
     let s = "",
       y = 0;
-    const per = w < 340 ? 38 : 52,
-      u = w / per;
     rows.forEach((c) => {
+      const at = (i) => [((i % per) + 0.5) * u, y + (((i / per) | 0) + 0.5) * (u + 9) + 4];
       [...c].forEach((q, i) => {
         const h = q === "H",
-          two = h && (c[i - 1] === "H" || c[i + 1] === "H"),
-          x = ((i % per) + 0.5) * u,
-          yy = y + (((i / per) | 0) + 0.5) * (u + 7) + 4;
-        s += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(u * (h ? 0.5 : 0.4)).toFixed(1)}" fill="${h ? "var(--dz)" : "var(--pa)"}" opacity="${h ? 1 : 0.45}"/>`;
-        if (two && c[i + 1] === "H")
-          s += rc(x - u * 0.95, yy - u * 0.95, u * 2.9, u * 1.9, `rx="${u * 0.95}" fill="none" stroke="var(--ring)" stroke-width="2.2"`);
+          [x, yy] = at(i);
+        s += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(u * (h ? 0.5 : 0.42)).toFixed(1)}" fill="${h ? "var(--dz)" : q === "T" ? WAY : "var(--pa)"}" opacity="${h || q === "T" ? 1 : 0.45}"/>`;
       });
-      y += Math.ceil(c.length / per) * (u + 7) + 9;
+      for (const g of c.matchAll(/HH+/g))
+        for (let i = g.index, e = i + g[0].length; i < e;) {
+          const z = Math.min(e, ((i / per) | 0) * per + per), // a group can run over the end of a row
+            [x, yy] = at(i);
+          s += rc(
+            x - u * 0.5 - 3,
+            yy - u * 0.5 - 3,
+            (z - i) * u + 6,
+            u + 6,
+            `rx="${(u * 0.5 + 3).toFixed(1)}" fill="none" stroke="var(--ring)" stroke-width="2"`
+          );
+          i = z;
+        }
+      y += Math.ceil(c.length / per) * (u + 9) + 9;
     });
-    put("w4", w, y, s);
+    put("clus", w, y, s);
   };
 
   // ---- where the numbers come from
@@ -645,10 +711,12 @@
         "The metabolism, 892 genes",
         "Carbon uptake, set to give the measured growth",
         "Light at 1500 µE, day and night",
+        "The 3.5 hours before a cell turns",
+        "The 6 before it fixes nitrogen",
         "The 8 to 14% it's checked against",
       ],
     ],
-    ["Another species", "dashed", ["The five hours a hungry cell waits", "How fast sugar crosses between cells"]],
+    ["Another species", "dashed", ["How fast sugar crosses between cells"]],
     [
       "Assumed",
       "dotted",
@@ -659,7 +727,7 @@
         "Amino acids cross as fast as sugar",
         "Hungry means under half the growth it could have",
         "The gases in the water",
-        "A cell turns all at once",
+        "A cell holds off its whole stretch, however long",
       ],
     ],
   ];
@@ -709,14 +777,14 @@
       player();
       seg(
         "filmB",
-        D.births.map((b, i) => [i, `Hour ${(b.k / 10).toFixed(1)}`]),
+        D.births.map((b, i) => [i, `Chain ${b.ch + 1}, hour ${(b.k / 10).toFixed(1)}`]),
         () => S.birth,
         (v) => {
           S.birth = v;
           draws.film();
         }
       );
-      const rest = ["trade", "film", "runs", "kymo", "share", "w1", "w2", "w3", "w4", "src", "both"];
+      const rest = ["trade", "film", "runs", "kymo", "share", "clus", "w1", "w2", "w3", "w4", "src", "both"];
       rest.forEach((k) => draws[k]());
       const box = document.querySelector(".ab");
       let lw = box.clientWidth;
