@@ -111,8 +111,10 @@
 .fb .sc .sc-out .sc-row b {
   color: var(--soft);
 }
-.fb .sc .sc-h {
-  margin: 40px 0 4px;
+.fb .sc h3.sc-h {
+  font-size: 1.25rem;
+  margin: 0;
+  padding: 34px 0 6px;
 }
 .fb .sc-w {
   font-size: 14px;
