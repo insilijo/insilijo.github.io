@@ -48,7 +48,8 @@
 .fb button.sc-m {
   cursor: pointer;
 }
-.fb .sc-rows button {
+.fb .sc-rows button,
+.fb .sc-row {
   display: grid;
   grid-template-columns: 30px minmax(0, 130px) minmax(0, 1fr) 54px;
   gap: 10px;
@@ -64,12 +65,15 @@
   border: 0;
   border-top: 1px solid var(--line);
   padding: 4px 0;
+}
+.fb .sc-rows button {
   cursor: pointer;
 }
 .fb .sc-rows button:hover {
   background: color-mix(in srgb, var(--acc) 7%, transparent);
 }
-.fb .sc-rows button b {
+.fb .sc-rows button b,
+.fb .sc-row b {
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -89,6 +93,7 @@
 }
 @media (max-width: 480px) {
   .fb .sc-rows button,
+  .fb .sc-row,
   .fb .sc-ax {
     grid-template-columns: 30px minmax(0, 92px) minmax(0, 1fr) 52px;
     gap: 8px;
@@ -97,4 +102,25 @@
 }
 .fb .sc .fb-two > .fb-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+.fb .sc .sc-out .sc-row,
+.fb .sc .sc-out .sc-ax {
+  grid-template-columns: 30px minmax(0, 116px) minmax(0, 1fr) 80px;
+}
+.fb .sc .sc-out .sc-row b {
+  color: var(--soft);
+}
+.fb .sc-h {
+  margin: 28px 0 4px;
+}
+.fb .sc-w {
+  font-size: 14px;
+  margin: 10px 0 0;
+  max-width: none;
+}
+@media (max-width: 480px) {
+  .fb .sc .sc-out .sc-row,
+  .fb .sc .sc-out .sc-ax {
+    grid-template-columns: 30px minmax(0, 86px) minmax(0, 1fr) 76px;
+  }
 }

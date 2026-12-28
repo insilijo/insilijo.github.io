@@ -6,8 +6,8 @@ document.querySelectorAll(".sc").forEach((box) => {
       t.innerHTML = h.trim();
       return t.content.firstChild;
     },
-    NAME = { hit: "In range", miss: "Out of range", easy: "In range, but it could hardly miss" },
-    MARK = { hit: "✓", miss: "✕", easy: "✓" },
+    NAME = { hit: "In range", miss: "Out of range" },
+    MARK = { hit: "✓", miss: "✕" },
     f = (v) => v.toFixed(1),
     draws = [];
   const strip =
@@ -52,23 +52,24 @@ document.querySelectorAll(".sc").forEach((box) => {
     .then((d) => {
       const rows = d.groups.flatMap((g) => g.rows),
         jump = {};
-      const tally = el('<div class="fb-card sc-tally"></div>');
-      [
-        ["hit", "in range"],
-        ["easy", "in range, but could hardly miss"],
-        ["miss", "out of range"],
-      ].forEach(([k, t]) => {
-        const q = rows.filter((r) => r.k === k);
-        if (!q.length) return;
-        const c = el(`<div><p><b>${q.length}</b>${t}</p><div></div></div>`);
-        q.forEach((r) => {
-          const b = el(`<button type="button" class="sc-m ${k}" aria-label="${r.full}: ${NAME[k].toLowerCase()}">${MARK[k]}</button>`);
-          b.onclick = () => jump[r.id]();
-          c.lastElementChild.append(b);
-        });
-        tally.append(c);
-      });
+      const tally = el(
+        `<div class="fb-card sc-tally"><p><b>${rows.filter((r) => r.k === "hit").length} of ${rows.length}</b>tests in range</p><div></div></div>`
+      );
+      ["hit", "miss"].forEach((k) =>
+        rows
+          .filter((r) => r.k === k)
+          .forEach((r) => {
+            const b = el(`<button type="button" class="sc-m ${k}" aria-label="${r.full}: ${NAME[k].toLowerCase()}">${MARK[k]}</button>`);
+            b.onclick = () => jump[r.id]();
+            tally.lastElementChild.append(b);
+          })
+      );
       box.append(tally);
+      const foot = (card, g) => {
+        const a = el('<div class="sc-ax"><span></span><span></span><svg height="20" aria-hidden="true"></svg><span></span></div>');
+        card.append(a);
+        draws.push(axis(a.querySelector("svg"), g));
+      };
       const grid = el('<div class="fb-two"></div>');
       box.append(grid);
       d.groups.forEach((g) => {
@@ -93,9 +94,7 @@ document.querySelectorAll(".sc").forEach((box) => {
           if (r.open) set(true);
           draws.push(strip(b.querySelector("svg"), r, g.axis));
         });
-        const a = el('<div class="sc-ax"><span></span><span></span><svg height="20" aria-hidden="true"></svg><span></span></div>');
-        card.append(a);
-        draws.push(axis(a.querySelector("svg"), g));
+        foot(card, g);
         grid.append(card);
       });
       box.append(
@@ -103,6 +102,32 @@ document.querySelectorAll(".sc").forEach((box) => {
           '<div class="fb-key"><span><i style="background:color-mix(in srgb,var(--warm) 24%,transparent);width:20px"></i>measured</span><span><i style="background:var(--acc);border-radius:50%"></i>one run, in range</span><span><i style="border:2px solid var(--acc);border-radius:50%"></i>one run, out of range</span><span>A tick means the average of the runs is in range.</span></div>'
         )
       );
+      // rows the run couldn't have missed: shown, with the reason, and never counted
+      if (d.out) {
+        const one = d.out.flatMap((g) => g.rows).length === 1;
+        box.append(
+          el(`<h3 class="sc-h">${one ? "This isn't a test" : "These aren't tests"}</h3>`),
+          el(
+            `<p>${one ? "It lands in range because of how the model is set up, so it doesn't count." : "They land in range because of how the model is set up, so they don't count."}</p>`
+          )
+        );
+        const g2 = el('<div class="fb-two"></div>');
+        box.append(g2);
+        d.out.forEach((g) => {
+          const card = el(`<div class="fb-card sc-out"><h3>${g.t}</h3><div class="sc-rows"></div></div>`),
+            list = card.lastElementChild;
+          g.rows.forEach((r) => {
+            const b = el(
+              `<div class="sc-row"><span class="sc-m easy" aria-hidden="true">–</span><span>${r.t}</span><svg height="38" aria-hidden="true"></svg><b>${r.n}</b></div>`
+            );
+            list.append(b, el(`<p class="sc-n">${r.note}</p>`));
+            draws.push(strip(b.querySelector("svg"), r, g.axis));
+          });
+          foot(card, g);
+          card.append(el(`<p class="sc-w"><b>What would test it:</b> ${g.would}</p>`));
+          g2.append(card);
+        });
+      }
       (d.days || []).length && days(d.days);
       const all = () => draws.forEach((q) => q());
       all();
