@@ -454,7 +454,7 @@
   };
 
   // ---- the runs
-  const px = (w) => (v) => 8 + (v / 16) * (w - 16);
+  const px = (w) => (v) => 8 + (v / 19.5) * (w - 16);
   draws.runs = () => {
     const el = $("runs"),
       rows = D.runs;
@@ -468,23 +468,18 @@
       const g = b.querySelector("svg"),
         r = rows[i],
         w = Math.max(90, g.clientWidth || el.clientWidth - 191),
-        X = px(w);
+        X = px(w),
+        far = X(r.now) > w - 36, // no room on the right: the label goes left of both dots
+        lx = far ? Math.min(X(r.was ?? r.now), X(r.now)) - 11 : Math.max(X(r.now), r.was != null && r.was > r.now ? X(r.was) : 0) + 11;
       let s = rc(X(BAND[0]), 0, X(BAND[1]) - X(BAND[0]), 36, 'fill="var(--warm)" opacity=".2"');
-      if (r.was != null && r.now != null) s += ln(X(r.was) + 5, 18, X(r.now), 18, 'stroke="var(--soft)" stroke-width="1.5" opacity=".6"');
+      if (r.was != null) s += ln(X(r.was) + 5, 18, X(r.now), 18, 'stroke="var(--soft)" stroke-width="1.5" opacity=".6"');
       if (r.was != null) s += `<circle cx="${X(r.was)}" cy="18" r="4.6" fill="var(--card)" stroke="var(--soft)" stroke-width="2"/>`;
-      if (r.now != null)
-        s +=
-          `<circle cx="${X(r.now)}" cy="18" r="6" fill="var(--dz)" stroke="var(--card)" stroke-width="1.5"/>` +
-          T(
-            X(r.now) + (X(r.now) > w - 46 ? -11 : 11),
-            22.5,
-            r.now.toFixed(1),
-            `text-anchor="${X(r.now) > w - 46 ? "end" : "start"}" style="font-size:12.5px"`
-          );
-      else s += T(X(r.was) + 11, 22.5, r.was.toFixed(1), 'style="font-size:12.5px"');
+      s +=
+        `<circle cx="${X(r.now)}" cy="18" r="6" fill="var(--dz)" stroke="var(--card)" stroke-width="1.5"/>` +
+        T(lx, 22.5, r.now.toFixed(1), `text-anchor="${far ? "end" : "start"}" style="font-size:12.5px"`);
       g.setAttribute("viewBox", `0 0 ${w} 36`);
       g.innerHTML = s;
-      b.setAttribute("aria-label", `${r.t}: ${r.now ?? r.was} percent nitrogen cells`);
+      b.setAttribute("aria-label", `${r.t}: ${r.now} percent nitrogen cells`);
       b.onclick = () => {
         S.run = r.k;
         ["runs", "kymo", "share"].forEach((k) => draws[k]());
