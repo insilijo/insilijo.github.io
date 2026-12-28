@@ -2,16 +2,17 @@
 .fb .sc-tally {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 28px;
+  gap: 10px 24px;
+  align-items: center;
 }
-.fb .sc-tally div > div {
+.fb .sc-tally > div {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
 .fb .sc-tally p {
   font-size: 14px;
-  margin: 0 0 6px;
+  margin: 0;
 }
 .fb .sc-tally p b {
   font-size: 1.35rem;
@@ -110,8 +111,8 @@
 .fb .sc .sc-out .sc-row b {
   color: var(--soft);
 }
-.fb .sc-h {
-  margin: 28px 0 4px;
+.fb .sc .sc-h {
+  margin: 40px 0 4px;
 }
 .fb .sc-w {
   font-size: 14px;

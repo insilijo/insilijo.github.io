@@ -102,6 +102,7 @@ document.querySelectorAll(".sc").forEach((box) => {
           '<div class="fb-key"><span><i style="background:color-mix(in srgb,var(--warm) 24%,transparent);width:20px"></i>measured</span><span><i style="background:var(--acc);border-radius:50%"></i>one run, in range</span><span><i style="border:2px solid var(--acc);border-radius:50%"></i>one run, out of range</span><span>A tick means the average of the runs is in range.</span></div>'
         )
       );
+      (d.days || []).length && days(d.days);
       // rows the run couldn't have missed: shown, with the reason, and never counted
       if (d.out) {
         const one = d.out.flatMap((g) => g.rows).length === 1;
@@ -128,7 +129,6 @@ document.querySelectorAll(".sc").forEach((box) => {
           g2.append(card);
         });
       }
-      (d.days || []).length && days(d.days);
       const all = () => draws.forEach((q) => q());
       all();
       let lw = box.clientWidth;
