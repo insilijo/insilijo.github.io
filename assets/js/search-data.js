@@ -516,7 +516,12 @@ ninja.data = [{
           section: "News",},{id: "news-forge-now-runs-multiomics-integration-across-assays-what-changed",
           title: 'Forge now runs multiomics integration across assays. What changed.',
           description: "",
-          section: "News",},{id: "projects-how-to-build-a-filament",
+          section: "News",},{id: "projects-beads-on-a-string",
+          title: 'Beads on a string',
+          description: "Anabaena in the same model: carbon cells that turn into nitrogen cells when they go hungry. Eleven runs, and where they still miss.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/anabaena-chain/";
+            },},{id: "projects-how-to-build-a-filament",
           title: 'How to build a filament',
           description: "A model of Trichodesmium, put together one block of settings at a time, then run for four simulated days.",
           section: "Projects",handler: () => {
