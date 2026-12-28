@@ -50,7 +50,7 @@
 }
 .fb .sc-rows button {
   display: grid;
-  grid-template-columns: 30px minmax(0, 130px) minmax(0, 1fr) 48px;
+  grid-template-columns: 30px minmax(0, 130px) minmax(0, 1fr) 54px;
   gap: 10px;
   align-items: center;
   width: 100%;
@@ -84,14 +84,17 @@
 }
 .fb .sc-ax {
   display: grid;
-  grid-template-columns: 30px minmax(0, 130px) minmax(0, 1fr) 48px;
+  grid-template-columns: 30px minmax(0, 130px) minmax(0, 1fr) 54px;
   gap: 10px;
 }
 @media (max-width: 480px) {
   .fb .sc-rows button,
   .fb .sc-ax {
-    grid-template-columns: 30px minmax(0, 92px) minmax(0, 1fr) 44px;
+    grid-template-columns: 30px minmax(0, 92px) minmax(0, 1fr) 52px;
     gap: 8px;
     font-size: 13px;
   }
+}
+.fb .sc .fb-two > .fb-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
