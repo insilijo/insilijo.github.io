@@ -578,7 +578,9 @@
     if (old && !draws.replay) $("hero").querySelector(".grow").style.animation = "none";
     draws.replay = 0;
     const e = cols[n - 1].split(" ");
-    $("hcap").textContent = `15 cells become ${e.join("").length}, ${e.length > 1 ? `in ${e.length} chains` : "still in one chain"}`;
+    const blocks = (cols[n - 1].match(/[Ddy]+/g) || []).length;
+    $("hcap").textContent =
+      `15 cells become ${e.join("").length}, ${e.length > 1 ? `in ${e.length} chains` : "still in one chain"}, with ${blocks} block${blocks > 1 ? "s" : ""} of nitrogen cells`;
   };
   // ---- the blank parts and the kinds this page picks
   const KN = [
