@@ -4,6 +4,7 @@
 {% endcomment %}
 {% assign build = "assets/html/filament-build/" | relative_url %}
 <link rel="stylesheet" href="{{ build }}style.css?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ build }}score.css?v={{ site.time | date: '%s' }}">
 <div class="fb" data-src="{{ build }}data.json?v={{ site.time | date: '%s' }}">
 <p class="fb-lead"><i>Trichodesmium</i> grows as a chain of cells that fixes carbon and nitrogen at the same time, with no wall between the two jobs. This is how I build one in a computer: one settings file, a block at a time, with the piece each block makes running next to it.</p>
 <div class="fb-card" style="margin-top:20px">
@@ -12,6 +13,7 @@
 <div class="fb-key"><span><i style="background:var(--pa)"></i>fixes carbon</span><span><i style="background:var(--dz)"></i>fixes nitrogen</span><span id="hcap"></span></div>
 </div>
 <p class="fb-cap">Where we'll end up. Each column is one hour, read top to bottom along the chain. Dark bands are night.</p>
+<p class="fb-cap" style="color:var(--ink)"><b>No chain in this run ever breaks, and no cell ever switches jobs.</b> A chain here only breaks beside a cell that's stuck past full size, and once any cell can divide, none gets stuck. Both halves of a split keep their mother's job, so the orange block only grows from the inside. Real chains do break, and their cells probably do switch. You can see chains break in <a href="#s6">step 6</a> and <a href="#s8">step 8</a>, and <a href="#s7">step 7</a> is about switching.</p>
 <section id="s1"><h2>1. Start with three blank parts</h2>
 <p>The shared part of the model is somewhere to be, a group, and a cell. None of the three is an ocean, a chain or a nitrogen fixer until you say so. The blocks below pick a kind for each, and a kind brings its own rules. Leave out the water or the group and the model stops and asks for it.</p>
 <div class="fb-pair"><div class="yaml" data-step="1"></div><div class="fb-card"><div class="kinds" id="f0"></div><p class="fb-cap">Left, the blank part. Right, the kind this page picks.</p></div></div></section>
@@ -48,7 +50,7 @@
 <div class="fb-scroll"><table id="f7tab"></table></div></section>
 <section id="s9"><h2>9. Run it, then check it</h2>
 <p>First, who divides. I logged all 256 divisions as they happened, over all 960 steps. 231 were inside a chain and 25 at an end. Every cell was full size when it split, and every new cell was its mother's kind.</p>
-<p>Then the numbers, over four days and one random seed. The chains grow at 0.285 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. That number can't test the model anymore. The growth cap is the rate the published model was trained on, and the rate that refills carbon in the water was fitted to the same measurement. The stores are the real test. Glycogen passes, in range from hour 4 on, nights included. Cyanophycin passes from the second day on, at 0.097 on day four against a measured 0.094. On the first day it still misses. It averages 0.066, and the range starts at 0.068.</p>
+<p>Then the numbers, over four days and one random seed. The chains grow at 0.285 per day. Cultures were measured at 0.271, and two standard errors either side runs from 0.245 to 0.297. That number can't test the model anymore. The growth cap is the rate the published model was trained on, and the rate that refills carbon in the water was fitted to the same measurement. The stores are a better test, though not a clean one, because I watched them while I built this. Glycogen passes, in range from hour 4 on, nights included. Cyanophycin passes from the second day on, at 0.097 on day four against a measured 0.094. On the first day it still misses. It averages 0.066, and the range starts at 0.068.</p>
 <div class="fb-pair"><div class="yaml" data-step="9"></div><div class="fb-card"><svg id="f8" role="img" aria-label="Biomass over four days against the measured growth range"></svg><p class="fb-cap">Biomass without stores, relative to the start. The climbs are days and the flat stretches are nights.</p></div></div>
 <div class="fb-card" style="margin-top:16px"><h3>Then let it run for a week</h3><svg id="f9" role="img" aria-label="Cyanophycin over seven days for the last three tries against the measured range"></svg><p class="fb-cap">Cyanophycin, in grams per gram of cell. The band is the measured range. Try 5 falls to half of it, and try 6, which shares the nitrogen gas, holds level along the bottom edge. The finished run also spares the store, and it stays in range all week while growth stays near 0.28 a day. Two more seeds did the same.</p></div>
 <div class="fb-two"><div class="fb-card"><h3>I wrote these in</h3><ul><li>Who divides. Any cell can, where it stands, once it's full size, and both halves keep its kind. That's mine. The published model divides only at the ends.</li><li>When a chain breaks: only beside a cell that's stuck past full size. That's mine too, and it never happens here.</li><li>The fastest a cell can grow: 0.0251 per hour for a carbon cell and 0.0241 for a nitrogen cell. That's in the published code too.</li><li>That no cell grows, stores or fixes nitrogen in the dark. It lives off its stores until morning. That one is mine, and <a href="https://doi.org/10.1126/science.1064082">real chains only fix nitrogen by day</a>.</li><li>That the whole chain collects nitrogen gas and passes it along. The published model does too.</li><li>That a cell spares its partner's store when it can live just as well without it. My <a href="https://doi.org/10.1128/msystems.00601-20">2023 paper</a> solves each cell a second time for storage, and this is how that step works here.</li><li>The ocean's gases. Oxygen and nitrogen stay at air level everywhere.</li></ul></div>
@@ -62,7 +64,12 @@
 <li>Carbon and nitrogen both balance to 100%, but only once I count the growth that cells pay for and don't build. That's 54% of it, and it comes from the published growth rule.</li>
 <li>The published model covered a single 12-hour light period. Everything after that is past anything it was checked against.</li></ul></div>
 <details><summary>The main settings, all in one place</summary><div class="yaml" data-step="0" style="margin-top:8px"></div></details>
-<p style="margin-top:24px">Swap the cells, the group or the water and the same blank parts describe a different organism.</p>
+</section>
+<section id="s10"><h2>10. Keep score</h2>
+<p>Every check I score this model on, passes and misses. The main set is 18 runs with four checks each, and 65 of the 72 land in range. That sounds better than it is. Half of them are growth and the share of nitrogen cells, which can hardly miss. Both stores were in view while I built this, so nothing here is a clean test. Read the misses first, and press a row to see where its number comes from.</p>
+<div class="sc" data-src="{{ build }}score.json?v={{ site.time | date: '%s' }}"></div>
+<p style="margin-top:24px">Swap the cells, the group or the water and the same blank parts describe a different organism. <a href="{{ '/projects/anabaena-chain/' | relative_url }}"><i>Anabaena</i> has a scorecard too</a>.</p>
 </section>
 </div>
+<script defer src="{{ build }}score.js?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ build }}build.js?v={{ site.time | date: '%s' }}"></script>
