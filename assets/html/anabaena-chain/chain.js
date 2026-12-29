@@ -653,7 +653,7 @@
     s +=
       `<path d="M${x(0).toFixed(1)} ${b + 22}v7H${x(8).toFixed(1)}v-7" fill="none" stroke="var(--dz)" stroke-width="2"/>` +
       T((x(0) + x(8)) / 2, b + 45, "held off, so they can't turn", 'text-anchor="middle" style="font-size:12.5px;font-weight:700"') +
-      T(w, b + 45, "free to", 'text-anchor="end" class="s" style="font-size:12.5px"');
+      T(w, b + 45, "free to turn", 'text-anchor="end" class="s" style="font-size:12.5px"');
     put("w4", w, b + 54, s);
   };
   // no hold on neighbors, hour 18: both chains wrapped, touching nitrogen cells ringed

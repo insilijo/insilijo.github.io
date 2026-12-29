@@ -2,7 +2,7 @@
 // Reads data.json, a trimmed record of the runs shown on the page.
 {
   const $ = (i) => document.getElementById(i),
-    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 6, line: {} };
+    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 7, line: {} };
   const BAND = { gly: [0.367, 0.543], cph: [0.068, 0.12] };
   let D = null;
   const draws = {};
@@ -243,7 +243,7 @@
         S.ends()
           ? "The published rule. Only the two end cells may divide."
           : "Any cell can split where it is. Press to go back to the published rule.",
-      f: () => (S.run = [1, 0, 4, 4, 3, 3, 3][S.run]),
+      f: () => (S.run = [1, 0, 4, 4, 3, 3, 3, 3][S.run]),
     },
     {
       t: "      size_rule: itery101",
@@ -356,6 +356,19 @@
           ? "Left out, a cell with several equally good ways to live takes whichever the solver lands on first. Press to put it in."
           : "With growth and its own store settled, a cell takes as little of its partner's store as it can. My 2023 paper solves each cell a second time for storage, and this is how that step works here.",
       f: () => (S.run = S.run < 6 ? 6 : 5),
+    },
+    { t: "  o2_rule:", w: 0, s: [8] },
+    {
+      t: "    {inside_cell_uM: 450, restarts_at_dawn: true}",
+      w: 0,
+      s: [8],
+      r: 7,
+      k: "dl",
+      n: () =>
+        S.run < 7
+          ? "Without this, nitrogen cells fix at full speed from the first minute of light. Press to put it in."
+          : "Nitrogen fixation starts slow at dawn and builds up over four hours, on a curve taken from measured chains. Oxygen inside the cell sets how hard that bites. My 2023 paper has this rule. The earlier tries had it too, with the oxygen set too low for it to do anything.",
+      f: () => (S.run = S.run < 7 ? 7 : 6),
     },
     { t: "genomes:", s: [3] },
     { t: "  iTri101:", s: [3] },
@@ -807,9 +820,9 @@
   const FN = {
     EX_glycogen: [
       "Glycogen",
-      "Carbon cells bank it, and the four nitrogen cells burn it. One carbon cell makes none because its store is already full.",
+      "Carbon cells bank it, and the four nitrogen cells burn it. Three carbon cells make none because their stores are already full.",
     ],
-    EX_cph: ["Cyanophycin", "The four nitrogen cells make it, and ten of the eleven carbon cells take some. The one with a full store takes none."],
+    EX_cph: ["Cyanophycin", "The four nitrogen cells make it, and eight of the eleven carbon cells take some. The three with full stores take none."],
     EX_n2: ["Nitrogen gas", "Only the four in the middle fix it. All fifteen help collect it."],
     EX_co2: ["CO₂", "Carbon cells take it in, and the nitrogen cells breathe it back out."],
   };
@@ -947,8 +960,8 @@
       dz: Math.round(([...all].filter(isD).length / all.length) * 100),
     };
   };
-  const ENDS = 7,
-    FINI = 6,
+  const ENDS = 8,
+    FINI = 7,
     dayMean = (a, d) => a.slice(d * 24 + 1, d * 24 + 13).reduce((x, y) => x + y, 0) / 12;
   function lines(id, key, sel, all, o) {
     const w = W(id),
@@ -1018,9 +1031,9 @@
   };
   // ---- one division
   const ST = [
-    ["Hour 5.", "One of the four nitrogen cells, outlined, is about to reach full size.", [1]],
-    ["Hour 5.2.", "It splits where it stands. Both halves are nitrogen cells, with half of everything each, so now there are five.", [2, 3, 4]],
-    ["Hour 10.2.", "Another one splits. The block is getting longer from the inside.", [1, 2, 3, 4]],
+    ["Hour 5.4.", "One of the four nitrogen cells, outlined, is about to reach full size.", [1]],
+    ["Hour 5.6.", "It splits where it stands. Both halves are nitrogen cells, with half of everything each, so now there are five.", [2, 3, 4]],
+    ["Hour 11.", "Another one splits. The block is getting longer from the inside.", [1, 2, 3, 4]],
     ["Hour 48.", "Carbon cells have been splitting too. After two days there are 23 cells, 7 of them nitrogen cells.", [1, 2, 3, 4]],
     ["Hour 96.", "Now there are 37 cells, 12 of them nitrogen cells, still in one block. No cell ever got stuck, so nothing broke.", [5, 6]],
   ];
@@ -1087,8 +1100,8 @@
     $("f6bn").textContent =
       `All four days together, by hour of the day: ${t(d)} divisions, ${t(d.slice(0, 12))} of them by day. Cells only grow in the light, so that's when they reach full size.`;
   };
-  // ---- the seven tries
-  const PICK = ["r1", "r1", "sf", "dk", "r1", "gu", "sc"];
+  // ---- the eight tries
+  const PICK = ["r1", "r1", "sf", "dk", "r1", "gu", "sc", "dl"];
   const RN = [
     [
       "Any cell can divide",
@@ -1116,7 +1129,11 @@
     ],
     [
       "Spare the partner's store",
-      "The finished run. Carbon cells were eating cyanophycin they didn't need. Now they take the least that gives the same growth and glycogen. From the second day on, cyanophycin is in range too.",
+      "Carbon cells were eating cyanophycin they didn't need. Now they take the least that gives the same growth and glycogen. From the second day on, cyanophycin is in range too.",
+    ],
+    [
+      "Hold fixation back at dawn",
+      "The finished run. My published model starts nitrogen fixation at 30% at dawn and builds it up over four hours. That rule was in every try, but with so little oxygen inside the cell that it did nothing. Now it holds. The chains and stores hardly change, and the first day's cyanophycin drops a little further under its range.",
     ],
   ];
   draws.f7 = () => {
@@ -1124,7 +1141,7 @@
       i = P.f7p.i,
       q = stat(x.rows[i]),
       f = (v) => v.toFixed(2),
-      T = [0, 1, 2, 3, 4, 5, 6];
+      T = [0, 1, 2, 3, 4, 5, 6, 7];
     rack("f7", x.rows[i], (D.wide ??= Math.max(...T.map((k) => widest(D.runs[k].rows)))), 22);
     $("f7n").innerHTML = `<b>${RN[S.run][0]}.</b> ${RN[S.run][1]}`;
     lines("f7g", "gly", S.run, T, { hi: 0.7, t: [0, 0.2, 0.4, 0.6] });
@@ -1157,7 +1174,7 @@
         }),
     );
   };
-  // ---- a week of cyanophycin: tries 5, 6 and 7
+  // ---- a week of cyanophycin: tries 5, 6 and 8
   draws.f9 = () => {
     const w = W("f9"),
       H = 250,
@@ -1166,7 +1183,8 @@
       X = (h) => l + (h / 168) * (w - l - r),
       Y = (v) => 10 + (1 - v / 0.15) * (H - 34),
       C = ["var(--soft)", "var(--soft)", "var(--dz)"],
-      N = ["try 5", "try 6", "finished run"];
+      N = ["try 5", "try 6", "finished run"],
+      F = D.week.length - 1;
     let s = "";
     for (let d = 0; d < 7; d++)
       s += `<rect x="${X(d * 24 + 12)}" width="${X(12) - X(0)}" y="10" height="${H - 34}" fill="var(--ink)" opacity=".06"/><text class="s" x="${X(d * 24 + 12)}" y="${H - 6}" text-anchor="middle">${(w < 480 && d ? "" : "day ") + (d + 1)}</text>`;
@@ -1177,11 +1195,11 @@
     );
     D.week.forEach((a, k) => {
       const p = a.map((v, i) => X(i * 2).toFixed(1) + " " + Y(v).toFixed(1));
-      s += `<path d="M${p.join("L")}" fill="none" stroke="${C[k]}" stroke-width="${k === 2 ? 3 : 1.8}"${k ? "" : ' stroke-dasharray="5 4"'} stroke-linejoin="round"/>`;
+      s += `<path d="M${p.join("L")}" fill="none" stroke="${C[k]}" stroke-width="${k === F ? 3 : 1.8}"${k ? "" : ' stroke-dasharray="5 4"'} stroke-linejoin="round"/>`;
       s +=
         w < 480
-          ? `<text class="s" x="${X(166)}" y="${Y(a.at(-1)) - (k === 2 ? 16 : 10)}" text-anchor="end">${N[k]}</text>`
-          : `<text x="${X(168) + 8}" y="${Y(a.at(-1)) + 4}"${k === 2 ? ' style="font-weight:700"' : ' class="s"'}>${N[k]}</text>`;
+          ? `<text class="s" x="${X(166)}" y="${Y(a.at(-1)) - (k === F ? 16 : 10)}" text-anchor="end">${N[k]}</text>`
+          : `<text x="${X(168) + 8}" y="${Y(a.at(-1)) + 4}"${k === F ? ' style="font-weight:700"' : ' class="s"'}>${N[k]}</text>`;
     });
     put("f9", w, H, s);
   };
