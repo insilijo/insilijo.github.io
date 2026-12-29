@@ -460,7 +460,7 @@
       (m[4] ? `<span class="c">${m[4]}</span>` : "")
     );
   }
-  const START = { 1: "ek", 2: "gs", 3: "PA", 4: "wP", 5: "ct", 6: "dv", 7: "dv7", 8: "sc", 9: "sd" };
+  const START = { 1: "ek", 2: "gs", 3: "PA", 4: "wP", 5: "ct", 6: "dv", 7: "dv7", 8: "dl", 9: "sd" };
   function yaml() {
     document.querySelectorAll(".yaml").forEach((el) => {
       const st = +el.dataset.step,
