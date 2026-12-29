@@ -1133,7 +1133,7 @@
     ],
     [
       "Hold fixation back at dawn",
-      "The finished run. My published model starts nitrogen fixation at 30% at dawn and builds it up over four hours. That rule was in every try, but with so little oxygen inside the cell that it did nothing. Now it holds. The chains and stores hardly change, and the first day's cyanophycin drops a little further under its range.",
+      "The finished run. My published model starts nitrogen fixation at 30% at dawn and builds it up over four hours. That rule was in every try, but with so little oxygen inside the cell that it did nothing. Now it holds. The chains and stores hardly change, and the first day's cyanophycin drops a little.",
     ],
   ];
   draws.f7 = () => {
