@@ -1,0 +1,50 @@
+<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>preview</title><style>body{margin:0;background:#fafaf8;font-family:Inter,system-ui,sans-serif}html[data-theme=dark] body{background:#1c1c1d}main{max-width:930px;margin:0 auto;padding:20px 15px}#err{color:red;font-size:14px}</style></head><body><main><p id="err">errors: 0</p><script>let E=0;addEventListener("error",e=>{document.getElementById("err").textContent="errors: "+(++E)+" "+e.message});if(location.search==="?dark")document.documentElement.dataset.theme="dark"</script>
+
+
+
+<link rel="stylesheet" href="../filament-build/style.css">
+<link rel="stylesheet" href="../filament-build/score.css">
+<link rel="stylesheet" href="./style.css">
+<div class="fb ab" data-src="./data.json">
+<p class="fb-lead"><i>Anabaena</i> splits the work between cells. Most of them photosynthesize. Every so often one stops, seals itself off from oxygen, and fixes nitrogen for its neighbors. In this model nobody tells it where. A cell that has gone hungry for nitrogen long enough turns, unless a nitrogen cell close by holds it off, and the spacing is whatever comes out.</p>
+<div class="fb-card" style="margin-top:20px">
+<div class="fb-row" id="heroP"></div>
+<svg id="beads" role="img" aria-label="One chain of cells at the hour picked above, carbon cells shaded by how short of nitrogen they are, nitrogen cells in orange and cells on their way outlined in orange"></svg>
+<div class="fb-key" id="heroK"></div>
+<div class="fb-row" id="heroM" style="margin-top:14px"></div>
+<svg id="strip" role="img" aria-label="The same chain laid out straight, with a bar for every cell"></svg>
+<div class="ab-cell"><svg id="face" viewBox="0 0 58 58" aria-hidden="true"></svg><p id="cellT" aria-live="polite"></p><svg id="front" role="img" aria-label="The trade-off the picked cell chose from"></svg></div>
+</div>
+<p class="fb-cap">Tap any cell to see what it trades, in mmol per gram per hour, and the curve of growth against sugar it picked from. Over the last six hours, across four random starts, 6.6% of the cells fix nitrogen, where 8 to 14% have been counted in this strain. And a chain takes 7.1 hours to double, where the real one takes 3.8. So it's short, it's slow, and none of this is validated.</p>
+<section id="a1"><h2>Who feeds whom</h2>
+<p>A carbon cell can't fix nitrogen and a nitrogen cell can't make sugar, so each lives on what the other hands over. Both solve their own half of a <a href="https://doi.org/10.3390/metabo11030168">published genome-scale model</a>, every 7 seconds of its life.</p>
+<div class="fb-card"><svg id="trade" role="img" aria-label="A nitrogen cell between two carbon cells, with the sugar, glutamine, glutamate and gases that pass between them"></svg><p class="fb-cap">Averages over the whole run, in mmol per gram of that cell per hour. Glutamate goes in and comes back as glutamine, carrying one more nitrogen.</p></div></section>
+<section id="a2"><h2>Watch one appear</h2>
+<p>Five cells out from a nitrogen cell, growth has already halved. But it holds off the eight cells on each side, so a new one can only start past those. As a stretch gets longer its middle comes free and goes hungry, and after 3.5 hours one cell in there starts to turn. At 6 hours it fixes nitrogen. Both times are <a href="https://doi.org/10.1128/jb.137.1.321-326.1979">this strain's own</a>.</p>
+<div class="fb-card"><div class="fb-row" id="filmB"></div><svg id="film" role="img" aria-label="The stretch between two nitrogen cells, from three hours before a cell starts to turn until it fixes nitrogen"></svg><p class="fb-cap" id="filmN"></p></div></section>
+<section id="a3"><h2>Eleven runs, one count to hit</h2>
+<p>I wrote down what would count as wrong before I ran it, and the count has been wrong every time. The first run gave 3.5%, because it gave a nitrogen cell ten times the light of the cells beside it. Fixing that got it to 7.2%, and this strain's own two clocks left it there. Then I put in <a href="https://doi.org/10.1128/JB.00304-15">how far a nitrogen cell holds the others off</a>, eight cells on each side for as long as it lives, measured in a related strain. My guess on file was that the count would drop, and it did, to 6.6%. Pick a run to see its chain.</p>
+<div class="fb-pair"><div class="fb-card"><div class="ab-runs" id="runs"></div><svg id="runsX" aria-hidden="true"></svg><div class="fb-key" id="runsK"></div></div>
+<div class="fb-card"><h3 id="kymoT">One chain, hour by hour</h3><svg id="kymo" role="img" aria-label="One chain over the run, each column an hour and each row a cell, with nitrogen cells as orange lines"></svg><svg id="share" role="img" aria-label="Nitrogen cells as a percent of all cells over the run, against the measured 8 to 14 percent"></svg><p class="fb-cap" id="kymoN"></p></div></div>
+<div class="fb-card" style="margin-top:16px"><h3>Take the signal away and they cluster</h3><svg id="clus" role="img" aria-label="Both chains at hour 18 without the signal that holds neighbors off, with the nitrogen cells in clusters"></svg><p class="fb-cap">In real chains a few neighbors start turning together, and <a href="https://doi.org/10.1128/JB.183.8.2605-2613.2001">a signal called PatS settles it on one</a>. Mutants without it make clusters. Here I only switched off the rule that lets a nitrogen cell hold its neighbors off, and this chain makes them too: 43 of its 45 nitrogen cells touch another. That's twice the nitrogen cells, but the chain grows no faster. Packed together, each has only two carbon cells within four places of it, where one that sits alone has five.</p></div></section>
+<section id="score"><h2>The full scorecard</h2>
+<p>Two of eight tests land in range. A row only counts as a test if the run could have missed it, and the one that couldn't is at the bottom, outside the score. All but the nitrate growth and the two light rows were written down before the runs. Press a row to see where its number comes from.</p>
+<div class="sc" data-src="./score.json"></div></section>
+<section id="a4"><h2>What it still gets wrong</h2>
+<div class="fb-two">
+<div class="fb-card"><h3>It grows too slowly</h3><svg id="w1" role="img" aria-label="Hours for the chain to double, 7.1 in the run and 3.8 measured"></svg><p class="fb-cap">Hours to double. At any moment half the carbon cells are short of nitrogen and barely grow. The hold made this worse. It was 6.6 before.</p></div>
+<div class="fb-card"><h3>It's short of nitrogen cells</h3><svg id="w3" role="img" aria-label="Four random starts: 6.6 percent of cells fix nitrogen against 8 to 14 measured, and 1.0 percent are on their way against 2 to 3 measured"></svg><p class="fb-cap">Four random starts, a dot each, and the shaded part is what's been counted. No start reaches either one. Cells on their way were about right until the hold went in.</p></div>
+<div class="fb-card"><h3>It starves in dim light</h3><svg id="w2" role="img" aria-label="Photons a cell needs for its measured growth against what the run gives it, at two light levels"></svg><p class="fb-cap">The real strain <a href="https://doi.org/10.1128/jb.156.3.1118-1122.1983">doubles in 5.6 hours at 20 µE of light</a>. That takes at least 21 photons per gram per hour, and the run hands it 1.3.</p></div>
+<div class="fb-card"><h3>It holds off more cells than it feeds</h3><svg id="w4" role="img" aria-label="Growth of each cell by its distance from the nearest nitrogen cell: the first four grow well, the rest hardly at all, and the first eight may not turn"></svg><p class="fb-cap">Cells one to twelve places from a nitrogen cell. It feeds about four on each side and holds off eight, so the ones in between go hungry and can't do anything about it. The eight was <a href="https://doi.org/10.1128/JB.00304-15">measured in <i>Anabaena</i> PCC 7120</a>, and I'm assuming it holds for this strain, ATCC 33047. Nobody seems to have measured it here.</p></div>
+</div></section>
+<section id="a5"><h2>Where the numbers come from</h2>
+<div class="fb-card"><div class="ab-src" id="src"></div></div></section>
+<section id="a6"><h2>Same parts, different organism</h2>
+<p><i>Trichodesmium</i> keeps its nitrogen cells in one block and never walls them off. <i>Anabaena</i> spreads them out. Both run on the same blank parts, and this chain needed one rule of its own, the one that turns a hungry cell.</p>
+<div class="fb-card"><svg id="both" role="img" aria-label="A Trichodesmium chain with one block of nitrogen cells above an Anabaena chain with single nitrogen cells spaced along it"></svg><p class="fb-cap"><a href="#">How to build a filament</a> goes through those parts one at a time.</p></div>
+<p class="fb-cap" style="margin-top:20px">The metabolism is iAnC892, <i>Anabaena</i> sp. ATCC 33047, by <a href="https://doi.org/10.3390/metabo11030168">Hendry and colleagues (2021)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I split their two-cell network into one network per cell and lifted the nitrogen cell's growth floor. Counts are from <a href="https://doi.org/10.1128/jb.140.3.938-943.1979">Bottomley and colleagues (1979)</a>, 8 to 9%, and <a href="https://doi.org/10.1128/mbio.03408-21">Bandyopadhyay and colleagues (2021)</a>, 14%.</p>
+</section>
+</div>
+<script defer src="../filament-build/score.js"></script>
+<script defer src="./chain.js"></script>
+</main></body></html>

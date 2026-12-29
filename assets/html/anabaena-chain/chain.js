@@ -22,7 +22,14 @@
     hungry = (t) => mix("--pa", "--hun", t),
     WAY = mix("--hun", "--dz", 0.42);
   const BY = {
-    short: { t: "Hours short of nitrogen", a: "--pa", b: "--hun", lo: "fed", hi: "3.5 hours", v: (c, i) => hours(c, i) / TURN },
+    short: {
+      t: "Countdown to turning",
+      a: "--pa",
+      b: "--hun",
+      lo: "not counting",
+      hi: "3.5 hours short of nitrogen",
+      v: (c, i) => hours(c, i) / TURN,
+    },
     growth: {
       t: "Growth",
       a: "--card",
@@ -205,12 +212,14 @@
     const f = (k, d = 2) => Math.abs(fx(c, i, k)).toFixed(d),
       g = Math.max(0, fx(c, i, "growth")),
       sh = hours(c, i);
+    let held = 0; // 1 for a nitrogen cell within eight places, 2 for one on its way
+    for (let j = Math.max(0, i - 8); j < Math.min(n, i + 9); j++) if (j !== i && kind(c, j) && held !== 1) held = kind(c, j);
     $("cellT").innerHTML = P.i
       ? h
         ? `<b>Cell ${i + 1} of ${n} fixes nitrogen.</b> It takes in ${f("n2", 1)} N₂ and burns ${f("suc")} sugar to do it, and gives its neighbors ${f("gln", 1)} glutamine. It doesn't grow or divide.`
         : isT(c, i)
           ? `<b>Cell ${i + 1} of ${n} is on its way.</b> It's been short of nitrogen for ${sh.toFixed(1)} hours and starts fixing at 6. Until then it lives like a carbon cell, but it can't divide and can't go back.`
-          : `<b>Cell ${i + 1} of ${n} fixes carbon.</b> The nearest nitrogen cell is ${near === 1 ? "next door" : near + " cells away"}. ${g < 0.001 ? "Almost no glutamine reaches it, and it isn't growing." : `It gets ${f("gln", 1)} glutamine and grows at ${g.toFixed(2)} per hour.`} ${sh < 0.05 ? "It isn't short of nitrogen." : `It's been short of nitrogen for ${sh < 0.95 ? Math.max(1, Math.round(sh * 60)) + " minutes" : sh.toFixed(1) + " hours"}.`}`
+          : `<b>Cell ${i + 1} of ${n} fixes carbon.</b> The nearest nitrogen cell is ${near === 1 ? "next door" : near + " cells away"}. ${g < 0.001 ? "Almost no glutamine reaches it, and it isn't growing." : `It gets ${f("gln", 1)} glutamine and grows at ${g.toFixed(2)} per hour.`} ${sh < 0.05 ? (g >= 0.1 ? "It isn't short of nitrogen." : held ? `It's hungry, but ${held === 1 ? "a nitrogen cell" : "a cell on its way"} within eight places holds it off, so it can't turn.` : "It's just gone hungry.") : `It's been short of nitrogen for ${sh < 0.95 ? Math.max(1, Math.round(sh * 60)) + " minutes" : sh.toFixed(1) + " hours"}.`}`
       : `<b>Cell ${i + 1} of ${n} ${h ? "fixes nitrogen" : "fixes carbon"}.</b> The run hasn't started. Press play or drag the slider.`;
     // its trade-off
     const w = innerWidth < 620 ? W("strip") : 190,
@@ -406,7 +415,7 @@
     const w = W("film"),
       B = D.births[S.birth],
       on = B.w - B.k,
-      rows = [-30, -10, 0, 10, 20, on, on + 10].map((q) => ({ q, c: D.hero.frames[B.k + q][B.ch] })),
+      rows = [-30, -10, 0, 10, 20, on, on + 10].filter((q) => D.hero.frames[B.k + q]).map((q) => ({ q, c: D.hero.frames[B.k + q][B.ch] })),
       l = w < 480 ? 78 : 118,
       cut = ({ c }) => [c[5].indexOf(B.L), c[5].indexOf(B.R)],
       wide = Math.max(...rows.map((r) => cut(r)[1] - cut(r)[0] + 1)),
@@ -450,7 +459,7 @@
     });
     put("film", w, rows.length * rh + 8, s);
     $("filmN").textContent =
-      `Hour ${(B.k / 10).toFixed(1)}. ${B.n} carbon cells sit between two nitrogen cells, and the yellowest have been short the longest. When one starts to turn it resets its neighbors' clocks, which stands in for the signals a real one sends. It feeds nobody for another ${(on / 10).toFixed(1)} hours, so they go hungry again.`;
+      `Hour ${(B.k / 10).toFixed(1)}. ${B.n} carbon cells sit between two nitrogen cells. The eight at each end are held off, so only the ones in the middle count down, and the yellowest is nearest its turn. When one starts to turn it holds off the eight on each side of it. It feeds nobody for another ${(on / 10).toFixed(1)} hours.`;
   };
 
   // ---- the runs
@@ -498,7 +507,7 @@
         T(w, 33, "nitrogen cells, hours 12 to 18", 'text-anchor="end" class="s"')
     );
     $("runsK").innerHTML =
-      '<span><i style="background:var(--dz);border-radius:50%"></i>now</span><span><i style="border:2px solid var(--soft);border-radius:50%"></i>with one 5-hour clock</span><span><i style="background:color-mix(in srgb,var(--warm) 20%,transparent);width:18px"></i>measured</span>';
+      '<span><i style="background:var(--dz);border-radius:50%"></i>now</span><span><i style="border:2px solid var(--soft);border-radius:50%"></i>before the measured hold</span><span><i style="background:color-mix(in srgb,var(--warm) 20%,transparent);width:18px"></i>measured</span>';
   };
   const KX = (w) => (h) => 34 + (h / 18) * (w - 40);
   // each column a moment, each row a cell, lined up on the nitrogen cell the chain began with
@@ -627,42 +636,25 @@
     });
     put("w3", w, 114, s);
   };
-  // the longest stretch on record, the moment before a cell starts to turn and the moment after
+  // how well a cell grows by its distance from the nearest nitrogen cell, and which of them may not turn
   draws.w4 = () => {
     const w = W("w4"),
-      B = D.births.reduce((a, b) => (b.n > a.n ? b : a)),
-      fr = [-1, 0].map((q) => D.hero.frames[B.k + q][B.ch]),
-      n = Math.max(...fr.map((c) => c[5].indexOf(B.R) - c[5].indexOf(B.L) + 1)),
-      u = Math.min(20, w / n);
-    let s = "";
-    fr.forEach((c, k) => {
-      const L = c[5].indexOf(B.L),
-        R = c[5].indexOf(B.R),
-        m = R - L + 1,
-        x0 = (w - m * u) / 2,
-        y = 34 + k * 62;
-      s += T(0, y - 16, k ? "Just after: every clock starts again" : "Just before", 'class="s" style="font-size:12.5px"');
-      for (let i = L; i <= R; i++) {
-        const h = isH(c, i);
-        s += bead(
-          x0 + (i - L + 0.5) * u,
-          y + 4,
-          0,
-          u * (h ? 0.5 : 0.46),
-          u * (h ? 0.62 : 0.52),
-          h ? "var(--dz)" : isT(c, i) ? WAY : hungry(Math.min(1, hours(c, i) / TURN)),
-          kind(c, i)
-        );
-      }
-      if (k) {
-        const a = x0 + u * 1.1,
-          b = x0 + (m - 1.1) * u;
-        s +=
-          `<path d="M${a.toFixed(1)} ${y + 20}v7H${b.toFixed(1)}v-7" fill="none" stroke="var(--soft)" stroke-width="1.5"/>` +
-          T((a + b) / 2, y + 44, `held off, all ${m - 2} cells`, 'text-anchor="middle" class="s" style="font-size:12.5px"');
-      }
+      n = D.feed.length,
+      u = w / (n + 1.3),
+      b = 96,
+      x = (i) => u * (1.3 + i);
+    let s = bead(u * 0.62, b - u * 0.5, 0, u * 0.52, u * 0.52, "var(--dz)", 1) + ln(0, b + 0.5, w, b + 0.5, 'stroke="var(--line)"');
+    s += T(w, 14, "how fast each cell grows", 'text-anchor="end" class="s" style="font-size:12.5px"');
+    D.feed.forEach((v, i) => {
+      const h = Math.max(2, v * 74);
+      s += rc(x(i) + 1.5, b - h, u - 3, h, `rx="2" fill="${v >= 0.5 ? "var(--pa)" : "var(--hun)"}"`);
+      s += T(x(i) + u / 2, b + 15, i + 1, 'text-anchor="middle" class="s" style="font-size:11.5px"');
     });
-    put("w4", w, 146, s);
+    s +=
+      `<path d="M${x(0).toFixed(1)} ${b + 22}v7H${x(8).toFixed(1)}v-7" fill="none" stroke="var(--dz)" stroke-width="2"/>` +
+      T((x(0) + x(8)) / 2, b + 45, "held off, so they can't turn", 'text-anchor="middle" style="font-size:12.5px;font-weight:700"') +
+      T(w, b + 45, "free to", 'text-anchor="end" class="s" style="font-size:12.5px"');
+    put("w4", w, b + 54, s);
   };
   // no hold on neighbors, hour 18: both chains wrapped, touching nitrogen cells ringed
   draws.clus = () => {
@@ -711,7 +703,7 @@
         "The 8 to 14% it's checked against",
       ],
     ],
-    ["Another species", "dashed", ["How fast sugar crosses between cells"]],
+    ["Another species", "dashed", ["How fast sugar crosses between cells", "The eight cells a nitrogen cell holds off on each side"]],
     [
       "Assumed",
       "dotted",
@@ -722,7 +714,7 @@
         "Amino acids cross as fast as sugar",
         "Hungry means under half the growth it could have",
         "The gases in the water",
-        "A cell holds off its whole stretch, however long",
+        "Holding off is all or nothing, eight cells and no fade",
       ],
     ],
   ];
