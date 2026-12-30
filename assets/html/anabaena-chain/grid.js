@@ -65,7 +65,7 @@
         `<path d="M${D.share.map(([h, v, t]) => `${f(X(h))} ${f(Y(Math.min(k === 1 ? v : t, top)))}`).join("L")}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
       s += line(2, "var(--hun)", 1.8) + line(1, "var(--dz)", 2.6);
       s += T(X(D.hours) - 4, Y(BAND[1]) + 14, "measured", `text-anchor="end" style="font-size:12px"`) +
-        T(X(0), H - 3, "Nitrogen cells, and cells on their way", sm) +
+        T(0, H - 3, "Nitrogen cells, and cells on their way", sm) +
         `<circle cx="${f(X(P.i * (D.hours / (D.frames.length - 1))))}" cy="${f(Y(Math.min(top, D.share[Math.min(D.share.length - 1, Math.round((P.i * (D.hours / (D.frames.length - 1))) * 2))][1])))}" r="4" fill="var(--dz)"/>`;
       put("gshare", w, H, s);
     };
