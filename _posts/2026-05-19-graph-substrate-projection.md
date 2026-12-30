@@ -3,7 +3,7 @@ layout: post
 title: "Mendeleev-Omics"
 date: 2026-05-19 09:00:00
 description: "Using graph theory, interpolation, and contextualized tabular data to tell a more complete story"
-tags: multiomics gizmo metabolomics graph-methods preprint
+tags: multiomics gizmo metabolomics graph-methods
 categories: science methods
 giscus_comments: true
 related_posts: true
@@ -50,7 +50,9 @@ The implication for study design: you don't need every cohort to measure everyth
 
 The IDH-glioma cohort with paired RNA + NMR (Trautwein 2022, n=88) is small. To check whether the framework's IDH-mutation discovery is replicable on independent data, I ran it on **TCGA_IDH_glioma**, a separate cohort, n=458, RNA-only (no metabolomics at all), which has the same biology on a different cohort, with a much larger n and single modality:
 
-Unsupervised signed-β projection separates IDH-mutant from IDH-wildtype at AUC 0.674 on TCGA's 458 patients, recovering the same IDH-mutation subtype the framework finds at AUC 0.805 on the smaller paired cohort. The paired RNA+NMR projection is sharper (more anchored substrate nodes), but the RNA-only single-modality projection holds up at the framework's documented scope-limit operating point (large unpaired single-modality cohorts → connectivity-rich gene anchoring → β recovers the canonical disease axis without supervision). The same propagation logic (IDH1/2 + D2HGDH expression → 2HG via Reactome catalysis) operates independently on both cohorts; the framework converges on the same biology from independent data.
+Unsupervised signed-β projection separates IDH-mutant from IDH-wildtype at AUC 0.674 on TCGA's 458 patients, recovering the same IDH-mutation subtype the framework finds at AUC 0.805 on the smaller paired cohort. The paired RNA+NMR projection is sharper (more anchored substrate nodes), but the RNA-only single-modality projection holds up at the framework's documented scope-limit operating point (large unpaired single-modality cohorts → connectivity-rich gene anchoring → β recovers the canonical disease axis without supervision).
+
+**Correction, December 30, 2026:** I originally ended this section by saying the expression → 2HG logic works on both cohorts. It doesn't. On TCGA, mitochondrial 2HG ranks 6,355 of 6,406 and points the wrong way, lower in IDH-mutant tumors instead of higher. Normalizing within each patient moves it up to rank 26 with the right sign, but I found that after seeing the miss, so it isn't proof, and cytosolic 2HG still sits at 5,779. The fix needs a cohort I haven't looked at yet. This is about the metabolite only, not the IDH-mutant vs wildtype separation above.
 
 ### How it works (briefly)
 
@@ -152,7 +154,7 @@ What this framework doesn't do:
 
 ### What's in the paper that didn't fit the blog
 
-This post is the strategic frame. The preprint contains the substantive validation:
+This post is the strategic frame. The paper draft contains the substantive validation:
 
 - **Substrate-orthogonal mid-PR disease-gene access** — across 17 cohort × design cells, 286 anchor genes recovered at median PageRank percentile 52 that are invisible to top-PR rankings, defended against Cohen's-d-no-graph at aggregate Mann-Whitney p = 0.002.
 - **Cross-pathway bridging vs WGCNA** — GIZMO modules span ≈5× more Bonferroni-significant Reactome pathways per module than WGCNA on the same input features in 10/10 cohorts. Different module-coherence axes; the structural-property claim that survives null testing.
@@ -162,10 +164,10 @@ This post is the strategic frame. The preprint contains the substantive validati
 - **8 pre-registered falsification entries** — the framework's scope was narrowed through 8 pre-registered null tests documented in git history. Each negative result eliminated a candidate framing. The surviving claims are what's left after the 8 falsifications.
 - **β-direction substrate composition annotation** — the top-50 substrate hub nodes annotated by category; 47/50 are transcription / signaling / immune / host-defense, only 1 is metabolism. β is the phenotype-presentation axis of the substrate, not bulk metabolism.
 
-If any of these are the question that brings you to the preprint, start there. Blog is the preview; preprint is the work.
+If any of these are the question that brings you to the paper, start there once it's up. Blog is the preview; the paper is the work.
 
 ### What's next
 
-Preprint goes up this week: biorxiv first, venue target *Cell Systems*. Companion work in flight: Paper 2 (lipid-layer substrate), Paper 3/4 (KO/rewiring extension for driver-mutation cancers), metasurv (substrate-graph-regularized Cox), and discomarker (method-agnostic biomarker discovery).
+The preprint isn't up yet and the paper is still in preparation: biorxiv first, venue target *Cell Systems*. Companion work in flight: Paper 2 (lipid-layer substrate), Paper 3/4 (KO/rewiring extension for driver-mutation cancers), metasurv (substrate-graph-regularized Cox), and discomarker (method-agnostic biomarker discovery).
 
 This is solo independent work; no funding, no affiliation, no collaborators. Built end-to-end over the past several months. The infrastructure to run the framework on a new cohort takes ~30 minutes once data is in standard format; if you have a multi-omic cohort and want to see what the framework does on it, get in touch.
