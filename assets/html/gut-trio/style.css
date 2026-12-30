@@ -1,0 +1,145 @@
+/* "Three in a jar": what the page needs on top of filament-build/style.css. */
+.fb.gt {
+  --ri: #00809a;
+  --fp: #d24e2a;
+  --bh: #5b3a9e;
+  --glass: rgba(0, 0, 0, 0.34);
+  --fill: #f1f5f4;
+}
+html[data-theme="dark"] .fb.gt {
+  --ri: #25a5c5;
+  --fp: #e0683f;
+  --bh: #8359dc;
+  --glass: rgba(255, 255, 255, 0.42);
+  --fill: #2b3135;
+}
+.fb.gt .n {
+  white-space: nowrap;
+}
+.fb.gt .gt-wip {
+  border: 2px dashed var(--soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.fb.gt .gt-dial {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.fb.gt .gt-six {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+.fb.gt .gt-six h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+.fb.gt .gt-six h4 span {
+  font-weight: 500;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.fb.gt .gt-six svg {
+  touch-action: pan-y;
+}
+.fb.gt .gt-tally {
+  font-size: 15px;
+  margin: 0 0 6px;
+  max-width: none;
+}
+.fb.gt .gt-tally b {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.fb.gt .gt-board {
+  display: grid;
+  gap: 0;
+}
+.fb.gt .gt-board > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.fb.gt .gt-board > div:first-child {
+  border-top: 0;
+  min-height: 30px;
+  color: var(--soft);
+  font-weight: 600;
+}
+.fb.gt .gt-board i.d {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+.fb.gt .gt-board s {
+  display: inline-block;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  border: 1.5px dashed var(--soft);
+  color: var(--soft);
+}
+.fb.gt .gt-board s.y {
+  border: 1.5px solid var(--acc);
+  background: var(--acc);
+  color: var(--bg);
+}
+.fb.gt .gt-board s.h {
+  border: 1.5px solid var(--acc);
+  color: var(--ink);
+}
+.fb.gt .gt-guess b {
+  display: block;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.fb.gt .gt-guess p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+.fb.gt .st {
+  display: none;
+}
+@media (max-width: 620px) {
+  .fb.gt .lg {
+    display: none;
+  }
+  .fb.gt .st {
+    display: inline;
+  }
+  .fb.gt .gt-six {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .fb.gt .gt-dial {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .fb.gt .gt-board > div {
+    grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
+    font-size: 13px;
+    gap: 5px;
+  }
+  .fb.gt .gt-board s {
+    padding: 3px 5px;
+  }
+}
