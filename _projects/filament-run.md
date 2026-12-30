@@ -20,3 +20,5 @@ This is a rebuild of [MiMoSA](/projects/mimosa/), the framework from my PhD, as 
 **How it compares.** The published model covered a single 12 h light period. This run goes four days, which is past what the original was checked against. It also lets any cell divide, where the published model kept to the two ends of a filament.
 
 **Another organism.** The same parts also make an _Anabaena_ chain, where a carbon cell that goes hungry for nitrogen turns into a nitrogen cell. [Beads on a string](/projects/anabaena-chain/) has the runs, and where they miss.
+
+**Three species at once.** The same parts are also growing three gut bacteria that feed on each other. [Three in a jar](/projects/gut-trio/) has the first runs, one species at a time, and where they miss.
