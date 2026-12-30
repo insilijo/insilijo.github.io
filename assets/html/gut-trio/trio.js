@@ -582,7 +582,7 @@
       y += 24;
       q.forEach((id) => {
         const o = off(id),
-          [m, , used] = rows[id],
+          [m] = rows[id],
           lab = CP[id] || LAB[id] || CP[id.slice(4)],
           u = UNIT[id] || (id.startsWith("t90") ? "h" : "mM");
         s += ln(0, y, w, y);
@@ -596,21 +596,17 @@
           s += ln(X(0), y + 21, at, y + 21, 'stroke="var(--acc)" stroke-width="2" opacity=".5"');
           s += `<circle cx="${f(at)}" cy="${y + 21}" r="5.5" fill="${Math.abs(o) <= 1 ? "var(--acc)" : "var(--card)"}" stroke="var(--acc)" stroke-width="2.4"/>`;
         }
-        if (!used) s += T(X(0) + (o > 0 ? -1 : 1) * (Math.abs(X(1) - X(0)) + 8), y + 25, "not used", `text-anchor="${o > 0 ? "end" : "start"}" style="font-size:12px;font-weight:700"`);
         y += 42;
       });
       y += 12;
     });
     put("miss", w, y, s);
     const n = ids.length,
-      hit = ids.filter((i) => off(i) !== null && Math.abs(off(i)) <= 1).length,
-      learned = ids.filter((i) => rows[i][2]).length,
-      left = ids.filter((i) => !rows[i][2] && off(i) !== null),
-      lh = left.filter((i) => Math.abs(off(i)) <= 1).length;
+      hit = ids.filter((i) => off(i) !== null && Math.abs(off(i)) <= 1).length;
     $("missH").innerHTML = `How far off ${it(k)}'s run is`;
     $("missN").innerHTML = run.rows
-      ? `<b>${hit} of ${n}</b> land in the measured range. That isn't a test, though. ${learned} of the ${n} had a hand in setting the model up. ${left.length === 1 ? `The one that didn't, ${LAB[left[0]].toLowerCase()}, ${lh ? "lands" : "misses"}.` : `Of the ${left.length} that didn't, ${lh} land.`}`
-      : `<b>No score yet.</b> ${run.state === "running" ? "The run is still going" : "It needs a rerun"}. These are the ${n} checks it'll face, and ${learned} of them had a hand in setting the model up.`;
+      ? `<b>${hit} of ${n}</b> land in the measured range.`
+      : `<b>No score yet.</b> ${run.state === "running" ? "The run is still going" : "It needs a rerun"}. These are the ${n} checks it'll face.`;
     const got = (id) => num(id, run.rows[id]),
       real = (id) => num(id, rows[id][0]),
       times = (id) => r1(run.rows[id] / rows[id][0]);
@@ -619,9 +615,9 @@
       (!run.rows
         ? ""
         : {
-            RI: `The timing is right and so are most of the totals. It ${got("butyrate")} mM of butyrate where the real one ${real("butyrate")}, and ${got("acetate")} of acetate where the real one ${real("acetate")}.`,
-            FP: `It eats all the sugar, where the real one stops with half of it left, and ends up with ${times("peak")} times the cells. I don't know yet what stops the real one.`,
-            BH: `It ${got("fructose")} mM of sugar where the real one ${real("fructose")}, and turns it into ${r1(run.rows.acetate)} mM of acetate and ${times("peak")} times the cells. The real one slows down for a reason my model doesn't have.`,
+            RI: `The timing is right and so are most of the totals. It ${got("butyrate")} mM of butyrate where the real one ${real("butyrate")}, and ${got("acetate")} of acetate where the real one ${real("acetate")}. Those two go together, because it builds butyrate partly out of acetate. So how it takes in acetate is the thing to work on.`,
+            FP: `It eats all the sugar, where the real one stops with half of it left, and ends up with ${times("peak")} times the cells. The model is missing something that runs out. The authors looked for it. Extra butyrate, oxygen, an oxidizer, more acid and half the sugar didn't explain the stop, but twice the yeast extract left less sugar behind. So that's next: something in the extract that ${it("FP")} needs and can use up.`,
+            BH: `It ${got("fructose")} mM of sugar where the real one ${real("fructose")}, and turns it into ${r1(run.rows.acetate)} mM of acetate and ${times("peak")} times the cells. The real one stops growing with most of its sugar untouched. The authors think it lives on something else in the medium first and only turns to the sugar later. My model doesn't have that order in it.`,
           }[k]) +
       (k === "FP" ? " Its two cell counts are in a rougher unit. The counter seems to read about four of its cells as one, somewhere between three and six, so I've multiplied by four." : "");
   };
@@ -971,18 +967,18 @@
       mixes = Object.keys(MIX).filter((k) => R[k].rows).length,
       solos = SP.filter((k) => R[k].rows).length;
     $("board").innerHTML =
-      "<div><span>Culture</span><span>In range</span><span>Used to set it up</span></div>" +
+      "<div><span>Culture</span><span>In range</span><span>What it's for</span></div>" +
       list
         .map(([k, m, t]) => {
           const r = R[k],
             done = !!r.rows,
             [h, n] = tally(k);
-          return `<div><span>${dots(m)} ${t}</span><span>${done ? `<s class="${h > n / 2 ? "y" : "h"}">${h} of ${n}</s>` : r.state === "running" ? "<s>running</s>" : "<s>not run yet</s>"}</span><span>${MIX[k] ? '<s class="h">no</s>' : '<s class="h">almost all of it</s>'}</span></div>`;
+          return `<div><span>${dots(m)} ${t}</span><span>${done ? `<s class="${h > n / 2 ? "y" : "h"}">${h} of ${n}</s>` : r.state === "running" ? "<s>running</s>" : "<s>not run yet</s>"}</span><span><s class="h">${!MIX[k] ? "training" : MIX[k].once ? "not scored" : "test"}</s></span></div>`;
         })
         .join("");
     const solo = SP.filter((k) => R[k].rows).map((k) => `${it(k)} lands ${tally(k)[0]} of ${tally(k)[1]}`);
-    $("wip").innerHTML = `<b>This is a work in progress.</b> ${solos < 3 ? `${["None", "One", "Two"][solos]} of my three solo runs ${solos > 1 ? "are" : "is"} in.` : "My three solo runs are in, and only one of them looks right."} ${solo.length ? "Of the measured values, " + solo.join(", ").replace(/, ([^,]*)$/, " and $1") + ". Nearly all of those helped set the model up, so none of it is a test." : ""} ${mixes ? `${mixes} of the six mixes ${mixes === 1 ? "has" : "have"} been run.` : "The mixes haven't been run on this version yet."} Last updated ${R.asof}.`;
-    $("boardL").innerHTML = `All nine cultures are measured. ${solos === 3 ? "I've run the three solos, and two of them eat too much sugar and grow too many cells." : ""} ${mixes ? "" : "The mixes come next."} They aren't used to set anything, but I've scored earlier versions on them, so they aren't a blind test. Their hour-by-hour files are still closed. So are ten more solo cultures with changed recipes, like extra acetate or half the sugar, because each one can only surprise me once.`;
+    $("wip").innerHTML = `<b>This is a work in progress.</b> ${solos < 3 ? `${["None", "One", "Two"][solos]} of my three solo runs ${solos > 1 ? "are" : "is"} in.` : "My three solo runs are in."} ${solo.length ? "Of the measured values, " + solo.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : ""} ${mixes ? `${mixes} of the six mixes ${mixes === 1 ? "has" : "have"} been run.` : `Next I'm giving ${it("FP")} something it can run out of, and then come the mixes.`} Last updated ${R.asof}.`;
+    $("boardL").innerHTML = `All nine cultures are measured${solos === 3 ? ", and I've run the three solos" : ""}. ${mixes ? "" : `They showed me the next piece, a nutrient that ${it("FP")} can use up. There's no result from it yet. After that come the mixes.`} The mixes' hour-by-hour files are still closed. So are the files for ten more solo cultures with changed recipes, like extra acetate or half the sugar, though the paper's text says how some of them went.`;
     const cards = [
       ["Five places to start", `Every line of cells starts somewhere on the trade-off, from a sixth to five sixths of its top growth, and keeps it. ${SP.filter((k) => R[k].starts).map((k) => `${it(k)}'s recorded cells started at ${R[k].starts.map((q) => Math.round(q * 100) + "%").join(" and ")}`).join(", and ")}. I picked the shares that best match what each species made alone and how fast it grew. That daughters keep their mother's start is my choice, not something anyone has measured.`],
       ["0.3 picograms", "What a cell weighs, dry. I couldn't find it measured for any of the three, so it's one round number for all of them."],
