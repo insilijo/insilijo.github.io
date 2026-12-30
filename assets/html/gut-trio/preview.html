@@ -17,6 +17,7 @@ html[data-theme="dark"] h1{color:#e8e8e8}
 </style>
 <script>
 // the site sets data-theme itself; here, follow the viewer's setting when it isn't given
+if(location.hash==="#dark")document.documentElement.dataset.theme="dark";
 if(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
 </script>
 </head>
@@ -63,4 +64,4 @@ if(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: d
 <details><summary>The measurements as a table</summary><div class="fb-scroll" id="tab"></div></details>
 </section>
 </div>
-</main><script src="trio.js"></script></body></html>
+</main><script>window.addEventListener("error",e=>document.title="ERROR "+e.message)</script><script src="trio.js"></script></body></html>
