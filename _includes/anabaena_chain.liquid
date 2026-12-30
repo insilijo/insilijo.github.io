@@ -30,6 +30,16 @@
 <div class="fb-pair"><div class="fb-card"><div class="ab-runs" id="runs"></div><svg id="runsX" aria-hidden="true"></svg><div class="fb-key" id="runsK"></div></div>
 <div class="fb-card"><h3 id="kymoT">One chain, hour by hour</h3><svg id="kymo" role="img" aria-label="One chain over the run, each column an hour and each row a cell, with nitrogen cells as orange lines"></svg><svg id="share" role="img" aria-label="Nitrogen cells as a percent of all cells over the run, against the measured 8 to 14 percent"></svg><p class="fb-cap" id="kymoN"></p></div></div>
 <div class="fb-card" style="margin-top:16px"><h3>Take the signal away and they cluster</h3><svg id="clus" role="img" aria-label="Both chains at hour 18 without the signal that holds neighbors off, with the nitrogen cells in clusters"></svg><p class="fb-cap">In real chains a few neighbors start turning together, and <a href="https://doi.org/10.1128/JB.183.8.2605-2613.2001">a signal called PatS settles it on one</a>. Mutants without it make clusters. Here I only switched off the rule that lets a nitrogen cell hold its neighbors off, and this chain makes them too: 43 of its 45 nitrogen cells touch another. That's twice the nitrogen cells, but the chain grows no faster. Packed together, each has only two carbon cells within four places of it, where one that sits alone has five.</p></div></section>
+<section id="a35"><h2>Forty chains in one square of water</h2>
+<p>The runs above hold two chains, which sit in one square of the water and leave the rest empty. Here the same rules start forty, so the whole square fills and the chains grow side by side. Nothing else changed.</p>
+<div class="fb-card ab-grid" data-src="{{ ana }}grid.json?v={{ site.time | date: '%s' }}">
+<div class="fb-row" id="gridP"></div>
+<svg id="gmap" role="img" aria-label="A ten by ten square of water over 18 hours, each square darker as it fills with cells and orange where they fix nitrogen"></svg>
+<svg id="gshare" role="img" aria-label="Nitrogen cells and cells on their way as a percent of all cells over the run, against the measured 8 to 14 percent"></svg>
+<p class="fb-cap" id="gridT"></p>
+<div class="fb-scroll" id="gridN"></div>
+<p class="fb-cap">Crowding changes neither the count nor the growth: the chains in the fuller squares are no shorter than the rest. Some of that is built in, because the water's gases and nutrients refill to their starting level every step, so no square runs short. What the run still gets wrong, it gets wrong here too.</p>
+</div></section>
 <section id="score"><h2>The full scorecard</h2>
 <p>Two of eight tests land in range. A row only counts as a test if the run could have missed it, and the one that couldn't is at the bottom, outside the score. All but the nitrate growth and the two light rows were written down before the runs. Press a row to see where its number comes from.</p>
 <div class="sc" data-src="{{ ana }}score.json?v={{ site.time | date: '%s' }}"></div></section>
@@ -50,3 +60,4 @@
 </div>
 <script defer src="{{ 'assets/html/filament-build/score.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ ana }}chain.js?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ ana }}grid.js?v={{ site.time | date: '%s' }}"></script>
