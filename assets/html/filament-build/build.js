@@ -1308,11 +1308,11 @@
     ],
     [
       "Let the weights shift",
-      "Every cell now sets its own weights from its size, every step. It takes carbon from its own square, lives on its stores at night instead of stopping, and divides and breaks by rules from my papers. Chains come in pieces again, 6 to 44 cells long, and growth is in range. But carbon cells burn through cyanophycin, and by hour 11 on day one it's only at 0.053. Five of nine tests pass.",
+      "Every cell now sets its own weights from its size, every step. It takes carbon from its own square, lives on its stores at night instead of stopping, and divides and breaks by rules from my papers. Chains come in pieces again, 6 to 44 cells long, and growth is in range. But carbon cells burn through cyanophycin, and by hour 11 on day one it's only at 0.053. Four of nine tests pass.",
     ],
     [
       "Stop fixing when there's enough",
-      "The finished run. Cells leak as little ammonium as they can, nitrogen cells stop fixing while they have enough, and their storing builds up over the morning. That last one is an assumption. Cyanophycin lands in range at hour 11 on every day. Growth pays for it, and ends up just under its range. Seven of nine tests pass.",
+      "The finished run. Cells leak as little ammonium as they can, nitrogen cells stop fixing while they have enough, and their storing builds up over the morning. That last one is an assumption. Cyanophycin lands in range at hour 11 on every day. Growth pays for it, and ends up just under its range. Six of nine tests pass.",
     ],
   ];
   draws.f7 = () => {
