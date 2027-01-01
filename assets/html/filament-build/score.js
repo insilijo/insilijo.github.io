@@ -192,18 +192,6 @@ document.querySelectorAll(".sc").forEach((box) => {
         '<div class="fb-key"><span><i style="background:var(--warm);width:3px;height:14px;vertical-align:-2px"></i>measured</span><span><i style="background:color-mix(in srgb,var(--warm) 24%,transparent);width:20px"></i>its spread</span><span><i style="background:var(--acc);border-radius:50%"></i>one run</span><span><i style="border-left:2px dashed var(--ink);border-radius:0;width:2px;height:14px;vertical-align:-2px"></i>level all day, same at both lights</span></div>'
       )
     );
-    const top = Math.max(...d.versions.map((v) => v.v)),
-      bars = d.versions
-        .map(
-          (v) =>
-            `<div class="sc-bar ${v.k}"><span>${v.t}</span><i aria-hidden="true"><i style="width:${f((100 * v.v) / top)}%"></i></i><b>${v.v}%</b></div>`
-        )
-        .join("");
-    box.append(
-      el(
-        `<div class="fb-card sc-bars"><h3>The same average for changes I've tried on copies of the model, closest first</h3>${bars}<p class="sc-w">${d.versionsNote}</p></div>`
-      )
-    );
     days(d.days);
     box.append(el('<h3 class="sc-h">Left out of the average</h3>'), el(`<p>${d.outText}</p>`));
     cards(d.out, true);
