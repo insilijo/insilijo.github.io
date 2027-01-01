@@ -1,5 +1,6 @@
 // The scorecards: every check as a row, the measured range as a band, a dot for each run.
 // Each .sc block names its own JSON. Used by the filament and Anabaena pages.
+// A file with "close": true is scored by distance from each measured value, with no passes.
 document.querySelectorAll(".sc").forEach((box) => {
   const el = (h) => {
       const t = document.createElement("template");
@@ -18,11 +19,14 @@ document.querySelectorAll(".sc").forEach((box) => {
       let s = `<line x1="0" x2="${w}" y1="19" y2="19" stroke="var(--line)"/>`;
       if (r.band)
         s += `<rect x="${f(X(r.band[0]))}" y="4" width="${f(Math.max(3, X(r.band[1]) - X(r.band[0])))}" height="30" rx="4" fill="var(--warm)" opacity=".24"/>`;
+      if (r.flat != null)
+        s += `<line x1="${f(X(r.flat))}" x2="${f(X(r.flat))}" y1="3" y2="35" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      if (r.v != null) s += `<line x1="${f(X(r.v))}" x2="${f(X(r.v))}" y1="2" y2="36" stroke="var(--warm)" stroke-width="3"/>`;
       const R = r.pts.length > 8 ? 3 : 4.2,
         put = [];
       r.pts.forEach((v) => {
         // dots that would sit on each other stack up and down, then sideways
-        const inn = !r.band || (v >= r.band[0] && v <= r.band[1]);
+        const inn = !r.band || r.v != null || (v >= r.band[0] && v <= r.band[1]);
         let x = X(v),
           y = 19;
         for (let k = 1; put.some(([a, b]) => Math.hypot(a - x, b - y) < R * 1.7) && k < 60; k++) {
@@ -50,6 +54,7 @@ document.querySelectorAll(".sc").forEach((box) => {
   fetch(box.dataset.src)
     .then((r) => r.json())
     .then((d) => {
+      if (d.close) return near(d);
       const rows = d.groups.flatMap((g) => g.rows),
         jump = {};
       const tally = el(
@@ -129,20 +134,81 @@ document.querySelectorAll(".sc").forEach((box) => {
           g2.append(card);
         });
       }
-      const all = () => draws.forEach((q) => q());
-      all();
-      let lw = box.clientWidth;
-      if (window.ResizeObserver)
-        new ResizeObserver(() =>
-          requestAnimationFrame(() => {
-            if (box.clientWidth !== lw) ((lw = box.clientWidth), all());
-          })
-        ).observe(box);
+      ready();
     })
     .catch((e) => {
       box.append(el("<p>The scorecard didn't load. Reload the page to try again.</p>"));
       console.error(e);
     });
+  function ready() {
+    const all = () => draws.forEach((q) => q());
+    all();
+    let lw = box.clientWidth;
+    if (window.ResizeObserver)
+      new ResizeObserver(() =>
+        requestAnimationFrame(() => {
+          if (box.clientWidth !== lw) ((lw = box.clientWidth), all());
+        })
+      ).observe(box);
+  }
+  // distance from each measured value: the measurement as a line, a dot for each run, the gap as a percent
+  function near(d) {
+    const cards = (list, out) => {
+      const grid = el('<div class="fb-two"></div>');
+      box.append(grid);
+      list.forEach((g) => {
+        const card = el(`<div class="fb-card sc-near"><h3>${g.t}</h3><div class="sc-rows"></div></div>`),
+          rows = card.lastElementChild;
+        g.rows.forEach((r) => {
+          const far = r.n || `${r.off}% off`,
+            b = el(
+              `<button type="button" aria-expanded="false" aria-label="${r.full}: ${far}"><span>${r.t}</span><svg height="38" aria-hidden="true"></svg><b>${far}</b></button>`
+            ),
+            n = el(`<p class="sc-n" hidden>${r.note}</p>`),
+            set = (o) => {
+              n.hidden = !o;
+              b.setAttribute("aria-expanded", o);
+            };
+          b.onclick = () => set(n.hidden);
+          rows.append(b, n);
+          if (r.open) set(true);
+          draws.push(strip(b.querySelector("svg"), r, g.axis));
+        });
+        const a = el('<div class="sc-ax"><span></span><svg height="20" aria-hidden="true"></svg><span></span></div>');
+        card.append(a);
+        draws.push(axis(a.querySelector("svg"), g));
+        if (out) card.append(el(`<p class="sc-w"><b>What would test it:</b> ${g.would}</p>`));
+        grid.append(card);
+      });
+    };
+    box.append(
+      el(
+        `<div class="fb-card sc-tally"><p><b>${d.avg}% off</b>on average</p><p><b>${d.flatAvg}% off</b>for a model that holds everything level all day and doesn't notice the light</p></div>`
+      )
+    );
+    cards(d.groups);
+    box.append(
+      el(
+        '<div class="fb-key"><span><i style="background:var(--warm);width:3px;height:14px;vertical-align:-2px"></i>measured</span><span><i style="background:color-mix(in srgb,var(--warm) 24%,transparent);width:20px"></i>its spread</span><span><i style="background:var(--acc);border-radius:50%"></i>one run</span><span><i style="border-left:2px dashed var(--ink);border-radius:0;width:2px;height:14px;vertical-align:-2px"></i>level all day, same at both lights</span></div>'
+      )
+    );
+    const top = Math.max(...d.versions.map((v) => v.v)),
+      bars = d.versions
+        .map(
+          (v) =>
+            `<div class="sc-bar ${v.k}"><span>${v.t}</span><i aria-hidden="true"><i style="width:${f((100 * v.v) / top)}%"></i></i><b>${v.v}%</b></div>`
+        )
+        .join("");
+    box.append(
+      el(
+        `<div class="fb-card sc-bars"><h3>The same average for changes I've tried on copies of the model, closest first</h3>${bars}<p class="sc-w">${d.versionsNote}</p></div>`
+      )
+    );
+    days(d.days);
+    box.append(el('<h3 class="sc-h">Left out of the average</h3>'), el(`<p>${d.outText}</p>`));
+    cards(d.out, true);
+    ready();
+  }
   // two quantities through a day: runs as thin lines, their mean bold, measurements as dots
   function days(list) {
     const grid = el('<div class="fb-two"></div>');
