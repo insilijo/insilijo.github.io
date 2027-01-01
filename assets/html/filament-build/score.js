@@ -109,7 +109,7 @@ document.querySelectorAll(".sc").forEach((box) => {
         box.append(
           el(`<h3 class="sc-h">${one ? "This isn't a test" : "These aren't tests"}</h3>`),
           el(
-            `<p>${one ? "It lands in range because of how the model is set up, so it doesn't count." : "They land in range because of how the model is set up, so they don't count."}</p>`
+            `<p>${d.outText || (one ? "It lands in range because of how the model is set up, so it doesn't count." : "They land in range because of how the model is set up, so they don't count.")}</p>`
           )
         );
         const g2 = el('<div class="fb-two"></div>');
@@ -180,7 +180,7 @@ document.querySelectorAll(".sc").forEach((box) => {
     });
     box.append(
       el(
-        '<div class="fb-key"><span><i style="background:var(--warm);border-radius:50%"></i>measured, read off the published figure</span><span><i style="background:var(--acc);height:3px;width:18px;vertical-align:4px"></i>the model on day three, six runs and their average</span></div>'
+        '<div class="fb-key"><span><i style="background:var(--warm);border-radius:50%"></i>measured, read off the published figure</span><span><i style="background:var(--acc);height:3px;width:18px;vertical-align:4px"></i>the model on day three, each run and the average</span></div>'
       )
     );
   }

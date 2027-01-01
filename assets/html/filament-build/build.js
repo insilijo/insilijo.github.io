@@ -2,11 +2,11 @@
 // Reads data.json, a trimmed record of the runs shown on the page.
 {
   const $ = (i) => document.getElementById(i),
-    S = { type: "PA", w: { PA: 8, DZ: 6 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 7, line: {} };
+    S = { type: "PA", size: { PA: 100, DZ: 100 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 9, line: {} };
   const BAND = { gly: [0.367, 0.543], cph: [0.068, 0.12] };
   let D = null;
   const draws = {};
-  const F1 = { glycogen: 0, cph: 1, co2: 2, o2: 3, n2: 4, nh3: 5 };
+  const F1 = { glycogen: 0, cph: 1, co2: 2, o2: 3, n2: 4, hco3: 7 };
   // ---- the settings: t text, s steps that show it, k id, n note, f act on press, on lit?, off dimmed?, w in the whole file
   S.ends = () => S.run > 0 && S.run < 4; // tries 2 to 4 divide only at the ends
   const L = [
@@ -32,10 +32,17 @@
     { t: "  grid: {nx: 25, ny: 25, dx_um: 100}", s: [2], k: "gr", n: "25 by 25 squares, each 0.1 mm across. A chain can span a few." },
     { t: "  fields:", s: [2] },
     {
-      t: "    co2: {initial_uM: 2502.3, diffusivity_um2_s: 1900}",
+      t: "    hco3: {initial_uM: 2500, diffusivity_um2_s: 1000}",
+      s: [2],
+      k: "hco3",
+      n: "Bicarbonate, where nearly all of the sea's carbon is. Each cell takes it from its own square. Press to map it.",
+      f: () => (S.field = "hco3"),
+    },
+    {
+      t: "    co2: {initial_uM: 13.6, diffusivity_um2_s: 1880}",
       s: [2],
       k: "co2",
-      n: "Dissolved carbon. Press to map it.",
+      n: "CO₂ itself, which is scarce in seawater. Cells take it too. It has its own field, as in the published code.",
       f: () => (S.field = "co2"),
     },
     {
@@ -99,14 +106,14 @@
       },
     },
     { t: "    - type: gas_saturation", s: [2] },
-    { t: "      equilibrium_uM: {co2: 2502.3}", s: [2] },
     {
-      t: "      rate_per_step: 0.05",
+      t: "      equilibrium_uM: {co2: 13.6, hco3: 2500}",
       s: [2],
       k: "cr",
-      n: "Dissolved carbon refills slowly. This rate was fitted so that growth matched cultures.",
-      f: () => (S.field = "co2"),
+      n: "Both kinds of carbon go back to seawater level each step, as in the published code. This page used to refill carbon slowly, at a rate I had fitted to growth. That number is gone.",
+      f: () => (S.field = "hco3"),
     },
+    { t: "    - type: filament_walk", s: [2], k: "fw", n: "Chains glide and turn at random, one cell length at a time. That's how the published code moves them." },
     { t: "cells:", s: [1, 3, 4, 5, 6, 7, 8] },
     { t: "  types:", s: [1, 3, 4] },
     {
@@ -138,7 +145,7 @@
       t: "      flux_max: {EX_biomass: 0.0251}",
       s: [4],
       k: "gP",
-      n: "The growth cap, from the published code. No cell grows faster than the rate the model was trained to. That's the flat top of the curve. It also means the growth rate can't test the model anymore.",
+      n: "The growth cap, from the published code. No cell grows faster than the rate the model was trained to. That's the flat top of the curve. It means growth can come out too slow here, but never much too fast.",
       f: () => (S.type = "PA"),
     },
     {
@@ -146,6 +153,13 @@
       s: [4],
       k: "sP",
       n: "Often a cell can reach the same point several ways. It picks the one that takes least of its partner's store. My 2023 paper solves each cell a second time for storage. Here a tiny cost does that step in the same solve, too small to move the curve.",
+      f: () => (S.type = "PA"),
+    },
+    {
+      t: "      release_least: [EX_nh3]",
+      s: [4],
+      k: "rP",
+      n: "Before anything else, a cell in the light leaks as little ammonium as it can. Putting that first, and only in the light, was my call. No paper gives the order.",
       f: () => (S.type = "PA"),
     },
     {
@@ -178,6 +192,13 @@
       s: [4],
       k: "sD",
       n: "The same rule for a nitrogen cell. Once its growth and cyanophycin are settled, it takes as little glycogen as it can.",
+      f: () => (S.type = "DZ"),
+    },
+    {
+      t: "      release_least: [EX_nh3]",
+      s: [4],
+      k: "rD",
+      n: "Before anything else, a cell in the light leaks as little ammonium as it can. Putting that first, and only in the light, was my call. No paper gives the order.",
       f: () => (S.type = "DZ"),
     },
     { t: "  topology:", s: [1, 5, 6, 7, 8] },
@@ -221,7 +242,7 @@
       w: 0,
       s: [7],
       k: "dv7",
-      n: "A cell that reaches full size splits where it stands. Both halves keep its kind, so a block of nitrogen cells grows from the inside.",
+      n: "Any cell can split where it stands, not only the two at the ends. That part is mine. The published model divides at the ends.",
     },
     {
       t: () => (S.grow ? "      kind: anywhere" : "      kind: ends_only"),
@@ -230,7 +251,7 @@
       k: "dv",
       n: () =>
         S.grow
-          ? "Any cell can split where it is, and both halves stay the kind it was. This is my change. Press to see the published rule."
+          ? "Any cell can split where it is. This is my change. Press to see the published rule."
           : "The published rule. Only the two end cells may divide, and the new cell goes on the outside. Press to let any cell divide.",
       f: () => (S.grow = 1 - S.grow),
     },
@@ -243,41 +264,68 @@
         S.ends()
           ? "The published rule. Only the two end cells may divide."
           : "Any cell can split where it is. Press to go back to the published rule.",
-      f: () => (S.run = [1, 0, 4, 4, 3, 3, 3, 3][S.run]),
+      f: () => (S.run = [1, 0, 4, 4, 3, 3, 3, 3, 3, 3][S.run]),
     },
     {
-      t: "      size_rule: itery101",
-      w: 0,
-      q: () => !S.grow,
+      t: () => (S.grow ? "      size_rule: text_2019" : "      size_rule: itery101"),
+      d: "      size_rule: text_2019",
       s: [6],
       k: "sz",
-      n: "How big is big enough? The published code draws a size at random, each time it asks, from the spread of cell sizes. So a small cell sometimes gets to divide.",
+      n: () =>
+        S.grow
+          ? "How big is big enough? Each step draws a size at random from the spread of cell sizes. A cell splits if the draw is above average and the cell is bigger than it. So big cells go first, and the timing is a little random. It's the rule in my 2019 paper."
+          : "How big is big enough? The published code draws a size at random, each time it asks, from the spread of cell sizes. So a small cell sometimes gets to divide.",
+    },
+    {
+      t: "      size_rule: text_2019",
+      w: 0,
+      s: [7],
+      k: "sz7",
+      n: "Each step draws a size at random from the spread of cell sizes. A cell splits if the draw is above average and the cell is bigger than it.",
+    },
+    {
+      t: "      inside: by_need",
+      s: [7],
+      k: "need",
+      n: "One half stays what its mother was. The other becomes the kind the chain is short of. My 2023 paper picks new cells that way at the ends of a chain. Doing it inside one is an assumption.",
+    },
+    {
+      t: "      max_regions: 3",
+      s: [7],
+      k: "mr",
+      n: "A cell inside a chain can't start another stretch of nitrogen cells once there are three, the most my 2023 paper gives one. A cut end still can, so a few chains reach four or five.",
     },
     { t: "    split:", s: [6, 7, 8] },
     {
-      t: () => (S.grow ? "      kind: break_at_biggest" : "      kind: itery101"),
+      t: () => (S.grow ? "      kind: longest_run_middle" : "      kind: itery101"),
       w: 0,
       s: [6],
       k: "sp6",
       n: () =>
         S.grow
-          ? "A chain breaks beside a middle cell that is past full size and couldn't split. Here they all can, so nothing breaks."
-          : "The published breaking rule. A chain can break beside a middle cell that has outgrown its size.",
+          ? "A chain that's short of nitrogen breaks in the middle of its longest stretch of one kind, as my 2019 paper has it."
+          : "The published code's breaking rule. A chain can break beside a middle cell that has outgrown its size.",
     },
     {
-      t: "      kind: break_at_biggest",
+      t: "      kind: longest_run_middle",
       s: [7],
       k: "bb",
-      n: "A chain only breaks beside a middle cell that has outgrown its size and couldn't split. Here every cell can, so in four days nothing breaks.",
+      n: "When nitrogen is what holds a chain back, it breaks in the middle of its longest stretch of one kind, so both pieces get a share of each.",
     },
-    { t: "      min_piece: 2", s: [7], k: "mp", n: "A break would have to leave at least two cells on each side." },
+    { t: "      held_by: diazocyte", s: [7], k: "hb", n: "A chain with a nitrogen cell at either end waits before it breaks." },
+    { t: "      min_piece: 6", s: [7], k: "mp", n: "A break has to leave at least six cells on each side. That's the published code's number." },
     {
-      t: () => (S.ends() ? "      kind: itery101" : "      kind: break_at_biggest"),
+      t: () => (S.ends() ? "      kind: itery101" : S.run < 8 ? "      kind: break_at_biggest" : "      kind: longest_run_middle"),
       w: 0,
       s: [8],
       k: "sp",
       n: () =>
-        S.ends() ? "Chains break by the published rule." : "A chain only breaks beside a middle cell that has outgrown its size, and here none do.",
+        S.ends()
+          ? "Chains break by the published code's rule."
+          : S.run < 8
+            ? "A chain only breaks beside a middle cell that has outgrown its size, and here none do."
+            : "A chain that's short of nitrogen breaks in the middle of its longest stretch of one kind, as my 2019 paper has it.",
+      f: () => (S.run = S.run < 8 ? 8 : 7),
     },
     { t: "  group_uptake:", s: [5], w: 1 },
     {
@@ -289,14 +337,12 @@
     },
     { t: "    share_diffusivity_um2_per_s: 1880", s: [5], k: "gs5", n: "How fast the gas moves from cell to cell.", f: () => (S.flux = "EX_n2") },
     { t: "    membrane_diffusivity_um2_per_s: 1880", s: [5], k: "gm5", n: "How fast the leftover gas leaks back out.", f: () => (S.flux = "EX_n2") },
-    { t: "  division:", s: [6, 7] },
-    { t: "    z: 1.645", s: [6, 7], k: "z", n: "A full-size cell is the 95th percentile of cell mass, 1,762 pg." },
     { t: "  differentiation:", s: [7] },
     {
-      t: "    rule: nitrogen_carbon_need",
+      t: "    rule: training_point_comparison",
       s: [7],
       k: "df",
-      n: "What a new cell at a fresh cut becomes: a nitrogen cell if the chain fixes too little nitrogen for its carbon. It never comes up here, because nothing cuts a chain. Every new cell is its mother's kind.",
+      n: "How a chain knows what it's short of. If its nitrogen cells are working closer to their measured best than its carbon cells are, nitrogen is what's holding it back, and the next new cell is a nitrogen cell.",
     },
     {
       t: "  shortfall_rule: {kind: clip_uptake, reposition: true}",
@@ -311,14 +357,18 @@
     },
     {
       t: "  dark_maintenance: {cell_types: [PA, DZ]}",
+      w: 0,
       s: [8],
       r: 3,
+      x: 8,
       k: "dk",
       n: () =>
         S.run < 3
           ? "Left out, cells keep trying to grow and store all night. Press to put it in."
-          : "In the dark a cell stops growing, storing and fixing nitrogen, and pays its upkeep out of its stores. This one is my rule. The published runs were all daylight.",
-      f: () => (S.run = S.run < 3 ? 3 : 2),
+          : S.run < 8
+            ? "In the dark a cell stops growing, storing and fixing nitrogen, and pays its upkeep out of its stores. This one is my rule. The published runs were all daylight."
+            : "Taken out again in try 9. At night a cell now solves its metabolism without light, on the stores it has.",
+      f: () => (S.run = S.run < 3 ? 3 : S.run < 8 ? 2 : 7),
     },
     {
       t: "  group_uptake: {exchange: EX_n2}",
@@ -331,6 +381,18 @@
           ? "Left out, a nitrogen cell only gets the gas in its own square, and shares that with any cell that's there with it. Press to put it in."
           : "Every cell in the chain collects nitrogen gas and passes it along to the ones that use it. The published model has this rule.",
       f: () => (S.run = S.run < 5 ? 5 : 4),
+    },
+    {
+      t: "  regimes: {own_store: every_step}",
+      w: 0,
+      s: [8],
+      r: 9,
+      k: "os",
+      n: () =>
+        S.run < 9
+          ? "Left out, a cell opens its own store only when it can't live any other way. Press to put it in."
+          : "A cell can spend its own store in any step, day or night, as the published code allows.",
+      f: () => (S.run = S.run < 9 ? 9 : 8),
     },
     { t: "  types:", w: 0, s: [8] },
     {
@@ -357,6 +419,30 @@
           : "With growth and its own store settled, a cell takes as little of its partner's store as it can. My 2023 paper solves each cell a second time for storage, and this is how that step works here.",
       f: () => (S.run = S.run < 6 ? 6 : 5),
     },
+    {
+      t: "    PA: {release_least: [EX_nh3]}",
+      w: 0,
+      s: [8],
+      r: 9,
+      k: "rl",
+      n: () =>
+        S.run < 9
+          ? "Left out, a carbon cell eats cyanophycin for its carbon and leaks most of the nitrogen as ammonium. Press to put it in."
+          : "In the light, a cell first finds the way to live that leaks the least ammonium, then grows and stores. Putting that first is an assumption.",
+      f: () => (S.run = S.run < 9 ? 9 : 8),
+    },
+    {
+      t: "    DZ: {release_least: [EX_nh3]}",
+      w: 0,
+      s: [8],
+      r: 9,
+      k: "rl2",
+      n: () =>
+        S.run < 9
+          ? "Left out, a carbon cell eats cyanophycin for its carbon and leaks most of the nitrogen as ammonium. Press to put it in."
+          : "In the light, a cell first finds the way to live that leaks the least ammonium, then grows and stores. Putting that first is an assumption.",
+      f: () => (S.run = S.run < 9 ? 9 : 8),
+    },
     { t: "  o2_rule:", w: 0, s: [8] },
     {
       t: "    {inside_cell_uM: 450, restarts_at_dawn: true}",
@@ -369,6 +455,49 @@
           ? "Without this, nitrogen cells fix at full speed from the first minute of light. Press to put it in."
           : "Nitrogen fixation starts slow at dawn and builds up over four hours, on a curve taken from measured chains. Oxygen inside the cell sets how hard that bites. My 2023 paper has this rule. The earlier tries had it too, with the oxygen set too low for it to do anything.",
       f: () => (S.run = S.run < 7 ? 7 : 6),
+    },
+    { t: "  o2_rule:", s: [7] },
+    {
+      t: "    fix_only_if_short: true",
+      s: [7],
+      k: "fs7",
+      n: "A nitrogen cell doesn't fix any while the nitrogen it has stored covers what it needs. My 2023 paper has that rule. Where exactly enough begins is an assumption.",
+    },
+    {
+      t: "    ramp_storage: true           # assumed",
+      s: [7],
+      k: "rs7",
+      n: "An assumption, with no paper behind it. My 2023 paper has fixing build up over the morning. Here a nitrogen cell's storing builds up on the same curve.",
+    },
+    {
+      t: "    fix_only_if_short: true",
+      w: 0,
+      s: [8],
+      r: 9,
+      k: "fs",
+      n: () =>
+        S.run < 9
+          ? "Left out, nitrogen cells fix all day whether they need to or not. Press to put it in."
+          : "No fixing while stored nitrogen covers what the cell needs, as in my 2023 paper. Where exactly enough begins is an assumption.",
+      f: () => (S.run = S.run < 9 ? 9 : 8),
+    },
+    {
+      t: "    ramp_storage: true           # assumed",
+      w: 0,
+      s: [8],
+      r: 9,
+      k: "rs",
+      n: () =>
+        S.run < 9
+          ? "Left out, a nitrogen cell stores at full speed from first light. Press to put it in."
+          : "An assumption, with no paper behind it. My 2023 paper has fixing build up over the morning. Here a nitrogen cell's storing builds up on the same curve.",
+      f: () => (S.run = S.run < 9 ? 9 : 8),
+    },
+    {
+      t: "  regimes: {model: solve_order}",
+      s: [4],
+      k: "so",
+      n: "What a cell does when it can't manage both. First it tries to grow and store together. Then it grows as much as it can and stores what's left over. Then it only stores. Then it just stays alive.",
     },
     { t: "genomes:", s: [3] },
     { t: "  iTri101:", s: [3] },
@@ -415,25 +544,42 @@
       t: "  kind: held_objective",
       s: [4],
       k: "ho",
-      n: "The weights stay fixed for the whole run. They came from matching the published model to culture data, so they're fitted.",
+      n: "Each kind has a pair of weights, one on growth and one on storage. They came from matching the published model to culture data, so they're fitted. A cell of average size uses them as they are.",
+    },
+    { t: "strategy:", w: 0, s: [8] },
+    {
+      t: "  size_adjustment: true",
+      s: [4],
+      k: "sa",
+      n: "The weights move as a cell gets bigger. A small one leans toward growing, and a big one toward storing. The rule is in my 2019 paper. Drag the slider to see it.",
+    },
+    {
+      t: "  size_adjustment: true",
+      w: 0,
+      s: [8],
+      r: 8,
+      k: "sa8",
+      n: () =>
+        S.run < 8
+          ? "Left out, every cell of a kind keeps the same two weights its whole life. Press to put it in."
+          : "Small cells lean toward growing and big ones toward storing, and every cell works out its own weights each step. The rule is in my 2019 paper.",
+      f: () => (S.run = S.run < 8 ? 8 : 7),
+    },
+    {
+      t: "  size_counts_stores: true",
+      s: [4],
+      k: "sc4",
+      n: "Size here is everything the cell weighs, stores included.",
+    },
+    {
+      t: "  compared_with: kind_in_chain   # assumed",
+      s: [4],
+      k: "cw",
+      n: "Bigger than what? I compare a cell with the average of its own kind in its own chain. The paper doesn't say whose average it means, so that's an assumption.",
     },
     { t: "  objective:", s: [4] },
-    {
-      t: () => `    PA: {growth: ${(S.w.PA / 100).toFixed(2)}, storage: ${(1 - S.w.PA / 100).toFixed(2)}}`,
-      d: "    PA: {growth: 0.08, storage: 0.92}",
-      s: [4],
-      k: "wP",
-      n: "Carbon cells lean hard toward storing. Drag the slider to change it.",
-      f: () => (S.type = "PA"),
-    },
-    {
-      t: () => `    DZ: {growth: ${(S.w.DZ / 100).toFixed(2)}, storage: ${(1 - S.w.DZ / 100).toFixed(2)}}`,
-      d: "    DZ: {growth: 0.06, storage: 0.94}",
-      s: [4],
-      k: "wD",
-      n: "Nitrogen cells lean a little further.",
-      f: () => (S.type = "DZ"),
-    },
+    { t: "    PA: {growth: 0.08, storage: 0.92}", s: [4], k: "wP", n: "Carbon cells lean hard toward storing.", f: () => (S.type = "PA") },
+    { t: "    DZ: {growth: 0.06, storage: 0.94}", s: [4], k: "wD", n: "Nitrogen cells lean a little further.", f: () => (S.type = "DZ") },
     { t: "simulation:", s: [9] },
     { t: "  dt_h: 0.1", s: [9], k: "dt", n: "Six minutes a step, 960 steps in all." },
     { t: "  hours: 96", s: [9] },
@@ -441,7 +587,7 @@
       t: "  seed: 0",
       s: [9],
       k: "sd",
-      n: "One seed. Three others also gave ten unbroken chains, 33 to 46 cells long.",
+      n: "One seed. Five others, over three days, broke 16 to 21 times and grew at 0.237 to 0.247 a day.",
     },
     { t: "  light_schedule:", s: [9] },
     { t: "    kind: square", s: [9] },
@@ -449,6 +595,8 @@
     { t: "    photoperiod_h: 12", s: [9], k: "pp", n: "Twelve hours on, twelve off." },
     { t: "    period_h: 24", s: [9] },
   ];
+  // a setting comes in at try r + 1, and out again at try x + 1
+  const inRun = (l) => S.run >= l.r && !(l.x && S.run >= l.x);
   const val = (x) => (typeof x === "function" ? x() : x),
     esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function paint(t) {
@@ -460,7 +608,7 @@
       (m[4] ? `<span class="c">${m[4]}</span>` : "")
     );
   }
-  const START = { 1: "ek", 2: "gs", 3: "PA", 4: "wP", 5: "ct", 6: "dv", 7: "dv7", 8: "dl", 9: "sd" };
+  const START = { 1: "ek", 2: "gs", 3: "PA", 4: "sa", 5: "ct", 6: "dv", 7: "need", 8: "fs", 9: "sd" };
   function yaml() {
     document.querySelectorAll(".yaml").forEach((el) => {
       const st = +el.dataset.step,
@@ -475,7 +623,7 @@
           .map((l) => {
             const t = st ? val(l.t) : l.d || val(l.t);
             if (!st || !l.k) return `<div class="${st && !l.k && /:$/.test(t) ? "dim" : ""}">${paint(t)}</div>`;
-            return `<button type="button" data-k="${l.k}" class="${l.k === cur ? "on" : ""}${st === 8 && l.r && S.run < l.r ? " off" : ""}"${st === 8 && l.r ? ` aria-pressed="${S.run >= l.r}"` : ""}>${paint(t)}</button>`;
+            return `<button type="button" data-k="${l.k}" class="${l.k === cur ? "on" : ""}${st === 8 && l.r && !inRun(l) ? " off" : ""}"${st === 8 && l.r ? ` aria-pressed="${inRun(l)}"` : ""}>${paint(t)}</button>`;
           })
           .join("") +
         "</div>" +
@@ -657,12 +805,12 @@
         "--pa",
         [
           ["light", null],
+          ["bicarbonate", "hco3"],
           ["CO2", "co2"],
           ["cyanophycin", "cph"],
         ],
         [
           ["oxygen", "o2"],
-          ["ammonia", "nh3"],
           ["glycogen", "glycogen"],
         ],
       ],
@@ -672,7 +820,6 @@
         "--dz",
         [
           ["oxygen", "o2"],
-          ["ammonia", "nh3"],
           ["glycogen", "glycogen"],
           ["N₂", "n2"],
         ],
@@ -717,6 +864,18 @@
       );
   };
   // ---- trade-off
+  const AVG = { PA: 0.08, DZ: 0.06 };
+  // the share of cells smaller than this one, sizes spread 43.3% about the average
+  const below = (z) => {
+    const u = 1 / (1 + 0.2316419 * Math.abs(z)),
+      q = 0.3989423 * Math.exp((-z * z) / 2) * u * (0.3193815 + u * (-0.3565638 + u * (1.781478 + u * (-1.821256 + u * 1.330274))));
+    return z > 0 ? 1 - q : q;
+  };
+  const weight = (t, size) => {
+    const F = below((size - 1) / 0.433),
+      g = (1 - F) * AVG[t];
+    return g / (g + F * (1 - AVG[t]));
+  };
   function meet(p, k) {
     for (let i = 1; i < p.length; i++) {
       const [a, b] = p[i - 1],
@@ -754,7 +913,8 @@
     const w = W("f2"),
       t = S.type,
       pa = t === "PA",
-      wt = S.w[t] / 100,
+      sz = S.size[t] / 100,
+      wt = weight(t, sz),
       fs = pa ? D.fronts.PA : D.fronts.DZ.slice(3 * S.short, 3 * S.short + 3),
       at = pa ? S.cap : S.gly,
       f = fs[at].p,
@@ -763,7 +923,7 @@
       H = 270,
       l = 46,
       b = 42,
-      X = (v) => l + (v / (pa ? 0.45 : 0.82)) * (w - l - 14),
+      X = (v) => l + (v / (pa ? 0.52 : 0.82)) * (w - l - 14),
       Y = (v) => 24 + (1 - v / 0.026) * (H - b - 24),
       col = pa ? "var(--pa)" : "var(--dz)",
       line = (p) => "M" + p.map(([g, m]) => X(m) + " " + Y(g)).join("L");
@@ -773,7 +933,7 @@
       (v) =>
         (s += `<line x1="${l}" x2="${w - 14}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="s" x="${l - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`),
     );
-    (pa ? [0, 0.1, 0.2, 0.3, 0.4] : [0, 0.2, 0.4, 0.6, 0.8]).forEach(
+    (pa ? [0, 0.1, 0.2, 0.3, 0.4, 0.5] : [0, 0.2, 0.4, 0.6, 0.8]).forEach(
       (v) => (s += `<text class="s" x="${X(v)}" y="${H - 24}" text-anchor="middle">${v}</text>`),
     );
     s += `<text class="s" x="${(l + w) / 2}" y="${H - 4}" text-anchor="middle">${made} made, mmol per gram per hour</text><text x="4" y="12" class="s">growth, per hour</text>`;
@@ -782,12 +942,11 @@
     });
     s += `<path d="${line([[0, 0], ...f, [top[0], 0]])}z" fill="${col}" opacity=".1"/><path d="${line([top, [top[0], 0]])}" stroke="${col}" stroke-width="3" stroke-dasharray="2 4"/><path d="${line(f)}" fill="none" stroke="${col}" stroke-width="3"/><path d="${line([[0, 0], q])}" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="${X(q[1])}" cy="${Y(q[0])}" r="8" fill="var(--warm)" stroke="var(--card)" stroke-width="2.5"/>`;
     put("f2", w, H, s);
-    const base = pa ? 8 : 6,
-      capped = top[0] > 0.024;
-    $("f2w").value = S.w[t];
-    $("f2l").textContent = `Growth weight ${wt.toFixed(2)}`;
+    const capped = top[0] > 0.024;
+    $("f2w").value = S.size[t];
+    $("f2l").textContent = sz === 1 ? "An average-size cell" : `${sz.toFixed(2)} times average size`;
     $("f2n").textContent =
-      `The cell grows at ${q[0].toFixed(3)} per hour and makes ${q[1].toFixed(2)} mmol of ${made} per gram per hour. ${q[0] === top[0] ? (capped ? "It's at the growth cap, on the flat top. " : "With this little nitrogen it can't grow any faster, so it stores only what matches that growth. ") : ""}${S.w[t] === base ? "This is the weight the runs use." : `The runs use ${(base / 100).toFixed(2)}, and this one hasn't been run.`}`;
+      `The cell grows at ${q[0].toFixed(3)} per hour and makes ${q[1].toFixed(2)} mmol of ${made} per gram per hour. ${q[0] === top[0] ? (capped ? "It's at the growth cap, on the flat top. " : "With this little nitrogen it can't grow any faster, so it stores only what matches that growth. ") : ""}Its weight on growth is ${wt < 0.01 ? wt.toFixed(3) : wt.toFixed(2)}${sz === 1 ? ", the pair in the settings" : sz < 1 ? ", up from " + AVG[t] : ", down from " + AVG[t]}.`;
     seg(
       "f2t",
       [
@@ -797,7 +956,7 @@
       () => S.type,
       (v) => {
         S.type = v;
-        S.line[4] = v === "PA" ? "wP" : "wD";
+        S.line[4] = "sa";
       },
     );
     levels(
@@ -811,20 +970,27 @@
     );
   };
   $("f2w").oninput = (e) => {
-    S.w[S.type] = +e.target.value;
-    S.line[4] = S.type === "PA" ? "wP" : "wD";
+    S.size[S.type] = +e.target.value;
+    S.line[4] = "sa";
     yaml();
     draws.f2();
   };
   // ---- chain
-  const FN = {
-    EX_glycogen: [
-      "Glycogen",
-      "Carbon cells bank it, and the four nitrogen cells burn it. Three carbon cells make none because their stores are already full.",
-    ],
-    EX_cph: ["Cyanophycin", "The four nitrogen cells make it, and eight of the eleven carbon cells take some. The three with full stores take none."],
-    EX_n2: ["Nitrogen gas", "Only the four in the middle fix it. All fifteen help collect it."],
-    EX_co2: ["CO₂", "Carbon cells take it in, and the nitrogen cells breathe it back out."],
+  const FN = { EX_glycogen: "Glycogen", EX_cph: "Cyanophycin", EX_n2: "Nitrogen gas", EX_hco3: "Bicarbonate" };
+  const some = (n, all, what) =>
+    n === all ? `all ${all} ${what}` : n === 0 ? `none of the ${all} ${what}` : `${["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n} of the ${all} ${what}`;
+  const up = (t) => t[0].toUpperCase() + t.slice(1);
+  const chainSays = (k) => {
+    const c = D.chain,
+      n = (t, up) => c[k].filter((v, i) => c.type[i] === t && (up ? v > 0.0005 : v < -0.0005)).length,
+      P = c.type.filter((t) => !t).length,
+      N = c.type.length - P;
+    return {
+      EX_glycogen: `${up(some(n(0, 1), P, "carbon cells"))} bank it, and ${some(n(1, 0), N, "nitrogen cells")} burn it.`,
+      EX_cph: `${up(some(n(1, 1), N, "nitrogen cells"))} make it, and ${some(n(0, 0), P, "carbon cells")} take some.`,
+      EX_n2: `${up(some(n(1, 0), N, "nitrogen cells"))} fix it at this moment. The whole chain helps collect it.`,
+      EX_hco3: `${up(some(n(0, 0), P, "carbon cells"))} take it in. The rest live on CO₂.`,
+    }[k];
   };
   draws.f3 = () => {
     const w = W("f3"),
@@ -836,30 +1002,30 @@
       mid = 125;
     let s = `<text class="s" x="0" y="13">makes</text><text class="s" x="0" y="${H - 2}">uses</text>`;
     v.forEach((q, i) => {
-      const h = (Math.abs(q) / mx) * 78,
+      const h = (Math.abs(q) / (mx || 1)) * 78,
         col = c.type[i] ? "var(--dz)" : "var(--pa)";
       if (h)
         s += `<rect x="${i * u + u * 0.22}" width="${u * 0.56}" y="${q > 0 ? mid - 20 - h : mid + 20}" height="${h}" fill="${col}" opacity=".55"/>`;
       s += `<rect x="${i * u + 1}" y="${mid - 16}" width="${u - 2}" height="32" rx="5" fill="${col}"/>`;
     });
-    [0, c.type.indexOf(1), 14].forEach((i) => {
+    [0, c.type.indexOf(1), v.length - 1].forEach((i) => {
       const q = v[i];
       if (q) {
         const h = (Math.abs(q) / mx) * 78;
-        s += `<text x="${i === 14 ? w : i ? i * u + u / 2 : 2}" y="${q > 0 ? mid - 25 - h : mid + 34 + h}" text-anchor="${i === 14 ? "end" : i ? "middle" : "start"}">${Math.abs(q).toFixed(2)}</text>`;
+        s += `<text x="${i === v.length - 1 ? w : i ? i * u + u / 2 : 2}" y="${q > 0 ? mid - 25 - h : mid + 34 + h}" text-anchor="${i === v.length - 1 ? "end" : i ? "middle" : "start"}">${Math.abs(q).toFixed(2)}</text>`;
       }
     });
     put("f3", w, H, s);
-    $("f3n").textContent = FN[S.flux][1] + " One chain at hour 1, in mmol per gram per hour.";
+    $("f3n").textContent = `${chainSays(S.flux)} One chain at hour ${c.h}, in mmol per gram per hour.`;
     seg(
       "f3t",
-      Object.entries(FN).map(([k, a]) => [k, a[0]]),
+      Object.entries(FN),
       () => S.flux,
       (x) => (S.flux = x),
     );
   };
   // ---- water
-  const FL = { n2: "nitrogen gas", o2: "oxygen", nh3: "ammonia", co2: "dissolved carbon" };
+  const FL = { n2: "nitrogen gas", o2: "oxygen", nh3: "ammonia", co2: "CO₂", hco3: "bicarbonate" };
   draws.f4 = () => {
     const w = Math.min(W("f4"), 460),
       E = D.env[S.gas],
@@ -960,9 +1126,8 @@
       dz: Math.round(([...all].filter(isD).length / all.length) * 100),
     };
   };
-  const ENDS = 8,
-    FINI = 7,
-    dayMean = (a, d) => a.slice(d * 24 + 1, d * 24 + 13).reduce((x, y) => x + y, 0) / 12;
+  const ENDS = 10,
+    FINI = 9;
   function lines(id, key, sel, all, o) {
     const w = W(id),
       H = o.h || 210,
@@ -983,6 +1148,10 @@
     const p = (k) => `M${D.runs[k][key].map((v, h) => X(h).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}`;
     all.filter((k) => k !== sel).forEach((k) => (s += `<path d="${p(k)}" fill="none" stroke="var(--soft)" stroke-width="1.3" opacity=".6"/>`));
     s += `<path d="${p(sel)}" fill="none" stroke="var(--${key === "gly" ? "pa" : "dz"})" stroke-width="3" stroke-linejoin="round"/>`;
+    [11, 35, 59, 83].forEach(
+      (h) =>
+        (s += `<circle cx="${X(h).toFixed(1)}" cy="${Y(D.runs[sel][key][h]).toFixed(1)}" r="4.5" fill="var(--${key === "gly" ? "pa" : "dz"})" stroke="var(--card)" stroke-width="2"/>`),
+    );
     put(id, w, H, s);
   }
   draws.f5 = () => {
@@ -991,7 +1160,7 @@
       q = stat(R.rows[i]);
     rack("f5", R.rows[i], Math.max(widest(D.runs[ENDS].rows), widest(D.runs[FINI].rows)), 24);
     $("f5n").textContent =
-      `${q.n} chains, ${q.lo === q.hi ? `all ${q.lo} cells long` : `${q.lo} to ${q.hi} cells long`}. Half are ${Math.floor(q.med)} or shorter. ${S.grow ? "No chain has broken, and none does in four days." : q.stuck ? `${q.stuck} middle cells are past full size and waiting for a break.` : "No middle cell is past full size yet."}`;
+      `${q.n} chains, ${q.lo === q.hi ? `all ${q.lo} cells long` : `${q.lo} to ${q.hi} cells long`}. Half are ${Math.floor(q.med)} or shorter. ${R.breaks[i] ? `${R.breaks[i]} breaks so far.` : "None has broken yet."}`;
     // lengths on a log scale, one dot a chain
     {
       const w = W("f5b"),
@@ -1031,32 +1200,34 @@
   };
   // ---- one division
   const ST = [
-    ["Hour 5.4.", "One of the four nitrogen cells, outlined, is about to reach full size.", [1]],
-    ["Hour 5.6.", "It splits where it stands. Both halves are nitrogen cells, with half of everything each, so now there are five.", [2, 3, 4]],
-    ["Hour 11.", "Another one splits. The block is getting longer from the inside.", [1, 2, 3, 4]],
-    ["Hour 48.", "Carbon cells have been splitting too. After two days there are 23 cells, 7 of them nitrogen cells.", [1, 2, 3, 4]],
-    ["Hour 96.", "Now there are 37 cells, 12 of them nitrogen cells, still in one block. No cell ever got stuck, so nothing broke.", [5, 6]],
+    ["Hour 2.4.", "Two of the four nitrogen cells, outlined, are about to divide.", [1]],
+    ["Hour 2.6.", "Each splits where it stands. One makes another nitrogen cell. The other makes a carbon cell, so the stretch of nitrogen cells is now two.", [2, 3, 4, 5]],
+    ["Hour 7.4.", "There are 24 cells, and the chain is short of nitrogen. Its longest stretch is the carbon cells on the right.", [6, 7]],
+    ["Hour 7.6.", "It breaks in the middle of that stretch. The short piece has no nitrogen cell at all.", [8]],
+    ["Hour 12.2.", "So the next cell it makes is one. The cell at the cut end divides, and the new half is a nitrogen cell.", [2, 3, 5]],
+    ["Hour 96.", "After four days the one chain is four, with a nitrogen cell in every one of them.", []],
   ];
   const CODE = [
     "every step, for each cell:",
-    "  full size?",
+    "  bigger than this step's draw?",
     "    split in two where it stands",
     "    each half gets half the mass and stores",
-    "    each half stays its mother's kind",
-    "then, for each chain of seven or more:",
-    "  a middle cell still past full size?",
-    "    break beside it",
+    "    one half stays its mother's kind",
+    "    the other is what the chain is short of",
+    "then, for each chain of twelve or more:",
+    "  short of nitrogen, and carbon at both ends?",
+    "    break in the middle of its longest stretch",
   ];
   draws.f6 = () => {
     const pc = D.film.map((q) => q.pieces),
       w = W("f6") - 0,
-      k = Math.min(
-        1,
-        (w - 30) / Math.max(...pc.map((p) => p.flat().reduce((a, [, m]) => a + 34 * Math.sqrt(m / 3100) + 2, 0) + 26 * (p.length - 1))),
-      );
+      fit = (q) => Math.min(1, (w - 30) / Math.max(...q.map((p) => p.flat().reduce((a, [, m]) => a + 34 * Math.sqrt(m / 3100) + 2, 0) + 26 * (p.length - 1)))),
+      most = fit(pc.slice(0, -1)),
+      last = fit(pc);
     $("f6").innerHTML = ST.map((q, i) => {
       let x = 2,
         s = "";
+      const k = i < ST.length - 1 ? most : last;
       pc[i].forEach((p, j) => {
         if (j) x += 26 * k;
         p.forEach(([t, m, mark]) => {
@@ -1098,10 +1269,10 @@
     ].forEach(([i, t, a]) => (s += `<text class="s" x="${i * u}" y="${h + 32}" text-anchor="${a}">${t}</text>`));
     put("f6b", w, 172, s);
     $("f6bn").textContent =
-      `All four days together, by hour of the day: ${t(d)} divisions, ${t(d.slice(0, 12))} of them by day. Cells only grow in the light, so that's when they reach full size.`;
+      `All four days together, by hour of the day: ${t(d)} divisions, ${t(d.slice(0, 12))} of them by day. Cells grow fastest in the light. The chains broke ${t(D.when.breaks)} times, ${t(D.when.breaks.slice(0, 12))} of them by day.`;
   };
-  // ---- the eight tries
-  const PICK = ["r1", "r1", "sf", "dk", "r1", "gu", "sc", "dl"];
+  // ---- the ten tries
+  const PICK = ["r1", "r1", "sf", "dk", "r1", "gu", "sc", "dl", "sa8", "fs"];
   const RN = [
     [
       "Any cell can divide",
@@ -1133,7 +1304,15 @@
     ],
     [
       "Hold fixation back at dawn",
-      "The finished run. My published model starts nitrogen fixation at 30% at dawn and builds it up over four hours. That rule was in every try, but with so little oxygen inside the cell that it did nothing. Now it holds. The chains and stores hardly change, and the first day's cyanophycin drops a little.",
+      "My published model starts nitrogen fixation at 30% at dawn and builds it up over four hours. That rule was in every try, but with so little oxygen inside the cell that it did nothing. Now it holds. The chains and stores hardly change, and the first day's cyanophycin drops a little.",
+    ],
+    [
+      "Let the weights shift",
+      "Every cell now sets its own weights from its size, every step. It takes carbon from its own square, lives on its stores at night instead of stopping, and divides and breaks by rules from my papers. Chains come in pieces again, 6 to 44 cells long, and growth is in range. But carbon cells burn through cyanophycin, and by hour 11 on day one it's only at 0.053. Five of nine tests pass.",
+    ],
+    [
+      "Stop fixing when there's enough",
+      "The finished run. Cells leak as little ammonium as they can, nitrogen cells stop fixing while they have enough, and their storing builds up over the morning. That last one is an assumption. Cyanophycin lands in range at hour 11 on every day. Growth pays for it, and ends up just under its range. Seven of nine tests pass.",
     ],
   ];
   draws.f7 = () => {
@@ -1141,7 +1320,7 @@
       i = P.f7p.i,
       q = stat(x.rows[i]),
       f = (v) => v.toFixed(2),
-      T = [0, 1, 2, 3, 4, 5, 6, 7];
+      T = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
     rack("f7", x.rows[i], (D.wide ??= Math.max(...T.map((k) => widest(D.runs[k].rows)))), 22);
     $("f7n").innerHTML = `<b>${RN[S.run][0]}.</b> ${RN[S.run][1]}`;
     lines("f7g", "gly", S.run, T, { hi: 0.7, t: [0, 0.2, 0.4, 0.6] });
@@ -1156,14 +1335,14 @@
       },
     );
     $("f7tab").innerHTML =
-      "<thead><tr><th>After four days</th><th>Chains</th><th>Cells in each</th><th>Nitrogen cells</th><th>Glycogen, last dusk</th><th>Burned by dawn</th><th>Cyanophycin, last day</th><th>Growth per day</th></tr></thead><tbody>" +
+      "<thead><tr><th>After four days</th><th>Chains</th><th>Cells in each</th><th>Nitrogen cells</th><th>Glycogen, last dusk</th><th>Burned by dawn</th><th>Cyanophycin, hour 11 of day 4</th><th>Growth per day</th></tr></thead><tbody>" +
       T.map((k) => {
         const x = D.runs[k],
           z = stat(x.rows.at(-1)),
           g = x.gly[84] - x.gly[96];
-        return `<tr class="${k === S.run ? "on" : ""}"><td><button type="button">${k + 1}. ${RN[k][0]}</button></td><td>${z.n}</td><td>${z.lo} to ${z.hi}, median ${z.med}</td><td>${z.dz}%</td><td>${f(x.gly[84])}</td><td>${g > 0.004 ? f(g) : "none"}</td><td>${f(dayMean(x.cph, 3))}</td><td>${f(x.mu + 1e-9)}</td></tr>`;
+        return `<tr class="${k === S.run ? "on" : ""}"><td><button type="button">${k + 1}. ${RN[k][0]}</button></td><td>${z.n}</td><td>${z.lo} to ${z.hi}, median ${z.med}</td><td>${z.dz}%</td><td>${f(x.gly[84])}</td><td>${g > 0.004 ? f(g) : "none"}</td><td>${x.cph[83].toFixed(3)}</td><td>${x.mu.toFixed(3)}</td></tr>`;
       }).join("") +
-      "<tr><td><b>Measured</b></td><td></td><td>3 to 150</td><td>15 to 30%</td><td>0.46 ± 0.04</td><td></td><td>0.09 ± 0.01</td><td>0.27 ± 0.01</td></tr></tbody>";
+      "<tr><td><b>Measured</b></td><td></td><td>3 to 150</td><td>15 to 30%</td><td>0.455 ± 0.044</td><td></td><td>0.094 ± 0.013</td><td>0.271 ± 0.013</td></tr></tbody>";
     [...$("f7tab").querySelectorAll("button")].forEach(
       (b, j) =>
         (b.onclick = () => {
@@ -1174,34 +1353,50 @@
         }),
     );
   };
-  // ---- a week of cyanophycin: tries 5, 6 and 8
-  draws.f9 = () => {
-    const w = W("f9"),
-      H = 250,
-      l = 36,
-      r = w < 480 ? 6 : 112,
-      X = (h) => l + (h / 168) * (w - l - r),
-      Y = (v) => 10 + (1 - v / 0.15) * (H - 34),
-      C = ["var(--soft)", "var(--soft)", "var(--dz)"],
-      N = ["try 5", "try 6", "finished run"],
-      F = D.week.length - 1;
+  // ---- a week of cyanophycin: try 8 and the finished run, with dots at the hour cultures were measured
+  const weekFrame = (id, hi, ticks, band, H, X, Y, w, l, r) => {
     let s = "";
     for (let d = 0; d < 7; d++)
       s += `<rect x="${X(d * 24 + 12)}" width="${X(12) - X(0)}" y="10" height="${H - 34}" fill="var(--ink)" opacity=".06"/><text class="s" x="${X(d * 24 + 12)}" y="${H - 6}" text-anchor="middle">${(w < 480 && d ? "" : "day ") + (d + 1)}</text>`;
-    s += `<rect x="${l}" width="${w - l - r}" y="${Y(BAND.cph[1])}" height="${Y(BAND.cph[0]) - Y(BAND.cph[1])}" fill="var(--warm)" opacity=".24"/>`;
-    [0, 0.05, 0.1, 0.15].forEach(
+    s += `<rect x="${l}" width="${w - l - r}" y="${Y(band[1])}" height="${Y(band[0]) - Y(band[1])}" fill="var(--warm)" opacity=".24"/>`;
+    ticks.forEach(
       (v) =>
         (s += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="s" x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`),
     );
-    D.week.forEach((a, k) => {
-      const p = a.map((v, i) => X(i * 2).toFixed(1) + " " + Y(v).toFixed(1));
-      s += `<path d="M${p.join("L")}" fill="none" stroke="${C[k]}" stroke-width="${k === F ? 3 : 1.8}"${k ? "" : ' stroke-dasharray="5 4"'} stroke-linejoin="round"/>`;
-      s +=
-        w < 480
-          ? `<text class="s" x="${X(166)}" y="${Y(a.at(-1)) - (k === F ? 16 : 10)}" text-anchor="end">${N[k]}</text>`
-          : `<text x="${X(168) + 8}" y="${Y(a.at(-1)) + 4}"${k === F ? ' style="font-weight:700"' : ' class="s"'}>${N[k]}</text>`;
-    });
+    return s;
+  };
+  draws.f9 = () => {
+    const w = W("f9"),
+      H = 260,
+      l = 36,
+      r = 8,
+      X = (h) => l + (h / 168) * (w - l - r),
+      Y = (v) => 10 + (1 - v / 0.15) * (H - 34),
+      [a, b] = D.week,
+      q = (p, k) => p.map((v, i) => X(i * k).toFixed(1) + " " + Y(v).toFixed(1)).join("L");
+    let s = weekFrame("f9", 0.15, [0, 0.05, 0.1, 0.15], BAND.cph, H, X, Y, w, l, r);
+    s += `<path d="M${q(a, 2)}" fill="none" stroke="var(--soft)" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M${q(b, 1)}" fill="none" stroke="var(--dz)" stroke-width="2.6" stroke-linejoin="round"/>`;
+    D.weekh11.forEach((z) => z.forEach((v, d) => (s += `<circle cx="${X(d * 24 + 11).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="var(--dz)" stroke="var(--card)" stroke-width="1.6"/>`)));
     put("f9", w, H, s);
+  };
+  // ---- growth, a dot for each run and day
+  draws.f10 = () => {
+    const w = W("f10"),
+      H = 230,
+      l = 40,
+      r = 8,
+      X = (h) => l + (h / 168) * (w - l - r),
+      Y = (v) => 10 + ((0.32 - v) / 0.14) * (H - 34),
+      m = D.weekmu[0].map((_, d) => D.weekmu.reduce((t, z) => t + z[d], 0) / D.weekmu.length);
+    let s = weekFrame("f10", 0.32, [0.2, 0.25, 0.3], [0.245, 0.297], H, X, Y, w, l, r).replace(/<rect[^>]*opacity=".06"\/>/g, "");
+    s += `<path d="M${m.map((v, d) => X(d * 24 + 12).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--pa)" stroke-width="2.6"/>`;
+    D.weekmu.forEach((z) =>
+      z.forEach((v, d) => {
+        const inn = v >= 0.2452;
+        s += `<circle cx="${X(d * 24 + 12).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4.5" fill="var(--${inn ? "pa" : "card"})" stroke="var(--pa)" stroke-width="2"/>`;
+      }),
+    );
+    put("f10", w, H, s);
   };
   // ---- growth
   draws.f8 = () => {
@@ -1223,7 +1418,7 @@
     s += `<path d="M${e(0.297).join("L")}L${e(0.245).reverse().join("L")}z" fill="var(--warm)" opacity=".28"/><path d="M${b.map((v, h) => X(h).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--pa)" stroke-width="3"/><text x="${X(63)}" y="${Y(2.45)}" text-anchor="end" style="font-weight:700">this run</text><text x="${w - 6}" y="${Y(1.6)}" text-anchor="end" style="font-weight:700">measured range</text><line x1="${X(76)}" x2="${X(76)}" y1="${Y(1.74)}" y2="${Y(2.2)}" stroke="var(--ink)"/>`;
     put("f8", w, H, s);
   };
-  const figs = ["hero", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f6b", "f7", "f8", "f9"];
+  const figs = ["hero", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f6b", "f7", "f8", "f9", "f10"];
   function all() {
     yaml();
     ["f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7"].forEach((k) => draws[k]());
@@ -1254,6 +1449,7 @@
       draws.f6b();
       draws.f8();
       draws.f9();
+      draws.f10();
       ["f4p", "f5p", "f7p"].forEach((k) => P[k].show());
       const box = document.querySelector(".fb");
       let lw = box.clientWidth;

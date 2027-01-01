@@ -140,11 +140,11 @@ html.framed .viz-root h1{display:none}
 .viz-root .gridwrap.expanded .sub{display:none}
 .viz-root #expand{margin-left:auto}
 </style></head>
-<body data-record="run.json?v=20261228a"><div class="viz-root">
+<body data-record="run.json?v=20261231a"><div class="viz-root">
 <p class='sub' id='loading'>Loading the run record…</p>
 <h1>Four days of Trichodesmium filaments</h1>
-<p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every two 0.1 h steps.</p>
-<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>481</b><span>frames</span></div><div class='tile'><b>150</b><span>cells at start</span></div><div class='tile'><b>406</b><span>cells at end</span></div><div class='tile'><b>10</b><span>chains at end</span></div><div class='tile'><b>22.4%</b><span>DZ share at end</span></div><div class='tile'><b>0.434</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.106</b><span>cyanophycin g/gDW</span></div><div class='tile'><b>100.0%</b><span>C balance</span></div><div class='tile'><b>100.0%</b><span>N balance</span></div></div>
+<p class="sub">The rebuilt MiMoSA model run for 96 hours: 12 h light then 12 h dark at 100 uE/m2/s, a frame every four 0.1 h steps.</p>
+<div class="tiles"><div class='tile'><b>96</b><span>hours</span></div><div class='tile'><b>241</b><span>frames</span></div><div class='tile'><b>150</b><span>cells at start</span></div><div class='tile'><b>539</b><span>cells at end</span></div><div class='tile'><b>33</b><span>chains at end</span></div><div class='tile'><b>24.9%</b><span>DZ share at end</span></div><div class='tile'><b>0.487</b><span>glycogen g/gDW</span></div><div class='tile'><b>0.034</b><span>cyanophycin g/gDW</span></div></div>
 <h2>Grid</h2>
 <div class="row"><div class="gridwrap">
 <div class="controls"><button id="play">Play</button><input id="t" type="range" min="0" value="0" aria-label="frame">
@@ -159,7 +159,7 @@ html.framed .viz-root h1{display:none}
 </div>
 <div class="side"><div id="cell"><p class="sub">No cell picked. Tap a cell on the grid or a dot on a front.</p></div></div></div>
 <h2>What the model is doing</h2>
-<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame covers two steps of 0.1 h. Press Play to step through it.</p>
+<p class="sub">One model step as pseudocode, in the published model's order, filled in with this frame's numbers. Each frame covers four steps of 0.1 h. Press Play to step through it.</p>
 <div class="ticker" id="ticker"></div>
 <h2>Pareto fronts</h2>
 <p class="sub">Growth against storage. Each line is the best a cell could do with what it could reach that step, and each dot is where its cells sat on it, bigger for more cells. The flat top is the growth cap. Cells at the far left of it have a full store and make no more.</p>
@@ -354,8 +354,8 @@ function drawTicker(){const fr=F[cur], pv=F[Math.max(0,cur-1)], sn=fr.snapshot||
     [`  for each cell:`,`read its voxel: CO2 ${fmt(S['field:co2:mean'])}, O2 ${fmt(S['field:o2:mean'])}, N2 ${fmt(S['field:n2:mean'])} uM`],
     [`    pick a point on its Pareto front`,`PA ${nT(0)} cells on ${c?frontsIn(c,0):0} fronts, DZ ${nT(1)} on ${c?frontsIn(c,1):0}`],
     [`    solve FBA → fluxes`,`growth PA ${fmt(S['growth_rate:PA'])}, DZ ${fmt(S['growth_rate:DZ'])} 1/h`],
-    [`  cell.update()`,`${fr.light>0?'grow and store':'live off its stores'}; any cell at full size splits in two where it stands: ${d('divisions')} this frame`],
-    [`  filament.act()`,df>0?`break beside a cell past full size: ${df} more chain${df>1?'s':''}`:'no break this frame'],
+    [`  cell.update()`,`${fr.light>0?'grow and store':'no light, so live off its stores'}; any cell bigger than this step's draw splits in two where it stands: ${d('divisions')} this frame`],
+    [`  filament.act()`,df>0?`short of nitrogen, so break in the middle: ${df} more chain${df>1?'s':''}`:'no break this frame'],
     [`  ocean.step()`,`diffuse, reverse the grid, diffuse again`]];
   $('ticker').innerHTML=L.map((l,j)=>`<div class="tl${j===hl?' on':''}"><code>${l[0].replace(/ /g,'&nbsp;')}</code><span>${l[1]}</span></div>`).join('');}
 function setFrame(i){cur=Math.max(0,Math.min(F.length-1,i));slider.value=cur;const fr=F[cur];if(zoomSel.value==='follow')setView();drawTicker();

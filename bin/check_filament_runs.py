@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check the division rule on a filament run record.
+"""Check the cell rules on a filament run record.
 
-A cell divides where it is and both halves keep its kind, so a filament that
-hasn't broken holds the same runs of each kind in the same order from one frame
-to the next, however long the runs get. This compares each filament with the one
-its cells came from and fails if a run appears or disappears without a break.
+A cell keeps its kind for life. A cell inside a chain starts a new stretch of
+nitrogen cells only while the chain has fewer than three, though a cut end can
+add one more. A break leaves at least six cells on each side. This goes through
+a record frame by frame and fails if a cell changes kind, a chain gains a fourth
+or later stretch anywhere but at an end, or a chain is shorter than six cells.
 
 Run from the repository root: python3 bin/check_filament_runs.py [run.json ...]
 """
@@ -12,49 +13,46 @@ import json
 import sys
 
 DASH = "assets/html/filament-run/run.json"
+NITROGEN, MOST, SHORTEST = 1, 3, 6
 
 
-def filaments(frame):
+def chains(frame):
     c, by = frame["cells"], {}
-    for f, p, i, t in zip(c["filament"], c["position"], c["id"], c["type"]):
-        by.setdefault(f, []).append((p, i, t))
-    return {f: ([i for _, i, _ in sorted(v)], [t for _, _, t in sorted(v)]) for f, v in by.items()}
+    for f, p, t in zip(c["filament"], c["position"], c["type"]):
+        by.setdefault(f, []).append((p, t))
+    return {f: [t for _, t in sorted(v)] for f, v in by.items()}
 
 
-def runs(types):
-    return [t for k, t in enumerate(types) if k == 0 or t != types[k - 1]]
+def stretches(types):
+    return sum(t == NITROGEN and (k == 0 or types[k - 1] != NITROGEN) for k, t in enumerate(types))
 
 
 def check(run):
-    """(filament-frames checked, broken filaments, faults, shortest and longest at the end)."""
-    seen, broke, faults, old = 0, 0, [], None
+    """(cells followed, faults, shortest and longest chain at the end)."""
+    kind, faults, before = {}, [], {}
     for frame in run["frames"]:
-        now = filaments(frame)
-        if old is not None:
-            home = {i: f for f, (ids, _) in old.items() for i in ids}
-            parent = {f: next((home[i] for i in ids if i in home), None) for f, (ids, _) in now.items()}
-            for f, (_, types) in now.items():
-                if parent[f] is None or list(parent.values()).count(parent[f]) > 1:
-                    broke += 1
-                    continue
-                seen += 1
-                if runs(types) not in (runs(old[parent[f]][1]), runs(old[parent[f]][1])[::-1]):
-                    faults.append((frame["t_h"], f))
-        old = now
-    sizes = [len(ids) for ids, _ in old.values()]
-    return seen, broke, faults, min(sizes), max(sizes)
+        for i, t in zip(frame["cells"]["id"], frame["cells"]["type"]):
+            if kind.setdefault(i, t) != t:
+                faults.append((frame["t_h"], f"cell {i} changed kind"))
+        now = chains(frame)
+        for f, c in now.items():
+            n = stretches(c)
+            if n > max(MOST, before.get(f, 0)) and NITROGEN not in (c[0], c[-1]):
+                faults.append((frame["t_h"], f"stretch {n} started inside a chain"))
+            if len(c) < SHORTEST:
+                faults.append((frame["t_h"], f"a chain of {len(c)}"))
+        before = {f: stretches(c) for f, c in now.items()}
+    sizes = [len(c) for c in now.values()]
+    return len(kind), faults, min(sizes), max(sizes)
 
 
 def main(paths):
     failed = False
     for path in paths:
         with open(path) as f:
-            seen, broke, faults, lo, hi = check(json.load(f))
+            cells, faults, lo, hi = check(json.load(f))
         failed |= bool(faults)
-        print(
-            f"{'FAIL' if faults else 'ok'}  {path}: {seen} filament-frames, {broke} skipped at a break, "
-            f"{len(faults)} with a new run and no break; {lo} to {hi} cells at the end"
-        )
+        print(f"{'FAIL' if faults else 'ok'}  {path}: {cells} cells followed, {len(faults)} faults {faults[:3]}; {lo} to {hi} cells at the end")
     return int(failed)
 
 
