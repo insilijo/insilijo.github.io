@@ -127,3 +127,17 @@
     grid-template-columns: 30px minmax(0, 86px) minmax(0, 1fr) 76px;
   }
 }
+/* scored by distance: no tick column */
+.fb .sc .sc-near .sc-rows button,
+.fb .sc .sc-near .sc-ax {
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 72px;
+}
+.fb .sc .sc-near .sc-n {
+  padding-left: 0;
+}
+@media (max-width: 480px) {
+  .fb .sc .sc-near .sc-rows button,
+  .fb .sc .sc-near .sc-ax {
+    grid-template-columns: minmax(0, 92px) minmax(0, 1fr) 64px;
+  }
+}

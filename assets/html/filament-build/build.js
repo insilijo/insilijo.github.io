@@ -2,7 +2,7 @@
 // Reads data.json, a trimmed record of the runs shown on the page.
 {
   const $ = (i) => document.getElementById(i),
-    S = { type: "PA", size: { PA: 100, DZ: 100 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 9, line: {} };
+    S = { type: "PA", size: { PA: 100, DZ: 100 }, cap: 1, gly: 2, short: 1, flux: "EX_glycogen", field: "n2", gas: 1, grow: 1, stage: 0, run: 9, shade: "bio", line: {} };
   const BAND = { gly: [0.367, 0.543], cph: [0.068, 0.12] };
   let D = null;
   const draws = {};
@@ -717,27 +717,59 @@
     const w = W("hero"),
       k = +$("hsel").value,
       cols = D.tap.map((r) => r.split("/")[k]),
+      deep = D.shade[S.shade].map((r) => r.split("/")[k].replaceAll(" ", "")), // one digit a cell, 0 to 9, and - for no score
       n = cols.length,
       cw = w / n,
       mx = Math.max(...cols.map(span)),
       H = w < 500 ? 360 : 430,
       u = Math.min(11, H / (mx + 2)),
-      p = { P0: "", D0: "", P1: "", D1: "" };
+      p = {};
     let s = `<rect width="${w}" height="${H}" rx="6" fill="var(--day)"/>`;
     for (let d = 0; d < 4; d++)
       s += `<rect x="${((d * 24 + 13) * cw).toFixed(1)}" width="${(12 * cw).toFixed(1)}" height="${H}" fill="var(--night)"/>`;
     cols.forEach((c, h) => {
       const ni = h > 0 && (h - 0.01) % 24 >= 12 ? 1 : 0,
         y0 = (H - span(c) * u) / 2;
+      let j = 0;
       place(c).forEach((f) =>
-        [...f.c].forEach((q, i) => (p["PD"[isD(q)] + ni] += sq(h * cw, y0 + (f.x + i) * u, cw + 0.3, i < f.c.length - 1 ? u + 0.2 : u))),
+        [...f.c].forEach((q, i) => {
+          const z = deep[h][j++],
+            key = ni + (z === "-" ? "--" : "PD"[isD(q)] + z);
+          p[key] = (p[key] || "") + sq(h * cw, y0 + (f.x + i) * u, cw + 0.3, i < f.c.length - 1 ? u + 0.2 : u);
+        }),
       );
     });
-    s += `<g class="grow"><path d="${p.P0}" fill="var(--pa)"/><path d="${p.D0}" fill="var(--dz)"/><path d="${p.P1}" fill="#3aa6c4"/><path d="${p.D1}" fill="#ff8f6b"/></g>`;
+    // opacity is mixed with what's behind, so that cells which overlap by a hair don't show a seam
+    const ink = { "0P": "var(--pa)", "0D": "var(--dz)", "0-": "#8a8a86", "1P": "#3aa6c4", "1D": "#ff8f6b", "1-": "#8a8a86" },
+      fade = (c, z, on) => `color-mix(in srgb,${c} ${z === "-" ? 45 : Math.round(18 + (82 * z) / 9)}%,${on})`;
+    s += `<g class="grow">${Object.entries(p)
+      .map(([q, d]) => `<path d="${d}" fill="${fade(ink[q.slice(0, 2)], q[2], q[0] === "1" ? "var(--night)" : "var(--day)")}"/>`)
+      .join("")}</g>`;
     const old = $("hero").querySelector(".grow");
     put("hero", w, H, s);
     if (old && !draws.replay) $("hero").querySelector(".grow").style.animation = "none";
     draws.replay = 0;
+    seg(
+      "hshade",
+      [
+        ["bio", "Biomass"],
+        ["eff", "Efficiency"],
+      ],
+      () => S.shade,
+      (v) => {
+        S.shade = v;
+        draws.hero();
+      },
+    );
+    const ramp = [0, 3, 6, 9].map((z) => `<i style="background:${fade("var(--pa)", z, "var(--day)")}"></i>`).join("");
+    $("hkey").innerHTML =
+      S.shade === "bio"
+        ? `<span class="ramp">450 pg ${ramp} 1,050 pg</span>`
+        : `<span class="ramp">0 ${ramp} 0.9</span><span><i style="background:${fade("#8a8a86", "-", "var(--day)")}"></i>no score</span>`;
+    $("hnote").textContent =
+      S.shade === "bio"
+        ? "The more solid the color, the more the cell weighs, leaving out its stores. A cell that fades has just split in two."
+        : "The more solid the color, the nearer the cell is to the best it could do that hour: its growth and its storing, each as a share of the most its own trade-off allowed, averaged. Carbon cells fade at night because they barely grow. Gray cells have no score, because they went for growth alone that hour. At the very start nothing has a score yet.";
     const e = cols[n - 1].split(" ");
     const blocks = (cols[n - 1].match(/[Ddy]+/g) || []).length;
     $("hcap").textContent =
@@ -1308,11 +1340,11 @@
     ],
     [
       "Let the weights shift",
-      "Every cell now sets its own weights from its size, every step. It takes carbon from its own square, lives on its stores at night instead of stopping, and divides and breaks by rules from my papers. Chains come in pieces again, 6 to 44 cells long, and growth is in range. But carbon cells burn through cyanophycin, and by hour 11 on day one it's only at 0.053. Five of nine tests pass.",
+      "Every cell now sets its own weights from its size, every step. It takes carbon from its own square, lives on its stores at night instead of stopping, and divides and breaks by rules from my papers. Chains come in pieces again, 6 to 44 cells long, and growth is in range. But carbon cells burn through cyanophycin, and by hour 11 on day one it's only at 0.053. On average it lands 46% off what was measured.",
     ],
     [
       "Stop fixing when there's enough",
-      "The finished run. Cells leak as little ammonium as they can, nitrogen cells stop fixing while they have enough, and their storing builds up over the morning. That last one is an assumption. Cyanophycin lands in range at hour 11 on every day. Growth pays for it, and ends up just under its range. Seven of nine tests pass.",
+      "The finished run. Cells leak as little ammonium as they can, nitrogen cells stop fixing while they have enough, and their storing builds up over the morning. That last one is an assumption. Cyanophycin lands in range at hour 11 on every day. Growth pays for it, and ends up just under its range. On average it lands 38% off what was measured.",
     ],
   ];
   draws.f7 = () => {
