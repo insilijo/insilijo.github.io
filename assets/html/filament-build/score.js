@@ -174,8 +174,9 @@ document.querySelectorAll(".sc").forEach((box) => {
           if (r.open) set(true);
           draws.push(strip(b.querySelector("svg"), r, g.axis));
         });
+        // the scale goes right under the last row's dots, ahead of that row's note
         const a = el('<div class="sc-ax"><span></span><svg height="20" aria-hidden="true"></svg><span></span></div>');
-        card.append(a);
+        rows.lastElementChild.before(a);
         draws.push(axis(a.querySelector("svg"), g));
         if (out) card.append(el(`<p class="sc-w"><b>What would test it:</b> ${g.would}</p>`));
         grid.append(card);
