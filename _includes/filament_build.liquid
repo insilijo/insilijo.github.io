@@ -8,11 +8,12 @@
 <div class="fb" data-src="{{ build }}data.json?v={{ site.time | date: '%s' }}">
 <p class="fb-lead"><i>Trichodesmium</i> grows as a chain of cells that fixes carbon and nitrogen at the same time, with no wall between the two jobs. This is how I build one in a computer: one settings file, a block at a time, with the piece each block makes running next to it.</p>
 <div class="fb-card" style="margin-top:20px">
-<div class="fb-row"><button class="fb-btn go" id="hplay">Replay</button><label class="fb-hr" for="hsel" style="min-width:0">Starting chain</label><select id="hsel" class="fb-btn"></select></div>
+<div class="fb-row"><button class="fb-btn go" id="hplay">Replay</button><label class="fb-hr" for="hsel" style="min-width:0">Starting chain</label><select id="hsel" class="fb-btn"></select><span class="fb-hr" style="min-width:0">Opacity</span><span class="fb-row" id="hshade" role="group" aria-label="What a cell's opacity shows" style="margin:0"></span></div>
 <svg id="hero" role="img" aria-label="One starting chain of 15 cells over four days, growing as its cells divide, then breaking into four"></svg>
-<div class="fb-key"><span><i style="background:var(--pa)"></i>fixes carbon</span><span><i style="background:var(--dz)"></i>fixes nitrogen</span><span id="hcap"></span></div>
+<div class="fb-key"><span><i style="background:var(--pa)"></i>fixes carbon</span><span><i style="background:var(--dz)"></i>fixes nitrogen</span><span id="hkey" class="fb-key" style="margin:0"></span><span id="hcap"></span></div>
+<p class="fb-cap" id="hnote" aria-live="polite"></p>
 </div>
-<p class="fb-cap">Where we'll end up. Each column is one hour, read top to bottom along the chain. Dark bands are night.</p>
+<p class="fb-cap">Where we'll end up. Each column is one hour, read top to bottom along the chain. Dark bands are night. Press Efficiency to see how close each cell comes to its best instead of what it weighs.</p>
 <p class="fb-cap" style="color:var(--ink)"><b>A chain grows, then breaks, and each piece goes on growing.</b> New cells become whichever kind the chain is short of, so orange turns up in new places. No cell ever switches jobs. <a href="#s7">Step 7</a> shows both up close, and <a href="#s9">step 9</a> lists what the model still gets wrong.</p>
 <section id="s1"><h2>1. Start with three blank parts</h2>
 <p>The shared part of the model is somewhere to be, a group, and a cell. None of the three is an ocean, a chain or a nitrogen fixer until you say so. The blocks below pick a kind for each, and a kind brings its own rules. Leave out the water or the group and the model stops and asks for it.</p>
